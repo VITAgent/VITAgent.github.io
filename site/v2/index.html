@@ -1,0 +1,24 @@
+<!doctype html>
+<!--
+  VITAgent v2 (variant G): the redesigned home page, built next to the live site so nothing is replaced.
+  Shared styles and code: g.css, g.js. Run: python3 -m http.server 4173 --bind 127.0.0.1 --directory site, then open /v2/.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>VITAgent v2 · Surgical agents for surgical understanding</title>
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Space+Mono:wght@400;700&display=swap">
+  <link rel="stylesheet" href="g.css">
+  <script src="../assets/config.js"></script>
+  <script src="../assets/team.js"></script>
+  <script src="g.js"></script>
+</head>
+<body>
+<div class="vG" id="root"></div>
+<script>renderHome();</script>
+</body>
+</html>
