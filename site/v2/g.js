@@ -1,36 +1,13 @@
-<!doctype html>
-<!--
-  PROTOTYPE: variant G only (the chosen homepage direction). Throwaway; to be rebuilt into site/index.html.
-  Run: python3 -m http.server 4173 --bind 127.0.0.1 --directory site
-  Open: http://127.0.0.1:4173/prototype-home/
--->
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>PROTOTYPE · VITAgent home (G)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Space+Mono:wght@400;700&display=swap">
-  <script src="../assets/config.js"></script>
-  <script src="../assets/team.js"></script>
-  <style id="vstyle"></style>
-  <style>
-    .lg { display: inline-flex; align-items: center; vertical-align: middle; }
-    .lg img { height: 30px; width: auto; display: block; }
-    .lg .lg-t { display: none; font: 600 11px/1 "Inter", sans-serif; letter-spacing: .06em; text-transform: uppercase; border: 1px solid currentColor; padding: 5px 8px; }
-    .lg.missing img { display: none; } .lg.missing .lg-t { display: inline-block; }
-  </style>
-</head>
-<body>
-<div id="root"></div>
-<script>
+/* VITAgent v2 (variant G): data, drawing helpers, page chrome and behaviours shared by every v2 page.
+   Needs ../assets/config.js and ../assets/team.js (paths relative to the page) loaded first. */
+/* Site root and v2 root, from this script's own URL, so links work from any v2 page. */
+const SITE = new URL("../", document.currentScript.src).href, V2 = new URL("./", document.currentScript.src).href;
 const C = window.VITAGENT, T = window.VITAGENT_TEAM;
 const L = k => C.links[k];
 const PAPER = L("bench.paper");
 const year = new Date().getFullYear();
 const ART = [
-  { id: "bench", ic: "bench", name: "SurgKnow-Bench", kind: "benchmark", meta: "NeurIPS 2026", desc: "The boundary of generalist models in surgery.", res: [["paper", "bench.paper"], ["code", "bench.code"]] },
+  { id: "bench", ic: "bench", name: "SurgKnow-Bench", kind: "benchmark", meta: "NeurIPS 2026", metaLong: "NeurIPS 2026, Evaluations and Datasets Track", desc: "The boundary of generalist models in surgery.", res: [["paper", "bench.paper"], ["code", "bench.code"]] },
   { id: "gym", ic: "gym", name: "SurgAgentGym", kind: "environment", desc: "Where agents watch surgical video, call tools and leave a full trajectory.", res: [["code", "gym.code"]] },
   { id: "wiki", ic: "wiki", name: "SurgWiki", kind: "knowledge base", desc: "Curated surgical knowledge, built from what a surgical resident studies.", res: [["code", "wiki.code"]] },
   { id: "agent", ic: "agent", name: "SurgAgent", kind: "reference agent", desc: "The reference agent. Version 1 reproduces SurgKnow-Bench.", res: [["code", "agent.code"]] },
@@ -48,8 +25,8 @@ const ORG_NAME = { lmu: "LMU Munich", tum: "Technical University of Munich", mcm
 const ORG_H = { lmu: 34, tum: 30, mcml: 17, oxford: 34, zeiss: 34, stuttgart: 26, relai: 32, neurips: 34 };
 const logo = (k, scale = 1) => k === "independent"
   ? `<span class="lg missing"><span class="lg-t">Independent</span></span>`
-  : `<span class="lg" title="${ORG_NAME[k]}"><img src="../assets/logos/mono/${k}.png" alt="${ORG_NAME[k]}" style="height:${Math.round((ORG_H[k] || 30) * scale)}px" onerror="this.parentNode.classList.add('missing')"><span class="lg-t">${SHORT[k] || k}</span></span>`;
-const NAV = [["explorer", "../explorer/"], ["research", "../research/"], ["about us", "../about/"], ["github", "https://github.com/VITAgent"]];
+  : `<span class="lg" title="${ORG_NAME[k]}"><img src="${SITE}assets/logos/mono/${k}.png" alt="${ORG_NAME[k]}" style="height:${Math.round((ORG_H[k] || 30) * scale)}px" onerror="this.parentNode.classList.add('missing')"><span class="lg-t">${SHORT[k] || k}</span></span>`;
+const NAV = [["explorer", SITE + "explorer/"], ["research", SITE + "research/"], ["about us", SITE + "about/"], ["github", "https://github.com/VITAgent"]];
 const navLinks = () => NAV.map(([t, h]) => `<a href="${h}">${t}</a>`).join("");
 const res = (a, fmt) => a.res.map(([l, k]) => fmt(l, L(k))).join("");
 
@@ -66,7 +43,6 @@ const PROC = [
 ];
 
 const GP = { blue: "#1d5fbf", cyan: "#19b3c9", hi: "#cdeef4", signal: "#ff5a5f", paper: "#f3f6f7", ink: "#0c1f33", cyanL: "#9fdbe6", signalL: "#ffd9da" };
-const GRAIN_G = `background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .12 0 0 0 0 .2 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");`;
 
 
 const M = `style="mix-blend-mode:multiply"`;
@@ -111,7 +87,7 @@ function organsArt() {
      Placed in the composite's own coordinates: x = 447 + (px - 142) * .62, y = 40 + (py - 81) * .62 */
   const B = { pituitary: [295, 80, 109, 145], eye: [477, 82, 185, 148], stomach: [373, 254, 270, 261], gallbladder: [261, 288, 133, 175], colon: [262, 486, 372, 406], uterus: [142, 870, 309, 248], prostate: [518, 891, 150, 188] };
   const s = .62, X = px => 447 + (px - 142) * s, Y = py => 40 + (py - 81) * s;
-  return Object.entries(B).map(([k, [x, y, w, h]]) => `<image class="og" data-k="${k}" href="../assets/organs-ai/${k}.png?v=2" x="${X(x).toFixed(1)}" y="${Y(y).toFixed(1)}" width="${(w * s).toFixed(1)}" height="${(h * s).toFixed(1)}"/>`).join("");
+  return Object.entries(B).map(([k, [x, y, w, h]]) => `<image class="og" data-k="${k}" href="${SITE}assets/organs-ai/${k}.png?v=2" x="${X(x).toFixed(1)}" y="${Y(y).toFixed(1)}" width="${(w * s).toFixed(1)}" height="${(h * s).toFixed(1)}"/>`).join("");
 }
 
 function bodyMap() {
@@ -157,162 +133,18 @@ function bodyMap() {
   <figcaption class="bkey"><b>7 procedures, 7 tasks.</b>${[["spatial", "recognition", "tool det. · tool loc. · triplet det."], ["temporal", "reasoning", "phase · action"], ["workflow", "assessment", "CVS · skill"]].map(([f, n, t]) => `<i style="border-color:${tcol[f]};color:${tcol[f]}">${f}</i><em>${n}</em><span>${t}</span>`).join("")}<small class="cred">Organ illustrations: AI-generated, for orientation only.</small></figcaption></figure>`;
 }
 
-const Gv = {
-  name: "V1 × V7a × organs",
-  css: `
-  body { margin: 0; background: ${GP.paper}; color: ${GP.ink}; font: 400 16px/1.6 "Space Mono", monospace; }
-  .vG { --c1: ${GP.blue}; --c2: ${GP.cyan}; --hi: ${GP.hi}; --sig: ${GP.signal}; --ink: ${GP.ink}; overflow-x: hidden; position: relative; }
-  .vG::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: .22; mix-blend-mode: multiply; ${GRAIN_G} }
-  .vG a { color: inherit; }
-  .vG .wrap { width: min(1200px, 100% - 48px); margin-inline: auto; }
-  .vG .mis { position: relative; display: inline-block; }
-  .vG .mis .l1 { color: var(--c1); }
-  .vG .mis .l2 { position: absolute; left: 0; top: 0; color: var(--c2); mix-blend-mode: multiply; transform: translate(.05em, .03em); animation: reg 5s ease-in-out infinite alternate; }
-  @keyframes reg { 0% { transform: translate(.05em, .03em); } 50% { transform: translate(.035em, .045em); } 100% { transform: translate(.06em, .015em); } }
-  .vG header { display: flex; justify-content: space-between; align-items: center; padding: 24px 0; border-bottom: 3px solid var(--ink); }
-  .vG .logo { font: 800 26px/1 "Bricolage Grotesque"; letter-spacing: -.04em; text-decoration: none; }
-  .vG nav { display: flex; gap: 24px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
-  .vG nav a { text-decoration: none; } .vG nav a:hover { background: var(--hi); }
-  .vG .hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 80px; align-items: center; padding: 56px 0 80px; }
-  .vG h1 { margin: 0; font: 800 clamp(64px, 12vw, 164px)/.82 "Bricolage Grotesque"; letter-spacing: -.06em; white-space: nowrap; }
-  /* VITA (life) in signal red, gent (agent) in blue; the shared A switches between the two inks */
-  .vG h1 .l1 { --on: var(--sig); --off: var(--c1); } .vG h1 .l2 { --on: ${GP.signalL}; --off: var(--c2); }
-  .vG h1 .vita { color: var(--on); }
-  .vG h1 .a { display: inline-block; color: var(--on); animation: shared-a 1.6s steps(1) infinite; }
-  @keyframes shared-a { 0% { color: var(--on); transform: none; } 50% { color: var(--off); transform: translateY(.03em); } }
-  .vG .claim { font: 600 clamp(24px, 3vw, 36px)/1.15 "Bricolage Grotesque"; letter-spacing: -.02em; margin: 56px 0 12px; max-width: 20ch; }
-  .vG .claim mark { background: linear-gradient(var(--hi), var(--hi)) 0 85% / 0 70% no-repeat; padding: 0 .1em; color: inherit; animation: mark 1.2s .6s cubic-bezier(.2,.7,.2,1) forwards; }
-  @keyframes mark { to { background-size: 100% 70%; } }
-  .vG .rest { max-width: 44ch; }
-  .vG .disc { position: relative; aspect-ratio: 1; }
-  .vG .disc .ht { position: absolute; inset: 0; border-radius: 50%; background-image: radial-gradient(var(--c1) 34%, transparent 37%); background-size: 9px 9px; -webkit-mask-image: radial-gradient(circle at 40% 40%, #000 30%, transparent 71%); mask-image: radial-gradient(circle at 40% 40%, #000 30%, transparent 71%); animation: drift 12s ease-in-out infinite alternate; }
-  @keyframes drift { to { background-position: 18px 9px; transform: translate(-6px, 4px); } }
-  .vG .disc .pk { position: absolute; inset: 14% 4% 4% 14%; border-radius: 50%; background: var(--c2); mix-blend-mode: multiply; opacity: .85; animation: breathe 7s ease-in-out infinite alternate; }
-  @keyframes breathe { to { transform: translate(5px, -6px) scale(1.02); } }
-  .vG .sticker { position: absolute; right: -6px; top: 4%; width: 132px; height: 132px; border-radius: 50%; background: var(--sig); color: #fff; display: grid; place-items: center; text-align: center; font: 700 13px/1.25 "Space Mono"; text-transform: uppercase; text-decoration: none; animation: spin 24s linear infinite; }
-  .vG .sticker:hover { animation-play-state: paused; }
-  @keyframes spin { from { transform: rotate(12deg); } to { transform: rotate(372deg); } }
-  .vG h2 { font: 800 clamp(48px, 7vw, 96px)/.9 "Bricolage Grotesque"; letter-spacing: -.05em; text-transform: uppercase; margin: 0 0 40px; }
-  .vG section { padding: 72px 0; border-top: 3px solid var(--ink); }
-  .vG .path { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; list-style: none; padding: 0; margin: 0; }
-  .vG .path .num { font: 800 160px/.8 "Bricolage Grotesque"; letter-spacing: -.06em; }
-  .vG .path h3 { font: 700 24px/1.15 "Bricolage Grotesque"; margin: 20px 0 8px; text-transform: capitalize; }
-  .vG .now-tag { display: inline-block; background: var(--sig); color: #fff; padding: 2px 8px; font-weight: 700; font-size: 12px; text-transform: uppercase; transform: rotate(-3deg); }
-  .vG .procs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px 24px; list-style: none; padding: 0; margin: 0; }
-  .vG .proc { background: #fff; border: 2px solid var(--ink); padding: 18px 18px 16px; position: relative; display: flex; flex-direction: column; gap: 6px; transition: transform .3s cubic-bezier(.2,.7,.2,1); }
-  .vG .proc:nth-child(odd) { transform: rotate(-.7deg); } .vG .proc:nth-child(even) { transform: rotate(.6deg); }
-  .vG .proc:hover { transform: rotate(0) translateY(-6px); }
-  .vG .proc .im { height: 150px; display: grid; place-items: center; position: relative; margin-bottom: 6px; }
-  .vG .proc .im::before { content: ""; position: absolute; width: 132px; height: 132px; border-radius: 50%; background-image: radial-gradient(var(--hi) 40%, transparent 44%); background-size: 8px 8px; }
-  .vG .proc .im img { position: relative; max-width: 150px; max-height: 136px; display: block; }
-  .vG .proc .im .fallback svg { position: relative; width: 80px; height: 80px; }
-  .vG .proc b { font: 800 22px/1.05 "Bricolage Grotesque"; letter-spacing: -.02em; }
-  .vG .proc small { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
-  .vG .proc .ds { font-size: 12.5px; line-height: 1.5; border-top: 2px dashed var(--ink); padding-top: 8px; margin-top: 4px; }
-  .vG .proc .tk { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-  .vG .proc .tk span { font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 1px 6px; border: 1.5px solid currentColor; }
-  .vG .proc .no { position: absolute; top: 10px; right: 12px; font: 700 12px "Space Mono"; color: var(--c1); }
-  .vG .proc.key { background: transparent; border-style: dashed; gap: 12px; justify-content: center; }
-  .vG .proc.key b { font-size: 26px; }
-  .vG .kr { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: start; font-size: 12px; line-height: 1.4; }
-  .vG .kr em { font-style: normal; opacity: .7; }
-  .vG .sw { font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 1px 6px; border: 1.5px solid; text-align: center; }
-  .vG .news { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; list-style: none; padding: 0; margin: 0; }
-  .vG .news li { border: 2px dashed var(--ink); padding: 20px; position: relative; background: rgba(255,255,255,.55); }
-  .vG .news .date { display: inline-block; color: var(--sig); border: 2px solid var(--sig); padding: 2px 8px; font-weight: 700; transform: rotate(-4deg); margin-bottom: 12px; }
-  .vG .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
-  .vG .card { padding: 28px; position: relative; min-height: 220px; display: flex; flex-direction: column; transition: transform .3s cubic-bezier(.2,.7,.2,1); }
-  .vG .card:nth-child(1) { grid-column: span 2; background: var(--c1); color: #fff; }
-  .vG .card:nth-child(2) { background: var(--hi); }
-  .vG .card:nth-child(3) { background: ${GP.cyanL}; }
-  .vG .card:nth-child(4) { background: var(--hi); }
-  .vG .card:nth-child(5) { background: ${GP.signalL}; }
-  .vG .card:hover { transform: translateY(-6px); }
-  .vG .card::before { content: ""; position: absolute; right: 12px; bottom: 12px; width: 80px; height: 80px; background-image: radial-gradient(currentColor 30%, transparent 33%); background-size: 7px 7px; opacity: .35; }
-  .vG .card h3 { font: 800 32px/1 "Bricolage Grotesque"; letter-spacing: -.03em; margin: 0 0 8px; }
-  .vG .card:nth-child(1) h3 { font-size: 56px; }
-  .vG .card .meta { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; }
-  .vG .card .r { margin-top: auto; display: flex; gap: 10px; font-size: 13px; font-weight: 700; text-transform: uppercase; position: relative; }
-  .vG .card .r a { background: var(--ink); color: ${GP.paper}; padding: 4px 10px; text-decoration: none; }
-  .vG .card:nth-child(1) .r a { background: #fff; color: var(--c1); }
-  .vG .card .r i { font-style: normal; border: 2px solid currentColor; padding: 2px 8px; opacity: .6; }
-  .vG .credits { columns: 2; column-gap: 64px; list-style: none; padding: 0; margin: 0; font-size: 18px; }
-  .vG .credits li { display: flex; gap: 10px; align-items: center; break-inside: avoid; padding: 8px 0; }
-  .vG .credits .dots { flex: 1; border-bottom: 2px dotted var(--ink); transform: translateY(4px); }
-  .vG .credits b { font-family: "Bricolage Grotesque"; font-size: 22px; }
-  .vG .credits .lg img { height: 24px !important; }
-  .vG footer { background: var(--c1); color: #fff; padding: 64px 0 120px; position: relative; overflow: hidden; }
-  .vG footer .big { font: 800 clamp(80px, 18vw, 260px)/.8 "Bricolage Grotesque"; letter-spacing: -.06em; color: var(--c2); mix-blend-mode: multiply; margin: 0 0 32px; }
-  .vG footer small { display: block; opacity: .75; margin-top: 10px; font-size: 12px; }
-  /* hero: redrawn real case */
-  .vG .disc .hv { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .vG .hv .det { opacity: 0; transform-box: fill-box; transform-origin: center; animation: detIn 6s var(--d) infinite; }
-  @keyframes detIn { 0% { opacity: 0; transform: scale(.85); } 6% { opacity: 1; transform: none; } 82% { opacity: 1; } 94%, 100% { opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .vG .hv .det { opacity: 1 !important; } }
-  .vG .disc.hero-case .sticker { top: auto; bottom: -4%; right: -4%; }
-  /* overview: dictionary + dot-matrix vital trace (from the live site) */
-  .vG .vitals { display: grid; grid-template-columns: 260px 1fr; gap: 48px; align-items: center; padding: 8px 0 72px; }
-  .vG .dict { margin: 0; display: grid; gap: 22px; }
-  .vG .dict dt { font: 800 34px/1 "Bricolage Grotesque"; letter-spacing: -.03em; }
-  .vG .dict dd { margin: 8px 0 0; font-size: 15px; } .vG .dict dd i { opacity: .6; margin-right: 8px; }
-  .vG #gvitals { width: 100%; height: 120px; display: block; }
-  /* artifacts: emblems, system map, procedures */
-  .vG .card .emb { width: 72px; height: 72px; display: block; position: absolute; right: 20px; top: 20px; }
-  .vG .card:nth-child(1) .emb { width: 140px; height: 140px; }
-  .vG .card h3, .vG .card .meta, .vG .card > p { padding-right: 84px; } .vG .card h3 { font-size: 30px; }
-  .vG .card:nth-child(1) h3, .vG .card:nth-child(1) .meta, .vG .card:nth-child(1) > p { padding-right: 160px; }
-  .vG .card::before { display: none; }
-  .vG .sysw { margin: 72px 0 0; }
-  .vG .sysw svg { width: 100%; height: auto; display: block; overflow: visible; }
-  .vG .sysw .reg .base { fill: ${GP.hi}; }
-  .vG .sysw .reg.minor .base { fill: #e4ebef; }
-  .vG .sysw .reg .tex { fill: url(#gpd); } .vG .sysw .reg.minor .tex { fill: url(#gpdm); } .vG .sysw .reg.hl .tex { fill: url(#gpdh); }
-  .vG .sysw .pd { fill: ${GP.blue}; opacity: .35; } .vG .sysw .pdm { fill: ${GP.cyan}; opacity: .5; } .vG .sysw .pdh { fill: ${GP.blue}; }
-  .vG .sysw .reg.room .base { fill: none; } .vG .sysw .reg.room .tex { fill: none; stroke: ${GP.blue}; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0 6; }
-  .vG .sysw .reg.room.hl .tex { stroke-dasharray: 0 4; }
-  .vG .sysw .rn { font: 800 19px "Bricolage Grotesque"; fill: ${GP.ink}; paint-order: stroke; stroke: ${GP.hi}; stroke-width: 6px; stroke-linejoin: round; }
-  .vG .sysw .reg.room .rn { stroke: ${GP.paper}; } .vG .sysw .reg.minor .rn { stroke: #e4ebef; fill: #4d6070; }
-  .vG .sysw .el { font: 400 13px "Space Mono"; fill: #4d6070; }
-  .vG .sysw .edge { fill: none; stroke: ${GP.cyanL}; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0 10; }
-  .vG .sysw .pk { fill: ${GP.blue}; } .vG .sysw .pk.live { fill: ${GP.signal}; }
-  .vG .sub { display: flex; align-items: baseline; gap: 16px; margin: 80px 0 28px; padding-top: 24px; border-top: 2px dashed var(--ink); }
-  .vG .sub h3 { margin: 0; font: 800 clamp(28px, 3.4vw, 44px)/1 "Bricolage Grotesque"; letter-spacing: -.03em; text-transform: uppercase; }
-  .vG .sub p { margin: 0 0 0 auto; font-size: 14px; max-width: 40ch; text-align: right; }
-  .vG .bodymap { margin: 0; }
-  .vG .bodymap svg { width: 100%; height: auto; display: block; }
-  .vG .bodymap .ld { stroke: ${GP.ink}; stroke-width: 1.2; stroke-dasharray: 2 4; transition: stroke .2s; }
-  .vG .bodymap .dot { fill: #fff; stroke: ${GP.ink}; stroke-width: 2; transition: fill .2s, r .2s; }
-  .vG .bodymap .nm { fill: ${GP.ink}; transition: fill .2s; }
-  .vG .bodymap .bl { cursor: default; outline: none; }
-  .vG .bodymap .bl.on .ld { stroke: ${GP.blue}; stroke-width: 2; stroke-dasharray: none; }
-  .vG .bodymap .bl.on .dot { fill: ${GP.signal}; stroke: ${GP.signal}; }
-  .vG .bodymap .bl.on .nm { fill: ${GP.blue}; }
-  .vG .bodymap .og { transition: opacity .25s, transform .25s; transform-box: fill-box; transform-origin: center; }
-  .vG .bodymap .og[data-k] { cursor: pointer; }
-  .vG .bodymap .og.on { transform: scale(1.06); filter: drop-shadow(0 6px 10px rgba(12,31,51,.18)); }
-  .vG .bodymap.dim .og:not(.on) { opacity: .35; }
-  .vG .bodymap .og.ctx { opacity: .55; }
-  .vG .bkey { display: grid; grid-template-columns: max-content max-content 1fr; gap: 10px 16px; align-items: center; margin-top: 18px; font-size: 14px; }
-  .vG .bkey b { grid-column: 1 / -1; font: 800 22px "Bricolage Grotesque"; margin-bottom: 4px; }
-  .vG .bkey em { font-style: normal; font-weight: 700; }
-  .vG .bkey .cred { grid-column: 1 / -1; margin-top: 8px; font-size: 12px; opacity: .6; text-transform: uppercase; letter-spacing: .06em; }
-  .vG .bkey i { font-style: normal; font-size: 12px; font-weight: 700; text-transform: uppercase; padding: 1px 6px; border: 1.5px solid; text-align: center; }
-  /* team filter */
-  .vG .filt { display: flex; gap: 10px; flex-wrap: wrap; margin: -12px 0 28px; }
-  .vG .filt button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; border: 2px solid var(--ink); padding: 6px 12px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; background: #fff; }
-  .vG .filt button[aria-pressed="true"] { background: var(--c1); color: #fff; border-color: var(--c1); }
-  .vG .filt button[aria-pressed="true"] .lg img { filter: invert(1); }
-  .vG .filt .lg img { height: 20px !important; }
-  .vG .credits li { transition: opacity .25s; } .vG .credits li.dim { opacity: .22; }
-  /* sections land like printed sheets */
-  .vG .land { opacity: 0; transform: translateY(28px) rotate(-.6deg); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
-  .vG .land.in { opacity: 1; transform: none; }
-  @media (prefers-reduced-motion: reduce) { .vG *, .vG *::before { animation: none !important; transition: none !important; } .vG .land { opacity: 1; transform: none; } .vG .claim mark { background-size: 100% 70%; } }
-  @media (max-width: 900px) { .vG .vitals { grid-template-columns: 1fr; gap: 16px; } .vG .sysw { display: none; } .vG .hero, .vG .path, .vG .news, .vG .cards { grid-template-columns: 1fr; } .vG .procs { grid-template-columns: 1fr 1fr; } .vG .card:nth-child(1) { grid-column: auto; } .vG .credits { columns: 1; } .vG nav { display: none; } }
-  `,
-  html: () => `<div class="vG">
+/* ---------- page chrome, shared by every v2 page ---------- */
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches, alive = () => true;
+const header = () => `<header><a class="logo" href="${V2}">VITAgent</a><nav>${navLinks()}</nav></header>`;
+const footer = () => `<footer><div class="wrap"><p class="big">VITAgent</p><p>${C.contact} · <a href="https://github.com/VITAgent">github.com/VITAgent</a> · © ${year}</p></div></footer>`;
+/* where each artifact card leads: its v2 page once it exists, else the current page */
+const V2_PAGES = ["bench"];
+const pageOf = id => V2_PAGES.includes(id) ? `${V2}${id}/` : `${SITE}${id}/`;
+const resLinks = a => res(a, (l, u) => u ? `<a href="${u}">${l}</a>` : `<i>${l} soon</i>`);
+
+const homeBody = () => `
     <div class="wrap">
-      <header><a class="logo" href="../">VITAgent</a><nav>${navLinks()}</nav></header>
+      ${header()}
       <div class="hero">
         <div>
           <h1 class="mis" aria-label="VITAgent"><span class="l1" aria-hidden="true"><span class="vita">VIT</span><span class="a">A</span>gent</span><span class="l2" aria-hidden="true"><span class="vita">VIT</span><span class="a">A</span>gent</span></h1>
@@ -327,27 +159,41 @@ const Gv = {
         <canvas id="gvitals" aria-hidden="true"></canvas>
       </div>
     </div>
-    <section class="land"><div class="wrap"><h2>Pathway</h2>
+    <section class="land" id="pathway"><div class="wrap"><h2>Pathway</h2>
       <ol class="path">${PATH.map((p, i) => `<li><div class="num mis"><span class="l1">${i + 1}</span><span class="l2" aria-hidden="true">${i + 1}</span></div>
         <h3>${p.t}</h3>${p.s === "now" ? `<span class="now-tag">Now printing</span>` : ""}<p>${p.d}</p></li>`).join("")}</ol></div></section>
-    <section class="land"><div class="wrap"><h2>News</h2>
+    <section class="land" id="news"><div class="wrap"><h2>News</h2>
       <ul class="news">${C.news.map(n => `<li><span class="date">${n.date}</span><p>${n.text}</p>${n.resource && L(n.resource) ? `<a href="${L(n.resource)}">${n.label} →</a>` : ""}</li>`).join("")}</ul></div></section>
-    <section class="land"><div class="wrap"><h2>Artifacts</h2>
-      <div class="cards">${ART.map(a => `<article class="card" data-node="${a.id}"><canvas class="emb" data-emblem="${a.id}" aria-hidden="true"></canvas><h3><a href="../${a.id}/" style="text-decoration:none">${a.name}</a></h3>${a.meta ? `<p class="meta">${a.meta}</p>` : ""}<p>${a.desc}</p>
-        <div class="r">${res(a, (l, u) => u ? `<a href="${u}">${l}</a>` : `<i>${l} soon</i>`)}</div></article>`).join("")}</div>
+    <section class="land" id="artifacts"><div class="wrap"><h2>Artifacts</h2>
+      <div class="cards">${ART.map((a, i) => `<article class="card" data-node="${a.id}"><canvas class="emb" data-emblem="${a.id}"${i === 0 ? ' data-on="blue"' : ""} aria-hidden="true"></canvas><h3><a class="go" href="${pageOf(a.id)}">${a.name}</a></h3>${a.meta ? `<p class="meta">${a.meta}</p>` : ""}<p>${a.desc}</p>
+        <div class="r">${resLinks(a)}<span class="hint" aria-hidden="true">see inside →</span></div></article>`).join("")}</div>
       <figure class="sysw" aria-label="How the artifacts fit together. SurgWiki and surgical video are part of SurgAgentGym. SurgAgent sends actions to the Gym and receives observations. SurgKnow-Bench evaluates on top of the Gym. Trajectories from the Gym feed SurgAgentEvolve, which produces the next version of SurgAgent." style="margin:72px 0 0"><svg id="gsystem" aria-hidden="true"></svg></figure>
-      <div class="sub"><h3>Inside SurgKnow-Bench</h3><p>Seven procedures from 11 public surgical datasets, seven tasks in three task families.</p></div>
-      ${bodyMap()}</div></section>
-    <section class="land"><div class="wrap"><h2>Team</h2>
+    </div></section>
+    <section class="land" id="team"><div class="wrap"><h2>Team</h2>
       <div class="filt" role="group" aria-label="Filter by institution"><button type="button" data-aff="" aria-pressed="true">All</button>${Object.keys(T.institutions).map(k => `<button type="button" data-aff="${k}" aria-pressed="false">${k === "independent" ? "Independent" : logo(k, .7)}</button>`).join("")}</div>
       <ul class="credits">${PEOPLE.map(p => `<li data-aff="${p.affiliations.join(" ")}"><b>${p.name}</b><span class="dots"></span>${p.affiliations.map(k => logo(k, .7)).join("")}</li>`).join("")}</ul></div></section>
-    <footer><div class="wrap"><p class="big">VITAgent</p><p>${C.contact} · <a href="https://github.com/VITAgent">github.com/VITAgent</a> · © ${year}</p></div></footer>
-  </div>`,
-  mount(gen) {
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const alive = () => gen === GEN;
-    /* vital trace (ported from site/assets/app.js) */
-    (() => {
+    ${footer()}`;
+
+/* Home: renders into <div class="vG" id="root">. */
+function renderHome() {
+  document.getElementById("root").innerHTML = homeBody();
+  vitals(); emblems(); systemMap(); teamFilter(); reveal();
+}
+/* Artifact page: the page's own static sections stay; header, hero, optional organ map and footer are filled in. */
+function renderArtifact(id) {
+  const a = ART.find(x => x.id === id), root = document.getElementById("root");
+  root.querySelector("[data-slot=header]").outerHTML = header();
+  root.querySelector("[data-slot=hero]").outerHTML = `<div class="phero">
+        <div><h1 class="mis page" aria-label="${a.name}"><span class="l1" aria-hidden="true">${a.name}</span><span class="l2" aria-hidden="true">${a.name}</span></h1>
+          ${a.metaLong ? `<p class="meta">${a.metaLong}</p>` : ""}<p class="lede">${a.desc}</p><div class="r">${resLinks(a)}</div></div>
+        <canvas class="emb" data-emblem="${a.id}" aria-hidden="true"></canvas></div>`;
+  const map = root.querySelector("[data-slot=bodymap]"); if (map) map.outerHTML = bodyMap();
+  root.insertAdjacentHTML("beforeend", footer());
+  emblems(); bodymapHover(); reveal();
+}
+
+/* ---------- behaviours ---------- */
+function vitals() {
       const cv = document.getElementById("gvitals"); if (!cv) return;
       const ctx = cv.getContext("2d"); let W, H, P, cols, rows, head = 0, buf = [], n = 0, last = 0;
       const beat = t => { if (t < .08) return Math.sin(t / .08 * Math.PI) * .12; if (t > .16 && t < .2) return -(t - .16) / .04 * .16; if (t >= .2 && t < .25) return -.16 + (t - .2) / .05 * 1.16; if (t >= .25 && t < .3) return 1 - (t - .25) / .05 * 1.3; if (t >= .3 && t < .34) return -.3 + (t - .3) / .04 * .3; if (t > .5 && t < .66) return Math.sin((t - .5) / .16 * Math.PI) * .2; return 0; };
@@ -360,9 +206,8 @@ const Gv = {
         ctx.globalAlpha = 1; if (!still) { ctx.fillStyle = GP.signal; ctx.beginPath(); ctx.arc(head * P + P / 2, buf[head] * P + P / 2, rad * 1.7, 0, 7); ctx.fill(); } };
       const tick = ts => { if (!alive()) return; if (ts - last > 22) { last = ts; n++; head = (head + 1) % cols; buf[head] = level(n); draw(); } requestAnimationFrame(tick); };
       size(); draw(); addEventListener("resize", () => { if (alive()) { size(); draw(); } }); if (!still) requestAnimationFrame(tick);
-    })();
-    /* product emblems (ported from site/assets/app.js); they play while in view, faster on hover */
-    (() => {
+    }
+function emblems() {
       const EMB = {
         bench: (x, y, t) => { const H = [5, 9, 6, 12, 8], col = Math.floor((x + 7) / 3), inBar = (x + 7) % 3 < 2; if (y === 7) return 3; if (!inBar || col > 4) return 0; const grow = t ? Math.min(1, Math.max(0, (t % 4) * 1.4 - col * .18)) : 1, h = Math.round(H[col] * grow); return y <= 6 && y > 6 - h ? (col === 3 ? 2 : 1) : 0; },
         gym: (() => { const tools = [[-4, -3], [4, -4], [2, 4]], path = [[-5, 4], ...tools, [-5, 4]]; return (x, y, t) => { const k = (t * .9) % (path.length - 1), i = Math.floor(k), f = k - i; const ax = Math.round(path[i][0] + (path[i + 1][0] - path[i][0]) * f), ay = Math.round(path[i][1] + (path[i + 1][1] - path[i][1]) * f); if (x === ax && y === ay) return 2; for (const [tx, ty] of tools) if (Math.abs(x - tx) <= 1 && Math.abs(y - ty) <= 1 && !(x === tx && y === ty)) return 1; if (Math.abs(x) === 7 || Math.abs(y) === 7) return 3; return 0; }; })(),
@@ -370,21 +215,20 @@ const Gv = {
         agent: (x, y, t) => { const d = Math.abs(x) + Math.abs(y); if (d <= 2) return d === 2 ? 1 : (d === 0 ? 1 : 0); const r = Math.hypot(x, y), o = t * 2.2 - Math.PI / 4, ox = Math.round(Math.cos(o) * 5.5), oy = Math.round(Math.sin(o) * 5.5); if (x === ox && y === oy) return 2; if (Math.abs(r - 5.5) < .5) return 3; return 0; },
         evolve: (x, y, t) => { const f = u => 4.8 * Math.sin(u * .45 + t * 1.8 + .6); const lo = Math.min(f(x - .5), f(x + .5)) - .5, hi = Math.max(f(x - .5), f(x + .5)) + .5, front = Math.cos(x * .45 + t * 1.8 + .6) > 0; if (y >= lo && y <= hi) return front ? 1 : 3; if (-y >= lo && -y <= hi) return front ? 3 : 1; return 0; }
       };
-      document.querySelectorAll(".vG canvas[data-emblem]").forEach((cv, idx) => {
+      document.querySelectorAll(".vG canvas[data-emblem]").forEach(cv => {
         const scene = EMB[cv.dataset.emblem]; if (!scene) return;
-        const onBlue = idx === 0, col = onBlue ? ["#3b77cf", "#ffffff", GP.signal, "#8fb6ea"] : ["rgba(12,31,51,.12)", GP.blue, GP.signal, GP.cyan];
+        const onBlue = cv.dataset.on === "blue", col = onBlue ? ["#3b77cf", "#ffffff", GP.signal, "#8fb6ea"] : ["rgba(12,31,51,.12)", GP.blue, GP.signal, GP.cyan];
         const ctx = cv.getContext("2d"), N = 15, Rr = 7; let t = 0, last = 0, start = performance.now(), speed = 1, vis = false;
         const size = () => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); };
         const draw = () => { const c = cv.width / N, rad = c * .34; ctx.clearRect(0, 0, cv.width, cv.height); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const lv = scene(i - Rr, j - Rr, t); ctx.fillStyle = col[lv]; ctx.beginPath(); ctx.arc((i + .5) * c, (j + .5) * c, lv ? rad : rad * .8, 0, 7); ctx.fill(); } };
         const loop = now => { if (!alive()) return; if (vis && now - last > 80) { t += (now - last) / 1000 * speed; last = now; draw(); } else if (!vis) last = now; requestAnimationFrame(loop); };
-        const card = cv.closest(".card"); card.addEventListener("mouseenter", () => speed = 2); card.addEventListener("mouseleave", () => speed = 1);
+        const card = cv.closest(".card"); if (card) card.addEventListener("mouseenter", () => speed = 2); if (card) card.addEventListener("mouseleave", () => speed = 1);
         new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(cv);
         size(); t = still ? 0 : .001; draw(); addEventListener("resize", () => { if (alive()) { size(); draw(); } });
         if (!still) { last = performance.now(); requestAnimationFrame(loop); }
       });
-    })();
-    /* system map with travelling packets (ported from site/assets/app.js) */
-    (() => {
+    }
+function systemMap() {
       const sys = document.getElementById("gsystem"); if (!sys) return; const NS = "http://www.w3.org/2000/svg";
       sys.setAttribute("viewBox", "0 0 900 404");
       const Rg = [{ id: "bench", x: 0, y: 0, w: 520, h: 68, name: "SurgKnow-Bench" }, { id: "gym", x: 0, y: 120, w: 520, h: 228, name: "SurgAgentGym", room: true }, { id: "video", x: 24, y: 200, w: 224, h: 124, name: "Surgical video", minor: true }, { id: "wiki", x: 272, y: 200, w: 224, h: 124, name: "SurgWiki" }, { id: "agent", x: 680, y: 144, w: 220, h: 96, name: "SurgAgent" }, { id: "evolve", x: 680, y: 320, w: 220, h: 84, name: "SurgAgentEvolve" }];
@@ -401,25 +245,17 @@ const Gv = {
       if (!still) requestAnimationFrame(step);
       const hl = (id, on) => sys.querySelector(`.reg[data-r="${id}"]`)?.classList.toggle("hl", on);
       document.querySelectorAll(".vG .card[data-node]").forEach(card => { const id = card.dataset.node; card.addEventListener("mouseenter", () => hl(id, true)); card.addEventListener("mouseleave", () => hl(id, false)); });
-    })();
-    /* body map hover */
-    (() => { const fig = document.querySelector(".vG .bodymap"); if (!fig) return;
+    }
+function bodymapHover() { const fig = document.querySelector(".vG .bodymap"); if (!fig) return;
       const set = k => { fig.classList.toggle("dim", !!k); fig.querySelectorAll(".bl").forEach(g => g.classList.toggle("on", g.dataset.k === k)); fig.querySelectorAll(".og[data-k]").forEach(g => g.classList.toggle("on", g.dataset.k === k)); };
       fig.querySelectorAll(".bl, .og[data-k]").forEach(el => { el.addEventListener("mouseenter", () => set(el.dataset.k)); el.addEventListener("mouseleave", () => set(null)); el.addEventListener("focus", () => set(el.dataset.k)); el.addEventListener("blur", () => set(null)); });
-    })();
-    /* team filter (as on the live site) */
+    }
+function teamFilter() {
     document.querySelectorAll(".vG .filt button").forEach(b => b.onclick = () => { const k = b.dataset.aff; document.querySelectorAll(".vG .filt button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); document.querySelectorAll(".vG .credits li").forEach(li => li.classList.toggle("dim", !!k && !li.dataset.aff.split(" ").includes(k))); });
+}
+function reveal() {
     const els = document.querySelectorAll(".vG .land");
     if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) { els.forEach(e => e.classList.add("in")); return; }
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
     els.forEach(e => io.observe(e));
-  }
-};
-
-const GEN = 1;
-document.getElementById("vstyle").textContent = Gv.css;
-document.getElementById("root").innerHTML = Gv.html();
-Gv.mount(GEN);
-</script>
-</body>
-</html>
+}
