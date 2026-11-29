@@ -7,10 +7,10 @@ const L = k => C.links[k];
 const PAPER = L("bench.paper");
 const year = new Date().getFullYear();
 const ART = [
-  { id: "bench", ic: "bench", name: "SurgKnow-Bench", kind: "benchmark", meta: "NeurIPS 2026", metaLong: "NeurIPS 2026, Evaluations and Datasets Track", desc: "The boundary of generalist models in surgery.", res: [["paper", "bench.paper"], ["code", "bench.code"]] },
-  { id: "gym", ic: "gym", name: "SurgAgentGym", kind: "environment", desc: "Where agents watch surgical video, call tools and leave a full trajectory.", res: [["code", "gym.code"]] },
+  { id: "bench", ic: "bench", name: "SurgKnowBench", kind: "benchmark", meta: "NeurIPS 2026", metaLong: "NeurIPS 2026, Evaluations and Datasets Track", desc: "The boundary of generalist models in surgery.", res: [["paper", "bench.paper"], ["code", "bench.code"]] },
+  { id: "gym", ic: "gym", name: "SurgAgentGym", kind: "environment", desc: "Where agents watch surgical video, call tools and leave a full trajectory.", res: [["code", "gym.code"]], metaLong: "NeurIPS 2026, Evaluations and Datasets Track", pageRes: [["paper", "bench.paper"], ["code", "gym.code"]] },
   { id: "wiki", ic: "wiki", name: "SurgWiki", kind: "knowledge base", desc: "Curated surgical knowledge, built from what a surgical resident studies.", res: [["code", "wiki.code"]] },
-  { id: "agent", ic: "agent", name: "SurgAgent", kind: "reference agent", desc: "The reference agent. Version 1 reproduces SurgKnow-Bench.", res: [["code", "agent.code"]] },
+  { id: "agent", ic: "agent", name: "SurgAgent", kind: "reference agent", desc: "The reference agent. Version 1 reproduces SurgKnowBench.", res: [["code", "agent.code"]] },
   { id: "evolve", ic: "evolve", name: "SurgAgentEvolve", kind: "self-improvement", desc: "Exploring how agents can learn from their own trajectories.", res: [["paper", "evolve.paper"]] }
 ];
 const PATH = [
@@ -138,7 +138,7 @@ const still = matchMedia("(prefers-reduced-motion: reduce)").matches, alive = ()
 const header = () => `<header><a class="logo" href="${V2}">VITAgent</a><nav>${navLinks()}</nav></header>`;
 const footer = () => `<footer><div class="wrap"><p class="big">VITAgent</p><p>${C.contact} · <a href="https://github.com/VITAgent">github.com/VITAgent</a> · © ${year}</p></div></footer>`;
 /* where each artifact card leads: its v2 page once it exists, else the current page */
-const V2_PAGES = ["bench"];
+const V2_PAGES = ["bench", "gym"];
 const pageOf = id => V2_PAGES.includes(id) ? `${V2}${id}/` : `${SITE}${id}/`;
 const resLinks = a => res(a, (l, u) => u ? `<a href="${u}">${l}</a>` : `<i>${l} soon</i>`);
 
@@ -167,7 +167,7 @@ const homeBody = () => `
     <section class="land" id="artifacts"><div class="wrap"><h2>Artifacts</h2>
       <div class="cards">${ART.map((a, i) => `<article class="card" data-node="${a.id}"><canvas class="emb" data-emblem="${a.id}"${i === 0 ? ' data-on="blue"' : ""} aria-hidden="true"></canvas><h3><a class="go" href="${pageOf(a.id)}">${a.name}</a></h3>${a.meta ? `<p class="meta">${a.meta}</p>` : ""}<p>${a.desc}</p>
         <div class="r">${resLinks(a)}<span class="hint" aria-hidden="true">see inside →</span></div></article>`).join("")}</div>
-      <figure class="sysw" aria-label="How the artifacts fit together. SurgWiki and surgical video are part of SurgAgentGym. SurgAgent sends actions to the Gym and receives observations. SurgKnow-Bench evaluates on top of the Gym. Trajectories from the Gym feed SurgAgentEvolve, which produces the next version of SurgAgent." style="margin:72px 0 0"><svg id="gsystem" aria-hidden="true"></svg></figure>
+      <figure class="sysw" aria-label="How the artifacts fit together. SurgWiki and surgical video are part of SurgAgentGym. SurgAgent sends actions to the Gym and receives observations. SurgKnowBench evaluates on top of the Gym. Trajectories from the Gym feed SurgAgentEvolve, which produces the next version of SurgAgent." style="margin:72px 0 0"><svg id="gsystem" aria-hidden="true"></svg></figure>
     </div></section>
     <section class="land" id="team"><div class="wrap"><h2>Team</h2>
       <div class="filt" role="group" aria-label="Filter by institution"><button type="button" data-aff="" aria-pressed="true">All</button>${Object.keys(T.institutions).map(k => `<button type="button" data-aff="${k}" aria-pressed="false">${k === "independent" ? "Independent" : logo(k, .7)}</button>`).join("")}</div>
@@ -185,11 +185,45 @@ function renderArtifact(id) {
   root.querySelector("[data-slot=header]").outerHTML = header();
   root.querySelector("[data-slot=hero]").outerHTML = `<div class="phero">
         <div><h1 class="mis page" aria-label="${a.name}"><span class="l1" aria-hidden="true">${a.name}</span><span class="l2" aria-hidden="true">${a.name}</span></h1>
-          ${a.metaLong ? `<p class="meta">${a.metaLong}</p>` : ""}<p class="lede">${a.desc}</p><div class="r">${resLinks(a)}</div></div>
+          ${a.metaLong ? `<p class="meta">${a.metaLong}</p>` : ""}<p class="lede">${a.desc}</p><div class="r">${resLinks({ res: a.pageRes || a.res })}</div></div>
         <canvas class="emb" data-emblem="${a.id}" aria-hidden="true"></canvas></div>`;
   const map = root.querySelector("[data-slot=bodymap]"); if (map) map.outerHTML = bodyMap();
   root.insertAdjacentHTML("beforeend", footer());
-  emblems(); bodymapHover(); reveal();
+  emblems(); bodymapHover(); abSwitch(); stepper(); reveal();
+}
+/* step-through window: one step of the episode at a time; the state panel shows the state after that step */
+function stepper() {
+  document.querySelectorAll(".vG .ep").forEach(ep => {
+    const steps = [...ep.querySelectorAll(".tl > li")], pips = [...ep.querySelectorAll(".pips button")];
+    const prev = ep.querySelector(".prev"), next = ep.querySelector(".next");
+    const show = i => {
+      steps.forEach((li, k) => li.classList.toggle("on", k === i));
+      pips.forEach((b, k) => b.setAttribute("aria-current", String(k === i)));
+      prev.disabled = i === 0; next.disabled = i === steps.length - 1;
+      ep.querySelectorAll(".wn").forEach(n => n.textContent = i);
+      ep.querySelector(".wl").textContent = steps[i].dataset.t;
+      ep.querySelectorAll(".sv").forEach(v => v.hidden = !v.dataset.s.split(" ").includes(String(i)));
+      cur = i;
+    };
+    let cur = 0;
+    prev.onclick = () => show(Math.max(0, cur - 1)); next.onclick = () => show(Math.min(steps.length - 1, cur + 1));
+    pips.forEach((b, k) => b.onclick = () => show(k));
+    const win = ep.querySelector(".win");
+    win.addEventListener("keydown", e => { if (e.key === "ArrowRight") next.click(); if (e.key === "ArrowLeft") prev.click(); });
+    show(0);
+    // keep the window at the height of its tallest step, so it does not jump when stepping
+    const lock = () => { const c = cur; let m = 0; win.style.minHeight = "";
+      steps.forEach((_, k) => { show(k); m = Math.max(m, win.offsetHeight); }); show(c); win.style.minHeight = m + "px"; };
+    let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(lock, 150); });
+    addEventListener("load", lock); document.fonts && document.fonts.ready.then(lock);
+  });
+}
+/* two-state figures (input / output): buttons set data-state on the figure */
+function abSwitch() {
+  document.querySelectorAll(".vG .ab").forEach(fig => fig.querySelectorAll(".abbar button").forEach(b => b.onclick = () => {
+    fig.dataset.state = b.dataset.show;
+    fig.querySelectorAll(".abbar button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  }));
 }
 
 /* ---------- behaviours ---------- */
@@ -231,7 +265,7 @@ function emblems() {
 function systemMap() {
       const sys = document.getElementById("gsystem"); if (!sys) return; const NS = "http://www.w3.org/2000/svg";
       sys.setAttribute("viewBox", "0 0 900 404");
-      const Rg = [{ id: "bench", x: 0, y: 0, w: 520, h: 68, name: "SurgKnow-Bench" }, { id: "gym", x: 0, y: 120, w: 520, h: 228, name: "SurgAgentGym", room: true }, { id: "video", x: 24, y: 200, w: 224, h: 124, name: "Surgical video", minor: true }, { id: "wiki", x: 272, y: 200, w: 224, h: 124, name: "SurgWiki" }, { id: "agent", x: 680, y: 144, w: 220, h: 96, name: "SurgAgent" }, { id: "evolve", x: 680, y: 320, w: 220, h: 84, name: "SurgAgentEvolve" }];
+      const Rg = [{ id: "bench", x: 0, y: 0, w: 520, h: 68, name: "SurgKnowBench" }, { id: "gym", x: 0, y: 120, w: 520, h: 228, name: "SurgAgentGym", room: true }, { id: "video", x: 24, y: 200, w: 224, h: 124, name: "Surgical video", minor: true }, { id: "wiki", x: 272, y: 200, w: 224, h: 124, name: "SurgWiki" }, { id: "agent", x: 680, y: 144, w: 220, h: 96, name: "SurgAgent" }, { id: "evolve", x: 680, y: 320, w: 220, h: 84, name: "SurgAgentEvolve" }];
       const E = [{ d: "M680 176 H520", label: "actions", lx: 552, ly: 164 }, { d: "M520 212 H680", label: "observations", lx: 552, ly: 236 }, { d: "M260 120 V68", label: "" }, { d: "M260 348 V362 H680", label: "trajectories", lx: 290, ly: 388, live: true }, { d: "M790 320 V240", label: "next version", lx: 804, ly: 284 }];
       let html = `<defs><pattern id="gpd" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.25" class="pd"/></pattern><pattern id="gpdm" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.25" class="pdm"/></pattern><pattern id="gpdh" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.5" class="pdh"/></pattern></defs>`;
       Rg.forEach(r => { html += `<g class="reg${r.room ? " room" : ""}${r.minor ? " minor" : ""}" data-r="${r.id}"><rect class="base" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="6"/><rect class="tex" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="6"/><text class="rn" x="${r.x + 20}" y="${r.y + 36}">${r.name}</text></g>`; });
