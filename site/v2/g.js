@@ -9,7 +9,7 @@ const year = new Date().getFullYear();
 const ART = [
   { id: "bench", ic: "bench", name: "SurgKnowBench", kind: "benchmark", meta: "NeurIPS 2026", metaLong: "NeurIPS 2026, Evaluations and Datasets Track", desc: "The boundary of generalist models in surgery.", res: [["paper", "bench.paper"], ["code", "bench.code"]] },
   { id: "gym", ic: "gym", name: "SurgAgentGym", kind: "environment", desc: "An interaction environment connecting surgical visual input, perception tools and SurgWiki.", relation: ["Knowledge from", "wiki"], res: [["code", "gym.code"]], metaLong: "NeurIPS 2026, Evaluations and Datasets Track", pageRes: [["paper", "bench.paper"], ["code", "gym.code"]] },
-  { id: "wiki", ic: "wiki", name: "SurgWiki", kind: "knowledge base", desc: "Curated surgical knowledge, built from what a surgical resident studies.", res: [["code", "wiki.code"]] },
+  { id: "wiki", ic: "wiki", name: "SurgWiki", kind: "knowledge base", desc: "A regulated, multimodal surgical knowledge base that agents consult through SurgAgentGym.", res: [["code", "wiki.code"]], pageRes: [["paper", "bench.paper"], ["code", "wiki.code"]] },
   { id: "agent", ic: "agent", name: "SurgAgent", kind: "reference agent", desc: "The reference agent. Version 1 reproduces SurgKnowBench.", res: [["code", "agent.code"]] },
   { id: "evolve", ic: "evolve", name: "SurgAgentEvolve", kind: "self-improvement", desc: "Exploring how agents can learn from their own trajectories.", res: [["paper", "evolve.paper"]] }
 ];
@@ -138,7 +138,7 @@ const still = matchMedia("(prefers-reduced-motion: reduce)").matches, alive = ()
 const header = () => `<header><a class="logo" href="${V2}">VITAgent</a><nav>${navLinks()}</nav></header>`;
 const footer = () => `<footer><div class="wrap"><p class="big">VITAgent</p><p>${C.contact} · <a href="https://github.com/VITAgent">github.com/VITAgent</a> · © ${year}</p></div></footer>`;
 /* where each artifact card leads: its v2 page once it exists, else the current page */
-const V2_PAGES = ["bench", "gym"];
+const V2_PAGES = ["bench", "gym", "wiki"];
 const pageOf = id => V2_PAGES.includes(id) ? `${V2}${id}/` : `${SITE}${id}/`;
 const resLinks = a => res(a, (l, u) => u ? `<a href="${u}">${l}</a>` : `<i>${l} ${a.unavailable || "soon"}</i>`);
 
