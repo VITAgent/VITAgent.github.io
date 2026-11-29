@@ -1,0 +1,922 @@
+{
+  "checked_on": "2026-11-29",
+  "scope": [
+    "site/v2/gym/index.html",
+    "site/wiki/index.html case example and licence notice",
+    "related shared v2 styles and behaviour"
+  ],
+  "paper": {
+    "url": "https://arxiv.org/html/2611.11437v2",
+    "sections": [
+      "3",
+      "3.1",
+      "3.2",
+      "4.1",
+      "4.4",
+      "Appendix D",
+      "Appendix G"
+    ],
+    "local_manuscript": "NeurIPS26_SurgAgentGym 2/neurips_crc.tex"
+  },
+  "environment_repository_commit": "a25c74774f8ec05f39918eb4d2e6ca05247a186b",
+  "record_repository_commit": "04dc1577add8841bcc89b60392a49dec6a4674d7",
+  "source_paths_note": "Research paths below are relative to the SurgAgentGym research checkout holding the v0 records, not this website. Records are existing runs, not new executions or a claim of aggregate results for the latest paper.",
+  "verified_claims": [
+    {
+      "claim": "SurgAgentGym connects current surgical visual input, perception tools and access to SurgWiki.",
+      "evidence": "Paper sections 3 and 4.1; envs/surgagentgym/env.py"
+    },
+    {
+      "claim": "SurgWiki provides textbooks, guidelines, tutorial videos and annotated case records.",
+      "evidence": "Paper section 3.1; envs/surgagentgym/tools/retrieve.py"
+    },
+    {
+      "claim": "The research question concerns inference-time tool use without additional surgical training.",
+      "evidence": "Paper abstract and section 1; phrased as a question, not a guaranteed capability."
+    },
+    {
+      "claim": "Perception returns class-agnostic geometric proposals, not instrument names.",
+      "evidence": "Paper section 3.2; envs/surgagentgym/tools/perceive.py; selected Qwen tool output."
+    },
+    {
+      "claim": "Two perception calls for a single image; three for multiple frames; two retrievals per source across four sources.",
+      "evidence": "Paper section 4.1; MAX_PERCEIVE_CALLS_SINGLE_IMAGE, MAX_PERCEIVE_CALLS_MULTI_FRAME, MAX_RETRIEVE_CALLS_PER_SOURCE in env.py. The new page shows configured limits, not a simulated run's used counts."
+    },
+    {
+      "claim": "knowledge_type records intent; source_type restricts retrieval.",
+      "evidence": "envs/surgagentgym/tools/retrieve.py tool contract; Appendix D."
+    },
+    {
+      "claim": "Query quality, robustness and evidence grounding are broader challenges discussed in the paper.",
+      "evidence": "Paper section 4.4; separated from our audit of the single example."
+    },
+    {
+      "claim": "Train like a surgeon is research motivation: see, search and think; reasoning belongs to the agent.",
+      "evidence": "Paper section 3 and abstract; the page poses a research question and identifies inference-time use without additional surgical training."
+    },
+    {
+      "claim": "SurgKnowBench supplies evaluation tasks; the generic agent exchanges actions and observations with Gym.",
+      "evidence": "Paper sections 3, 4.1 and Appendix D; envs/surgagentgym/env.py and surgagent/agents/base.py."
+    }
+  ],
+  "qwen_episode": {
+    "task_id": "cholect50-tool_detection-test-VID92-001148",
+    "model": "Qwen/Qwen2.5-VL-72B-Instruct",
+    "condition": "C2",
+    "visual_config": "V1",
+    "log": "results/v0/c2/qwen2_5_vl_72b_instruct_cholect50_test.jsonl",
+    "line": 39,
+    "record_sha256": "b36a104dab3c0705cbb5593d6ebbe12c4955d26393bfee14c5b4301d57518f79",
+    "actions": [
+      {
+        "action": "perceive",
+        "params": {
+          "frame": "current",
+          "granularity": "coarse"
+        }
+      },
+      {
+        "action": "retrieve",
+        "params": {
+          "query": "What are the typical appearances and uses of grasper, bipolar, hook, scissors, clipper, and irrigator in laparoscopic surgery?",
+          "knowledge_type": "declarative",
+          "source_type": "textbook"
+        }
+      },
+      {
+        "action": "submit",
+        "params": {
+          "answer": [
+            "hook"
+          ]
+        }
+      }
+    ],
+    "proposals": [
+      {
+        "proposal_id": "3",
+        "score": 0.955794,
+        "mask_area": 44048,
+        "area_ratio": 0.107455,
+        "bbox": {
+          "x1": 0,
+          "y1": 0.2125,
+          "w": 0.510539,
+          "h": 0.45
+        },
+        "center": {
+          "x": 0.255269,
+          "y": 0.4375
+        }
+      },
+      {
+        "proposal_id": "1",
+        "score": 0.986009,
+        "mask_area": 36191,
+        "area_ratio": 0.088288,
+        "bbox": {
+          "x1": 0.516393,
+          "y1": 0.147917,
+          "w": 0.449649,
+          "h": 0.4125
+        },
+        "center": {
+          "x": 0.741218,
+          "y": 0.354167
+        }
+      },
+      {
+        "proposal_id": "7",
+        "score": 0.853391,
+        "mask_area": 30844,
+        "area_ratio": 0.075244,
+        "bbox": {
+          "x1": 0.617096,
+          "y1": 0.152083,
+          "w": 0.348946,
+          "h": 0.364583
+        },
+        "center": {
+          "x": 0.791569,
+          "y": 0.334375
+        }
+      },
+      {
+        "proposal_id": "10",
+        "score": 0.726368,
+        "mask_area": 29174,
+        "area_ratio": 0.07117,
+        "bbox": {
+          "x1": 0,
+          "y1": 0.2125,
+          "w": 0.279859,
+          "h": 0.45
+        },
+        "center": {
+          "x": 0.13993,
+          "y": 0.4375
+        }
+      },
+      {
+        "proposal_id": "4",
+        "score": 0.944951,
+        "mask_area": 5115,
+        "area_ratio": 0.012478,
+        "bbox": {
+          "x1": 0.516393,
+          "y1": 0.354167,
+          "w": 0.138173,
+          "h": 0.20625
+        },
+        "center": {
+          "x": 0.58548,
+          "y": 0.457292
+        }
+      },
+      {
+        "proposal_id": "6",
+        "score": 0.891867,
+        "mask_area": 2874,
+        "area_ratio": 0.007011,
+        "bbox": {
+          "x1": 0.06089,
+          "y1": 0,
+          "w": 0.079625,
+          "h": 0.141667
+        },
+        "center": {
+          "x": 0.100703,
+          "y": 0.070833
+        }
+      }
+    ],
+    "result": {
+      "title": "Robotic Radical Cystectomy of the Bladder",
+      "section": "Equipment",
+      "page_as_logged": 4,
+      "relevance_as_logged": 0.44,
+      "image_count": 0
+    },
+    "task": {
+      "file": "data/cholect50/test/tool_detection_hard.jsonl",
+      "line": 39,
+      "record_sha256": "0f7cd07b893923525fab73ca136e4080535c08c081ecab76589509bb861acb35",
+      "answer": [
+        "hook"
+      ]
+    },
+    "reward": 1,
+    "steps": 3,
+    "terminated": true,
+    "truncated": false,
+    "current_display_scope": "Only the perception call and its frame/proposals are displayed on Gym. Full trajectory facts remain as checked migration evidence for SurgAgent."
+  },
+  "medgemma_retrieval": {
+    "task_id": "cholect50-triplet_detection-test-VID111-000237",
+    "model": "google/medgemma-27b-it",
+    "log": "results/v0/c2/medgemma_27b_it_cholect50_test.jsonl",
+    "line": 198,
+    "record_sha256": "da34b05d8ba16a315476d0c0ed33dcff47289462131eea18e8e031323cf4cf1a",
+    "action": {
+      "action": "retrieve",
+      "params": {
+        "query": "Example of a surgical action triplet in laparoscopic cholecystectomy involving the instrument acting on the gallbladder or cystic duct.",
+        "knowledge_type": "declarative",
+        "source_type": "case_record"
+      }
+    },
+    "result": {
+      "video_id": "VID35",
+      "interval_seconds": [
+        1197,
+        1207
+      ],
+      "frames_returned": 1,
+      "relevance_as_logged": 0.75,
+      "triplets": [
+        "grasper grasp cystic_duct",
+        "grasper retract cystic_duct",
+        "grasper retract gallbladder"
+      ]
+    }
+  },
+  "editorial_audit": [
+    "The correct hook answer does not validate the explanation.",
+    "The logged green proposal_id 3 occupies the left region; the instrument is visible on the right. This is our visual audit, not a labelled failure metric from the paper.",
+    "The returned equipment passage contains no curved-tip description, although the model attributes one to it.",
+    "The model had suggested hook before either tool call; this run does not establish a causal tool benefit.",
+    "Overlay numbers 1–6 follow display order and differ from proposal IDs.",
+    "Retrieval relevance and mask scores are not answer correctness probabilities."
+  ],
+  "assets": [
+    {
+      "path": "site/v2/gym/perceive-input.jpg",
+      "sha256": "283681a3bbdbb1f85e25e5e8cf877bd7fb8710f0efa11f7383e8827576f7df3e",
+      "source_frame": "data/cholect50/videos/VID92/001148.png",
+      "source_sha256": "cf39bdf5630b8d12cb4f7c14c183114f37e5226d0a46432354942f440fc2d235",
+      "changes": "JPEG export; the frame-index marker is already present in the source input.",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "path": "site/v2/gym/perceive-agent.jpg",
+      "sha256": "181bc65a293af21317395098438c0e9fd18227299ca6a84dc48e7ca7f6803250",
+      "source_frame": "data/cholect50/videos/VID92/001148.png",
+      "source_sha256": "cf39bdf5630b8d12cb4f7c14c183114f37e5226d0a46432354942f440fc2d235",
+      "changes": "JPEG with boxes and numeric labels reconstructed from the logged geometry and proposal order; no original masks.",
+      "license": "CC BY-NC-SA 4.0"
+    },
+    {
+      "path": "site/v2/gym/retrieve-case.jpg",
+      "sha256": "17486f1f84239c22f4d9c5db7a843c5f74217550eecdbb5b158d500f9ef0233d",
+      "source_frame": "data/cholect50/videos/VID35/001197.png",
+      "source_sha256": "067d7f47b88b2dfd0fd1d9571eee4e73a8337a195e591d0b8bb3a657b22a7946",
+      "changes": "JPEG representative frame from the retrieved 1197–1207 second clip.",
+      "license": "CC BY-NC-SA 4.0"
+    }
+  ],
+  "licensing": {
+    "dataset_source": "https://github.com/CAMMA-public/cholect50#license",
+    "full_license": "https://github.com/CAMMA-public/cholect50/blob/master/LICENSE",
+    "license_terms": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "conditions": [
+      "attribution",
+      "noncommercial use",
+      "share alike",
+      "indicate changes",
+      "no implied endorsement"
+    ],
+    "implementation": [
+      "Full author/work attribution and dataset/license links added.",
+      "JPEG presentation and reconstructed overlay explicitly disclosed.",
+      "Images and overlay adaptation explicitly carry CC BY-NC-SA 4.0.",
+      "Case clip annotations reformatted without presenting them as the current task answer.",
+      "No textbook pages, covers or passages republished.",
+      "Restored the original project illustration unchanged from repository history.",
+      "New interface icons are original SVG code."
+    ],
+    "font_licenses": [
+      "https://github.com/google/fonts/blob/main/ofl/bricolagegrotesque/OFL.txt",
+      "https://github.com/google/fonts/blob/main/ofl/spacemono/OFL.txt",
+      "https://github.com/google/fonts/blob/main/ofl/inter/OFL.txt",
+      "https://github.com/google/fonts/blob/main/ofl/geist/OFL.txt",
+      "https://github.com/google/fonts/blob/main/ofl/geistmono/OFL.txt",
+      "site/assets/fonts/OFL.txt"
+    ],
+    "scope_note": "Checked for the present noncommercial research-site presentation. Source-specific terms continue to apply; no blanket relicensing of SurgWiki sources or datasets."
+  },
+  "checks": {
+    "original_record_comparison": "Rechecked: record hashes, task/model provenance, Qwen perception parameters, six proposal rows and MedGemma retrieval query/results.",
+    "asset_provenance": "Rechecked: all three deployed asset hashes and source-frame hashes match the existing verified manifest.",
+    "budget_constants": "Rechecked against current env.py: 2 single-image, 3 multi-frame, 2 retrieval calls per source.",
+    "paper_motivation_and_interface": "Rechecked against local manuscript and https://arxiv.org/html/2611.11437v2 sections 3, 3.2 and 4.1.",
+    "attribution_and_license_notices": "Dataset terms rechecked at official CholecT50 repository and CC BY-NC-SA 4.0 deed; author/work credit, modifications and shared licence retained for this noncommercial research-site use.",
+    "no_raw_configs_or_absolute_paths_in_pages": "passed",
+    "browser": {
+      "widths": [
+        1440,
+        1100,
+        1000,
+        900,
+        768,
+        600,
+        390,
+        375,
+        320
+      ],
+      "three_demo_views": "passed",
+      "diagram_hierarchy": "passed",
+      "tool_examples": "passed",
+      "keyboard_navigation": "passed",
+      "autoplay_action_then_response": "passed",
+      "pause_resume_offscreen_visibility": "passed",
+      "reduced_motion": "passed",
+      "legacy_hashes": "passed",
+      "no_javascript_fallback": "passed",
+      "home_bench_wiki_regression": "passed",
+      "javascript_errors": [],
+      "missing_local_resources": []
+    },
+    "site_link_and_asset_check": "passed: 14 HTML pages",
+    "diff_whitespace_check": "passed",
+    "visual_review": "Desktop page, environment diagram, tool cards and mobile diagram inspected; mobile action/observation labels verified.",
+    "preview_directory": "/tmp/surggym-reorg",
+    "independent_cards_and_restored_figure": {
+      "widths": [
+        1440,
+        1100,
+        900,
+        768,
+        390,
+        320
+      ],
+      "independent_open_close_states": "passed",
+      "unaffected_card_height": "passed",
+      "keyboard_toggle": "passed",
+      "restored_image_load": "passed",
+      "overflow": "none",
+      "javascript_errors": [],
+      "missing_local_resources": [],
+      "visual_review": "Desktop and mobile inspiration figures and a single expanded tool card inspected."
+    },
+    "compact_failure_analysis": {
+      "paper_section_4_4": "rechecked against local manuscript",
+      "widths": [
+        1440,
+        1100,
+        900,
+        390,
+        320
+      ],
+      "section_order_and_unique_anchors": "passed",
+      "overflow": "none",
+      "browser_errors": [],
+      "visual_review": "Desktop and mobile screenshots inspected; concise three-column layout stacks on smaller screens.",
+      "site_links": "14 pages passed",
+      "diff_whitespace": "passed"
+    },
+    "inspiration_surrounding_text": {
+      "widths": [
+        1440,
+        1100,
+        900,
+        768,
+        390,
+        320
+      ],
+      "desktop_placement": "passed: See/Search left, image centre, Think right",
+      "image_width": "at most 640 px",
+      "overflow": "none",
+      "browser_errors": [],
+      "visual_review": "Desktop and mobile screenshots inspected",
+      "site_links": "14 pages passed",
+      "diff_whitespace": "passed"
+    },
+    "current_full_content_recheck": {
+      "scope": "Current local /v2/gym/ page, dynamic hero and three illustration states, expanded tool details, source frames and two raw records.",
+      "conclusion": "No severe fabricated values, case swaps, reversed relationships or contradictory figure descriptions found in the checked scope.",
+      "paper": "arXiv 2611.11437v2; abstract, sections 3, 3.2, 4.1 and 4.4; NeurIPS 2026 acceptance and track confirmed on the arXiv abstract page.",
+      "current_code_commit": "a25c74774f8ec05f39918eb4d2e6ca05247a186b",
+      "records_and_images": {
+        "qwen_episode": {
+          "model_and_task": "matched",
+          "call": "matched",
+          "six_proposal_rows": "matched",
+          "original_overlay_available": false,
+          "boxes_pixels": [
+            [
+              0,
+              102,
+              436,
+              216
+            ],
+            [
+              441,
+              71,
+              384,
+              198
+            ],
+            [
+              527,
+              73,
+              298,
+              175
+            ],
+            [
+              0,
+              102,
+              239,
+              216
+            ],
+            [
+              441,
+              170,
+              118,
+              99
+            ],
+            [
+              52,
+              0,
+              68,
+              68
+            ]
+          ]
+        },
+        "medgemma_retrieval": {
+          "model_and_task": "matched",
+          "query": "matched",
+          "clip_interval_triplets_score": "matched",
+          "logged_image_base64_length": 832620,
+          "source_png_base64_length": 832620,
+          "limitation": "Request image bytes are redacted. Length agreement supports provenance but is not a byte-for-byte verification of the historical attachment."
+        },
+        "images": [
+          {
+            "path": "site/v2/gym/perceive-input.jpg",
+            "source_frame": "data/cholect50/videos/VID92/001148.png",
+            "hash": "matched",
+            "mean_pixel_difference": 2.8510839513400987
+          },
+          {
+            "path": "site/v2/gym/perceive-agent.jpg",
+            "source_frame": "data/cholect50/videos/VID92/001148.png",
+            "hash": "matched",
+            "mean_pixel_difference": null
+          },
+          {
+            "path": "site/wiki/retrieve-case.jpg",
+            "source_frame": "data/cholect50/videos/VID35/001197.png",
+            "hash": "matched",
+            "mean_pixel_difference": 1.8248568826437677
+          }
+        ]
+      },
+      "overlay_geometry": "Six coloured box positions visually and pixel-edge checked against normalized logged bounding boxes; rasterized edges agree within drawing/rounding tolerance.",
+      "browser": {
+        "headings": [
+          "Train like a surgeon",
+          "Inside the Gym",
+          "Two tool families",
+          "Why agents fail",
+          "Work with the Gym"
+        ],
+        "hero": "SURGAGENTGYM\nSURGAGENTGYM\n\nNEURIPS 2026, EVALUATIONS AND DATASETS TRACK\n\nAn interaction environment connecting surgical visual input, perception tools and SurgWiki.\n\nPAPER\nCODE COMING SOON",
+        "demo_views": [
+          {
+            "step": 0,
+            "response": "ENVIRONMENT RETURNS\n\nTask + visual input\n\nThe agent receives the question and the original image or sampled frames.",
+            "regions_visible": false,
+            "reference_visible": false
+          },
+          {
+            "step": 1,
+            "response": "ENVIRONMENT RETURNS\n\nRegion proposals\n\nThe environment returns geometric regions and their IDs. The agent interprets what they show.",
+            "regions_visible": true,
+            "reference_visible": false
+          },
+          {
+            "step": 2,
+            "response": "ENVIRONMENT RETURNS\n\nReference evidence\n\nThe environment returns relevant text and provenance, with representative images when available.",
+            "regions_visible": false,
+            "reference_visible": true
+          }
+        ],
+        "responsive_widths": [
+          1440,
+          1100,
+          900,
+          768,
+          390,
+          320
+        ],
+        "local_errors": [],
+        "javascript_errors": []
+      },
+      "site_links": "14 pages passed",
+      "diff_whitespace": "passed",
+      "accuracy_recommendations": [
+        {
+          "location": "site/v2/g.js:210 and site/v2/gym/index.html:143",
+          "issue": "The phrases relevant text and a matching chunk can imply guaranteed relevant, nonempty evidence. retrieve.py explicitly supports no-result output; paper section 4.4 discusses irrelevant evidence.",
+          "suggestion": "Use retrieved text and up to one retrieved chunk; keep the example as a successful illustrative return.",
+          "severity": "Minor overstatement; the displayed recorded result is valid.",
+          "status": "Addressed in the approved copy clarification revision.",
+          "resolution": "Animation now says retrieved text; the tool card says up to one retrieved chunk and explicitly allows no result or irrelevant evidence."
+        },
+        {
+          "location": "site/v2/gym/index.html:109 and site/v2/g.js:221",
+          "issue": "The automatic tab order can look like one continuous episode, although each view resets evidence and the generic retrieval response is illustrative. The real environment accumulates media. Existing credits describe the illustration.",
+          "suggestion": "Promote the independent-interface-view label into the visible caption.",
+          "severity": "Presentation ambiguity, not fabricated trajectory data.",
+          "status": "Addressed in the approved copy clarification revision.",
+          "resolution": "The visible diagram caption says Three independent interface views, and explains that earlier evidence stays available during an episode."
+        }
+      ],
+      "optional_readability_improvements": [
+        "Move the distinct model/task provenance of each recorded example into its ordinary figure caption.",
+        "Add one condensed example question beside the task frame to make Task + visual input more concrete."
+      ],
+      "limitations": "No fresh model/tool execution. Historical request image bytes are redacted and the original Qwen mask overlay is unavailable. Source JPEGs and bounding-box reconstruction were checked against retained source frames and logged geometry; provenance-length agreement is supplementary evidence, not a historical image byte hash.",
+      "optional_readability_improvements_status": "Both implemented: ordinary figure captions now show the separate model and task sources, and the current input has a condensed task question."
+    },
+    "approved_copy_clarifications": {
+      "widths": [
+        1440,
+        1100,
+        900,
+        768,
+        390,
+        320
+      ],
+      "accurate_retrieval_copy": "passed",
+      "independent_views_caption": "passed",
+      "condensed_example_question_all_views": "passed",
+      "visible_model_task_captions": "passed",
+      "source_captions_preserved_after_toggle": "passed",
+      "independent_card_height": "passed",
+      "overflow": "none",
+      "javascript_errors": [],
+      "missing_local_resources": [],
+      "site_links": "14 pages passed scripts/check_site.py.",
+      "diff_whitespace": "passed",
+      "visual_review": "Desktop environment, desktop tools and mobile tools screenshots inspected; added copy wraps without cropping, source captions remain readable.",
+      "scope": "Focused validation of the four user-approved accuracy and readability refinements; original recorded examples and assets unchanged."
+    },
+    "final_academic_review": {
+      "checked_on": "2026-11-29",
+      "scope": [
+        "site/v2/gym/",
+        "site/v2/bench/",
+        "shared rendered copy and diagrams"
+      ],
+      "conclusion": "No severe factual mismatch, fabricated example value, misleading semantic label or missing required CholecT50 credit identified within the checked scope.",
+      "sources": [
+        "https://arxiv.org/abs/2611.11437",
+        "https://arxiv.org/html/2611.11437v2",
+        "NeurIPS26_SurgAgentGym 2/neurips_crc.tex",
+        "NeurIPS26_SurgAgentGym 2/secs/sec2/main.tex",
+        "SurgAgentGym/envs/surgagentgym/env.py",
+        "SurgAgentGym/envs/surgagentgym/tools/perceive.py",
+        "SurgAgentGym/envs/surgagentgym/tools/retrieve.py",
+        "SurgAgentGym/surgagent/knowledge_base/qdrant_kb.py",
+        "https://github.com/CAMMA-public/cholect50#license",
+        "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+      ],
+      "source_checks": {
+        "records": [
+          {
+            "case": "qwen_episode",
+            "task_model_action": "matched",
+            "raw_line_sha256": "matched (including newline)",
+            "tool_metadata_keys": [
+              "visual_config",
+              "backend",
+              "proposal_count",
+              "raw_proposal_count",
+              "model_used",
+              "model_error",
+              "image_path",
+              "backend_model_id",
+              "artifact_id",
+              "annotated_image"
+            ],
+            "chat_roles": [
+              "assistant",
+              "tool",
+              "assistant",
+              "tool",
+              "assistant",
+              "tool"
+            ]
+          },
+          {
+            "case": "medgemma_retrieval",
+            "task_model_action": "matched",
+            "raw_line_sha256": "matched (including newline)",
+            "tool_metadata_keys": [
+              "observable"
+            ],
+            "chat_roles": [
+              "assistant",
+              "tool",
+              "assistant",
+              "tool"
+            ]
+          }
+        ],
+        "assets": [
+          {
+            "path": "site/v2/gym/perceive-input.jpg",
+            "display_and_source_sha256": "matched"
+          },
+          {
+            "path": "site/v2/gym/perceive-agent.jpg",
+            "display_and_source_sha256": "matched"
+          },
+          {
+            "path": "site/wiki/retrieve-case.jpg",
+            "display_and_source_sha256": "matched"
+          }
+        ],
+        "bench_mapping": {
+          "procedure_count": 7,
+          "dataset_count": 11,
+          "task_axes": 7,
+          "procedure_task_unions": "all match paper Table 1"
+        },
+        "expected_proposal_rows": [
+          [
+            "1",
+            "3",
+            "10.7%",
+            "0.96"
+          ],
+          [
+            "2",
+            "1",
+            "8.8%",
+            "0.99"
+          ],
+          [
+            "3",
+            "7",
+            "7.5%",
+            "0.85"
+          ],
+          [
+            "4",
+            "10",
+            "7.1%",
+            "0.73"
+          ],
+          [
+            "5",
+            "4",
+            "1.2%",
+            "0.94"
+          ],
+          [
+            "6",
+            "6",
+            "0.7%",
+            "0.89"
+          ]
+        ],
+        "perception_return": "All six proposals, geometry and scores match raw tool output.",
+        "retrieval_return": "Query, one result, reference video, interval, frame count, score and three clip annotations match raw tool output."
+      },
+      "browser_checks": {
+        "pages": {
+          "bench": {
+            "responsive": [
+              {
+                "width": 1440,
+                "overflow": false
+              },
+              {
+                "width": 768,
+                "overflow": false
+              },
+              {
+                "width": 390,
+                "overflow": false
+              },
+              {
+                "width": 320,
+                "overflow": false
+              }
+            ],
+            "headings": [
+              "Inside",
+              "Environment",
+              "Takeaways",
+              "Trajectories"
+            ]
+          },
+          "gym": {
+            "responsive": [
+              {
+                "width": 1440,
+                "overflow": false
+              },
+              {
+                "width": 768,
+                "overflow": false
+              },
+              {
+                "width": 390,
+                "overflow": false
+              },
+              {
+                "width": 320,
+                "overflow": false
+              }
+            ],
+            "headings": [
+              "Train like a surgeon",
+              "Inside the Gym",
+              "Two tool families",
+              "Why agents fail",
+              "Work with the Gym"
+            ],
+            "actual_record_values": "matched",
+            "independent_details_and_source_captions": "passed",
+            "three_views_and_play_pause": "passed",
+            "credits": "present and matched"
+          }
+        },
+        "javascript_errors": [],
+        "missing_local_resources": []
+      },
+      "academic_presentation": [
+        "Inference-time tool use is framed as a research question, without claiming additional surgical training or clinical validation.",
+        "Conceptual interface views and separately recorded tool examples are distinguished.",
+        "Proposal scores are not presented as class probabilities; region overlays are identified as reconstructions.",
+        "Retrieved annotations are explicitly reference-clip annotations rather than the current task answer.",
+        "Bench organ artwork is identified as AI-generated and for orientation.",
+        "CholecT50 author/work credit, source and licence links, noncommercial/share-alike conditions and adaptation notes remain after shortening credits."
+      ],
+      "site_check": "14 pages passed scripts/check_site.py; git diff --check passed.",
+      "page_edits_this_review": [],
+      "limitations": "Evidence consistency review, not a new model/tool experiment or blanket clearance of all external SurgWiki material. Original Qwen segmentation overlay was not retained; current geometry reconstruction is disclosed. Historical request image bytes are redacted, so retained source frames and previous reconstruction audit are the available image evidence.",
+      "remaining_placeholders": "Code soon and the Bench trajectories viewer Under construction are explicitly labelled."
+    },
+    "surgwiki_revert": {
+      "requested": "Withdraw SurgWiki changes while preserving Gym and Bench work.",
+      "restored": [
+        "site/wiki/index.html to HEAD",
+        "SurgWiki entry in site/v2/g.js to HEAD"
+      ],
+      "removed": [
+        "site/wiki/wiki.css",
+        "site/wiki/retrieve-case.jpg (moved back to Gym)"
+      ],
+      "gym_dependencies": "The unchanged retrieval image is back at site/v2/gym/retrieve-case.jpg, byte-identical to HEAD. The removed Wiki case-section link now leads to the original SurgWiki page with the generic label Explore SurgWiki.",
+      "historical_paths": "Earlier review snapshots retain the then-current Wiki image path. The assets manifest above has the current Gym path.",
+      "backup": "/tmp/surgwiki-revert-sc10cmp0"
+    }
+  },
+  "presentation_revision": {
+    "reading_order": [
+      "Train like a surgeon: inspiration and See / Search / Think",
+      "Inside the Gym: resources, external agent and evaluation-task source",
+      "Two tool families: inputs, returns and independently recorded examples",
+      "Why agents fail: three concise questions and the value of inspecting recorded interactions",
+      "Work with the Gym: concise interface and related-artifact links"
+    ],
+    "main_diagram": "Conceptual interface illustration with a generic agent; no model-specific reasoning, final answer, score or invented evidence. Surgical input and SurgWiki access are inside the Gym boundary; Agent and SurgKnowBench are outside.",
+    "animation": "Three views: task input, perceive(), retrieve(). A tool action precedes the illustrated response by 900 ms; views cycle every 6000 ms. Timing is illustrative. The views are independent interface examples, not a prescribed action order or a single recorded episode.",
+    "recorded_examples": "Qwen perception and MedGemma case retrieval shown separately in tool cards, with exact call and result details under expandable disclosures. The generic diagram uses only the Qwen frame and reconstructed boxes; its retrieval response lists information types rather than inventing a passage.",
+    "archived_agent_material": "notes/surgagent-episode-reference.json preserves the previous full Qwen episode HTML, styles and controller for future SurgAgent work; no SurgAgent page redesign in this change.",
+    "typography": "Sentence-case section headings, consistent copy sizes, concise input/return rows and expandable technical details.",
+    "inspiration_illustration": "Original epistemic.png restored unchanged from the earlier Gym page, replacing the three SVG principle columns.",
+    "tool_disclosures": "Each tool card has independent intrinsic grid rows; opening one disclosure does not change the height or state of the other card.",
+    "failure_analysis": "After Tools and before Work with the Gym: query quality, agent robustness and evidence grounding, each expressed as one question; one sentence connects these to trajectory inspection, with a paper section 4.4 link. Detailed agent cases remain archived.",
+    "inspiration_layout": "Original illustration reduced to the centre column (about 620 px at a 1440 px viewport, capped at 640 px), with See and Search on the left and Think on the right. Notes reuse the earlier page wording. Tablet and mobile layouts reflow without cropping the original image.",
+    "approved_copy_clarifications": {
+      "retrieval": "The environment returns retrieved text and provenance, with representative images when available. Tool definition: up to one retrieved chunk; searches may return no result or irrelevant evidence.",
+      "independent_views": "Three independent interface views. During an episode, earlier evidence stays available and the agent chooses its own tool order.",
+      "visible_model_task_sources": [
+        "Qwen2.5-VL-72B-Instruct · CholecT50 tool detection",
+        "MedGemma-27B-it · CholecT50 triplet detection"
+      ],
+      "example_question": "Which distinct surgical instrument types are visible?",
+      "question_label": "Example question · condensed",
+      "question_basis": "SurgAgentGym/scripts/preprocess/preprocess_cholect50.py GOAL_TEMPLATES[tool_detection]: Identify every distinct surgical instrument type visible in this frame. The page uses a condensation, not a purported verbatim transcript.",
+      "dynamic_caption": "The perception example model/task source is outside the dynamic caption span, so switching Input frame / Region proposals preserves it."
+    },
+    "footer_simplification": {
+      "removed": "Agent interface resource link and repeated paper, animation, model/task and audit-process prose from the credits disclosure.",
+      "credits_heading": "Licences & credits",
+      "retained": [
+        "CholecT50/CAMMA source link and both frame identifiers",
+        "All eight contributing authors and the complete Rendezvous citation",
+        "CC BY-NC-SA 4.0 name, link, scope, conditions and full dataset licence link",
+        "JPEG conversion, reconstructed coloured boxes/numeric labels and reformatted clip annotations",
+        "One concise line linking the three Google-hosted font licences"
+      ],
+      "evidence_preserved": "Independent-interface-view caption, model/task captions, recorded calls, proposal reconstruction caveat and separate-run provenance remain beside the examples. Full verification and original project-illustration provenance remain in this internal record.",
+      "scope": "Only the Agent interface link and the credits disclosure were changed in this revision; no assets or tool examples were replaced.",
+      "official_sources_checked": [
+        "https://github.com/CAMMA-public/cholect50#license",
+        "https://raw.githubusercontent.com/CAMMA-public/cholect50/master/LICENSE",
+        "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/bricolagegrotesque/OFL.txt",
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/spacemono/OFL.txt",
+        "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/OFL.txt"
+      ]
+    }
+  },
+  "previous_interface_checks": {
+    "original_record_comparison": "passed",
+    "task_reference_comparison": "passed",
+    "proposal_table_rounding": "passed",
+    "budget_constants": "passed",
+    "attribution_and_license_notices": "passed",
+    "no_raw_configs_or_absolute_paths_in_pages": "passed",
+    "browser": {
+      "widths": [
+        1440,
+        1100,
+        1000,
+        900,
+        768,
+        600,
+        390,
+        375,
+        320
+      ],
+      "four_replay_states": "passed",
+      "details_and_overflow": "passed",
+      "keyboard_navigation": "passed",
+      "sticky_navigation": "passed",
+      "audit_links_and_legacy_hashes": "passed",
+      "home_bench_wiki_regression": "passed",
+      "no_javascript_fallback": "passed",
+      "javascript_errors": [],
+      "missing_local_resources": []
+    },
+    "site_link_and_asset_check": "passed: 14 HTML pages",
+    "diff_whitespace_check": "passed",
+    "visual_review": "desktop, mobile and replay screenshots inspected",
+    "source_frame_comparison": "VID92/001148 and VID35/001197 compared against deployed JPEGs; observed differences consistent with JPEG presentation",
+    "autoplay": {
+      "interval_ms": 6000,
+      "timing_note": "Demonstration pacing only; not recorded model/tool duration.",
+      "visible_only_loop": "passed",
+      "pause_and_resume": "passed",
+      "manual_selection_and_detail_pause": "passed",
+      "focus_and_keyboard_pause": "passed",
+      "offscreen_pause": "passed",
+      "visibilitychange_handler": "passed with simulated hidden document",
+      "reduced_motion_and_explicit_opt_in": "passed",
+      "responsive_controls": [
+        1440,
+        768,
+        390,
+        320
+      ],
+      "javascript_errors": []
+    },
+    "analysis_readability_revision": {
+      "paper_section_4_4": "rechecked",
+      "responsive_widths": [
+        1440,
+        1100,
+        768,
+        390,
+        320
+      ],
+      "case_audit_links": "passed",
+      "javascript_errors": []
+    },
+    "episode_intro_typography": {
+      "widths": [
+        1440,
+        1100,
+        900,
+        768,
+        600,
+        390,
+        375,
+        320
+      ],
+      "overflow": "none",
+      "four_step_controls": "passed",
+      "javascript_errors": [],
+      "content": "Existing task and model information preserved; typography and grouping only."
+    }
+  },
+  "previous_presentation_revision": {
+    "analysis_heading": "Why agents fail",
+    "layout": "Three columns: query quality, agent robustness, evidence grounding; each has one question and a short paraphrase of paper section 4.4.",
+    "case_audit_location": "Submit step, inside View submission and reasoning check; visible summary retains the distinction between correct answer and unsupported reasoning."
+  },
+  "editorial_audit_scope": "The first four observations concern the archived Qwen episode and are not shown as main Gym findings. Proposal-ID and score distinctions remain in the tool details.",
+  "restored_project_illustration": {
+    "path": "site/v2/gym/epistemic.png",
+    "source_commit": "6327010b887855aa5fddf72dd65500ccce5f4d5c",
+    "source_path": "site/v2/gym/epistemic.png",
+    "sha256": "8c44924815bf74c170fb41061ad66007d750a6939dfbd63ab40b46148390f3ab",
+    "changes": "None; byte-identical to the repository asset. Restored at the user’s request."
+  }
+}
