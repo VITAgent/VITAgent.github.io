@@ -1,0 +1,135 @@
+/* SurgWiki v2 page. Base styles: ../g.css. Type sizes, spacing, links and details follow the Gym page. */
+.vG.wiki-page { overflow-x: clip; }
+.vG.wiki-page main h2 { font: 700 clamp(32px, 4vw, 52px)/1.12 "Bricolage Grotesque"; letter-spacing: -.035em; text-transform: none; margin: 0 0 20px; }
+.vG.wiki-page .lead { font-size: 16px; line-height: 1.65; max-width: 76ch; }
+.vG.wiki-page .uc { color: var(--ink); background: var(--hi); border: 0; padding: 5px 10px; font-size: 12px; text-transform: none; transform: none; }
+.vG .wiki-skip { position: absolute; top: 8px; left: 24px; z-index: 60; transform: translateY(-200%); background: #fff; padding: 12px; }
+.vG .wiki-skip:focus { transform: none; }
+.vG.wiki-page main > section { scroll-margin-top: 24px; }
+.vG .wiki-relation { margin: -44px 0 56px; font-size: 14px; }
+.vG .wiki-relation a { font-weight: 700; text-underline-offset: 4px; }
+
+/* Knowledge sources */
+.vG .wiki-total { margin: 0 0 20px; font-size: 16px; }
+.vG .wiki-total b { font: 700 clamp(40px, 5vw, 60px)/1 "Bricolage Grotesque"; letter-spacing: -.03em; color: var(--c1); margin-right: 8px; }
+.vG .wiki-sources { margin-top: 28px; }
+.vG .wiki-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; border: 2px solid var(--ink); background: var(--ink); }
+.vG .wiki-tabs button { appearance: none; border: 0; padding: 14px 18px; background: #fff; color: var(--ink); font: 700 14px/1.4 "Space Mono", monospace; text-align: left; cursor: pointer; display: grid; gap: 2px; }
+.vG .wiki-tabs button b { font-weight: 400; font-size: 13px; }
+.vG .wiki-tabs button:hover { background: var(--hi); }
+.vG .wiki-tabs button[aria-selected="true"] { background: var(--c1); color: #fff; }
+.vG .wiki-tabs button:focus-visible { outline: 3px solid var(--c2); outline-offset: -5px; }
+.vG .wiki-sources:not(.js) .wiki-tabs { display: none; }
+.vG .wiki-sources:not(.js) .wiki-sample + .wiki-sample { margin-top: 24px; }
+.vG .wiki-sources.js .wiki-sample { display: none; border-top: 0; }
+.vG .wiki-samples[data-src="textbook"] [data-src="textbook"], .vG .wiki-samples[data-src="guideline"] [data-src="guideline"],
+.vG .wiki-samples[data-src="video"] [data-src="video"], .vG .wiki-samples[data-src="case"] [data-src="case"] { display: grid; }
+.vG .wiki-sample { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; padding: 24px; border: 2px solid var(--ink); background: #fff; }
+.vG .wiki-material { margin: 0; }
+.vG .wiki-material figcaption { margin-top: 8px; font-size: 12px; }
+.vG .wiki-material figcaption a { font-weight: 700; text-underline-offset: 3px; }
+.vG .wiki-pageimg { position: relative; width: min(100%, 460px); border: 1px solid #c8d3da; }
+.vG .wiki-pageimg img, .vG .wiki-frame { display: block; width: 100%; height: auto; }
+.vG .wiki-hl { position: absolute; border: 3px solid var(--sig); background: rgba(255, 90, 95, .08); pointer-events: none; }
+/* Detail of the 985 × 491 original, from (35, 32) to (525, 282). */
+.vG .wiki-anatomy-detail { display: block; position: relative; overflow: hidden; aspect-ratio: 490 / 250; border: 1px solid #c8d3da; background: white; cursor: zoom-in; }
+.vG .wiki-anatomy-detail img { position: absolute; left: -7.143%; top: -12.8%; width: 201.02%; max-width: none; height: auto; }
+.vG .wiki-anatomy-label, .vG #wiki-sample-video mark { background: #bde7e9; color: inherit; }
+.vG .wiki-anatomy-label { position: absolute; mix-blend-mode: multiply; pointer-events: none; }
+.vG .wiki-label-triangle { left: 9.8%; top: 7.6%; width: 18.2%; height: 6.4%; }
+.vG .wiki-label-artery { left: 12.2%; top: 71.2%; width: 15.8%; height: 6.4%; }
+.vG .wiki-label-duct { left: 13%; top: 91.2%; width: 15%; height: 6.4%; }
+.vG .wiki-video-segment { margin: 0; padding: clamp(14px, 2vw, 24px); background: #edf2f5; }
+.vG .wiki-video-segment figcaption { display: grid; gap: 6px; padding-bottom: 18px; border-bottom: 1px solid #bdcbd4; font-size: 13px; }
+.vG .wiki-video-segment .wiki-role { margin: 0; }
+.vG .wiki-video-segment strong { font: 700 clamp(21px, 2vw, 26px)/1.2 "Bricolage Grotesque", sans-serif; }
+.vG .wiki-video-segment .wiki-segment-label { margin: 18px 0 4px; font-size: 13px; }
+.vG .wiki-video-segment .wiki-segment-time { margin: 0 0 10px; font: 700 22px/1.25 "Bricolage Grotesque", sans-serif; }
+.vG .wiki-track { position: relative; height: 14px; border: 1px solid var(--ink); background: #fff; }
+.vG .wiki-track i { position: absolute; inset-block: 0; left: 25.65%; width: 7.47%; border-inline: 1px solid var(--ink); background: var(--sig); }
+.vG .wiki-scale { display: flex; justify-content: space-between; margin-top: 4px; font-size: 12px; }
+.vG .wiki-stored-frames { margin: 14px 0 0; font-size: 13px; }
+.vG .wiki-details .wiki-material { margin-top: 8px; }
+.vG .wiki-role { margin: 0 0 12px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--c1); }
+.vG .wiki-text { margin: 0; padding-left: 14px; border-left: 3px solid var(--c2); font-size: 15px; line-height: 1.6; }
+.vG .wiki-text p { margin: 0 0 10px; } .vG .wiki-text p:last-child { margin-bottom: 0; }
+.vG .wiki-cut { opacity: .6; }
+.vG .wiki-qualifier { margin: 10px 0 0; padding-left: 17px; font-size: 12px; line-height: 1.55; color: #42576a; }
+.vG .wiki-flag { display: block; margin-top: 6px; font-size: 12px; color: #b3262b; }
+.vG .wiki-facts { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px 20px; margin: 20px 0 0; padding-top: 16px; border-top: 1px dashed #859bad; font-size: 14px; }
+.vG .wiki-facts dt { color: var(--c1); font-weight: 700; }
+.vG .wiki-facts dd { margin: 0; overflow-wrap: anywhere; }
+.vG .wiki-facts code { font: inherit; }
+.vG .wiki-credit { margin: 16px 0 0; font-size: 12px; line-height: 1.55; color: #42576a; }
+.vG .wiki-credit a { text-underline-offset: 3px; }
+.vG .wiki-caption { margin: 20px 0 0; font-size: 12px; max-width: 110ch; }
+.vG .wiki-caption a { text-underline-offset: 3px; }
+
+/* From sources to searchable knowledge: Fig. 5 stages, then one page and its stored units */
+.vG.wiki-page .lead code { font: inherit; font-weight: 700; color: var(--c1); }
+.vG .wiki-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; margin: 8px 0 0; padding: 0; list-style: none; border: 2px solid var(--ink); background: var(--ink); }
+.vG .wiki-steps li { display: grid; justify-items: center; gap: 8px; padding: 16px 10px 14px; background: #fff; text-align: center; font: 700 13px/1.35 "Space Mono", monospace; }
+.vG .wiki-steps img { width: 88px; height: 88px; }
+.vG .wiki-steps b { color: var(--c1); }
+.vG .wiki-step-short { display: none; }
+.vG .wiki-steps a { color: inherit; text-underline-offset: 3px; }
+.vG .wiki-convert { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; margin-top: 36px; padding: 24px 24px 24px 40px; border: 2px solid var(--ink); background: #fff; }
+.vG .wiki-units { display: grid; gap: 24px; }
+.vG .wiki-crop { display: block; height: auto; }
+.vG .wiki-unitcard .wiki-crop { width: min(100%, 260px); border: 1px solid #c8d3da; }
+.vG .wiki-unitcard .wiki-facts { margin-top: 14px; }
+@media (min-width: 601px) {
+  .vG .wiki-unitcard .wiki-facts { grid-template-columns: minmax(19ch, max-content) minmax(0, 1fr); }
+}
+.vG .wiki-hl span, .vG .wiki-num { display: inline-grid; place-items: center; width: 20px; height: 20px; font: 700 12px/1 "Space Mono", monospace; color: #fff; }
+.vG .wiki-hl span { position: absolute; top: -3px; right: calc(100% + 3px); }
+.vG .wiki-num { margin-right: 8px; vertical-align: 1px; }
+.vG .wiki-hl-1, .vG .wiki-hl-1 span, .vG .wiki-num.wiki-hl-1 { border-color: var(--sig); background-color: var(--sig); }
+.vG .wiki-hl-2, .vG .wiki-hl-2 span, .vG .wiki-num.wiki-hl-2 { border-color: var(--c1); background-color: var(--c1); }
+.vG .wiki-hl-3, .vG .wiki-hl-3 span, .vG .wiki-num.wiki-hl-3 { border-color: #0f8fa3; background-color: #0f8fa3; }
+.vG .wiki-hl.wiki-hl-1, .vG .wiki-hl.wiki-hl-2, .vG .wiki-hl.wiki-hl-3 { background-color: transparent; }
+
+/* Retrieval and search: one request, one result */
+.vG .wiki-call { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.4fr); align-items: stretch; margin-top: 28px; border: 2px solid var(--ink); background: #fff; }
+.vG .wiki-call article { padding: 24px; }
+.vG .wiki-req { background: #edf2f5; }
+.vG .wiki-arrow { align-self: center; padding: 0 8px; color: var(--c1); font: 700 22px/1 "Space Mono", monospace; }
+
+
+/* details, as on the Gym page */
+.vG .wiki-details { border-top: 1px dashed #859bad; margin-top: 16px; padding-top: 14px; font-size: 12px; overflow-wrap: anywhere; }
+.vG .wiki-details summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+.vG .wiki-details summary:focus-visible { outline: 3px solid var(--c1); outline-offset: 3px; }
+.vG .wiki-details p { margin: 14px 0 0; max-width: 108ch; }
+.vG .wiki-details pre { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.6 "Space Mono", monospace; background: #edf2f5; padding: 16px; border-left: 3px solid var(--c1); margin: 16px 0; }
+.vG .wiki-details code { font-family: "Space Mono", monospace; font-size: inherit; }
+.vG .wiki-details .wiki-facts { font-size: 12px; margin-top: 14px; }
+.vG .wiki-credits { margin-top: 36px; }
+
+@media (max-width: 900px) {
+  .vG.wiki-page header { flex-wrap: wrap; gap: 12px 24px; }
+  .vG.wiki-page header nav { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+  .vG .wiki-sample { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .vG .wiki-pageimg { width: min(100%, 420px); }
+  .vG .wiki-convert { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .vG .wiki-steps li { padding: 8px 3px; gap: 4px; }
+  .vG .wiki-steps img { width: 44px; height: 44px; }
+  .vG .wiki-call { grid-template-columns: minmax(0, 1fr); }
+  .vG .wiki-arrow { justify-self: center; padding: 4px 0; transform: rotate(90deg); }
+}
+@media (max-width: 600px) {
+  .vG.wiki-page main > section { padding: 48px 0; }
+  .vG .wiki-steps { gap: 1px; }
+  .vG .wiki-steps li { position: relative; padding: 6px 1px; font: 700 13px/1.2 "Bricolage Grotesque", sans-serif; }
+  .vG .wiki-steps img { width: 30px; height: 30px; }
+  .vG .wiki-step-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .vG .wiki-step-short { display: inline; }
+  .vG .wiki-steps a::after { content: ""; position: absolute; inset: 0; }
+  .vG .wiki-relation { margin: -48px 0 40px; }
+  .vG .wiki-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vG .wiki-tabs button { padding: 12px 10px; font-size: 13px; }
+  .vG .wiki-sample { padding: 20px 14px; }
+  .vG .wiki-convert, .vG .wiki-call article { padding: 20px 14px; }
+  .vG .wiki-facts { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .vG .wiki-facts dd { margin-bottom: 8px; }
+}
