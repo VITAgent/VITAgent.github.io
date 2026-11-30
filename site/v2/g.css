@@ -114,6 +114,16 @@ body { margin: 0; background: #f3f6f7; color: #0c1f33; font: 400 16px/1.6 "Space
 .vG .bkey b { grid-column: 1 / -1; font: 800 22px "Bricolage Grotesque"; margin-bottom: 4px; }
 .vG .bkey em { font-style: normal; font-weight: 700; }
 .vG .bkey .cred { grid-column: 1 / -1; margin-top: 8px; font-size: 12px; opacity: .6; text-transform: uppercase; letter-spacing: .06em; }
+.vG .models { margin-top: 64px; padding-top: 40px; border-top: 2px dashed var(--ink); }
+.vG .ranks { margin: 0; max-width: 900px; }
+.vG .ranks ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
+.vG .ranks li { display: grid; grid-template-columns: 24ch 1fr; gap: 12px; align-items: center; }
+.vG .ranks li span { text-align: right; }
+.vG .ranks em { display: flex; align-items: center; gap: 8px; font-style: normal; font-weight: 700; }
+.vG .ranks i { display: inline-block; height: 16px; background: var(--k); }
+.vG .ranks figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 18px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.vG .ranks figcaption b { font: 800 22px "Bricolage Grotesque"; text-transform: none; letter-spacing: 0; width: 100%; }
+.vG .ranks figcaption i { width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; }
 .vG .bkey i { font-style: normal; font-size: 12px; font-weight: 700; text-transform: uppercase; padding: 1px 6px; border: 1.5px solid; text-align: center; }
 /* team filter */
 .vG .filt { display: flex; gap: 10px; flex-wrap: wrap; margin: -12px 0 28px; }
@@ -155,9 +165,10 @@ body { margin: 0; background: #f3f6f7; color: #0c1f33; font: 400 16px/1.6 "Space
 .vG .uc { display: inline-block; color: var(--sig); border: 2px solid var(--sig); padding: 2px 8px; font-weight: 700; font-size: 13px; text-transform: uppercase; transform: rotate(-2deg); margin-bottom: 16px; }
 @media (max-width: 900px) { .vG .phero { grid-template-columns: minmax(0, 1fr); } .vG .phero .emb { display: none; } .vG .sub { flex-direction: column; } .vG .sub p { margin: 0; text-align: left; } }
 /* Bench and Gym share a quieter section hierarchy and reading measure. */
-.vG.gym-page main h2, .vG.bench-page > section h2 { font: 700 clamp(32px, 4vw, 52px)/1.12 "Bricolage Grotesque"; letter-spacing: -.035em; text-transform: none; margin: 0 0 20px; }
-.vG.gym-page .lead, .vG.bench-page .lead { font-size: 16px; line-height: 1.65; max-width: 76ch; }
+.vG.gym-page main h2, .vG.agent-page main h2, .vG.bench-page > section h2, .vG.about-page > section h2 { font: 700 clamp(32px, 4vw, 52px)/1.12 "Bricolage Grotesque"; letter-spacing: -.035em; text-transform: none; margin: 0 0 20px; }
+.vG.gym-page .lead, .vG.agent-page .lead, .vG.bench-page .lead, .vG.about-page .lead { font-size: 16px; line-height: 1.65; max-width: 76ch; }
 .vG.bench-page .links { align-items: center; gap: 16px 28px; font-size: 14px; }
+.vG.bench-page .models + .links { margin-top: 48px; }
 .vG.bench-page .uc { color: var(--ink); background: var(--hi); border: 0; padding: 5px 10px; font-size: 12px; text-transform: none; transform: none; }
 .vG.bench-page .bkey b { font: 700 22px/1.2 "Bricolage Grotesque"; letter-spacing: -.02em; }
 .vG.bench-page .bkey .cred { color: #42576a; opacity: 1; text-transform: none; letter-spacing: normal; }
@@ -187,7 +198,7 @@ body { margin: 0; background: #f3f6f7; color: #0c1f33; font: 400 16px/1.6 "Space
 .vG .gym-tabs button:hover { background: var(--hi); }
 .vG .gym-tabs button[aria-selected="true"] { background: var(--c1); color: #fff; }
 .vG .gym-tabs button:focus-visible { outline: 3px solid var(--c2); outline-offset: -5px; }
-.vG .gym-demo[data-playing="true"] .gym-tabs button[aria-selected="true"]::after { content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: var(--c2); transform-origin: left; animation: gym-demo-progress var(--demo-duration, 6000ms) linear; }
+.vG [data-playing="true"] .gym-tabs button[aria-selected="true"]::after { content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: var(--c2); transform-origin: left; animation: gym-demo-progress var(--demo-duration, 6000ms) linear; }
 @keyframes gym-demo-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .vG .gym-playback-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; font-size: 14px; }
 .vG .gym-play-toggle { border: 1px solid var(--c1); padding: 6px 14px; min-width: 76px; min-height: 36px; background: #fff; color: var(--c1); font: 700 14px/1.4 "Space Mono", monospace; cursor: pointer; }
@@ -330,7 +341,7 @@ body { margin: 0; background: #f3f6f7; color: #0c1f33; font: 400 16px/1.6 "Space
   .vG .gym-submit { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 }
 @media (max-width: 600px) {
-  .vG.gym-page main > section, .vG.bench-page > section { padding: 48px 0; }
+  .vG.gym-page main > section, .vG.agent-page main > section, .vG.bench-page > section { padding: 48px 0; }
   .vG.bench-page .bkey { grid-template-columns: max-content minmax(0, 1fr); gap: 8px 12px; }
   .vG.bench-page .bkey > span { grid-column: 1 / -1; margin: -4px 0 12px; }
   .vG .gym-inspiration-figure { grid-template-columns: minmax(0, 1fr); grid-template-areas: "image" "see" "search" "think"; margin-top: 28px; }

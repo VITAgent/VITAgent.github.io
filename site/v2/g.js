@@ -10,8 +10,8 @@ const ART = [
   { id: "bench", ic: "bench", name: "SurgKnowBench", kind: "benchmark", meta: "NeurIPS 2026", metaLong: "NeurIPS 2026, Evaluations and Datasets Track", desc: "The boundary of generalist models in surgery.", res: [["paper", "bench.paper"], ["code", "bench.code"]] },
   { id: "gym", ic: "gym", name: "SurgAgentGym", kind: "environment", desc: "An interaction environment connecting surgical visual input, perception tools and SurgWiki.", relation: ["Knowledge from", "wiki"], res: [["code", "gym.code"]], metaLong: "NeurIPS 2026, Evaluations and Datasets Track", pageRes: [["paper", "bench.paper"], ["code", "gym.code"]] },
   { id: "wiki", ic: "wiki", name: "SurgWiki", kind: "knowledge base", desc: "A regulated, multimodal surgical knowledge base that agents consult through SurgAgentGym.", res: [["code", "wiki.code"]], pageRes: [["paper", "bench.paper"], ["code", "wiki.code"]] },
-  { id: "agent", ic: "agent", name: "SurgAgent", kind: "reference agent", desc: "The reference agent. Version 1 reproduces SurgKnowBench.", res: [["code", "agent.code"]] },
-  { id: "evolve", ic: "evolve", name: "SurgAgentEvolve", kind: "self-improvement", desc: "Exploring how agents can learn from their own trajectories.", res: [["paper", "evolve.paper"]] }
+  { id: "agent", ic: "agent", name: "SurgAgent", kind: "agent replay", desc: "Follow InternVL3-14B as it inspects a test frame, retrieves a case image and locates a grasper tip.", pageDesc: "A showcase of generalist agents in SurgAgentGym. This replay features InternVL3-14B.", res: [["code", "agent.code"]], pageRes: [["paper", "bench.paper"]] },
+  { id: "evolve", ic: "evolve", name: "SurgAgentEvolve", heroTitle: "SurgAgent<wbr>Evolve", kind: "self-improvement", desc: "Exploring how agents can learn from their own trajectories.", metaLong: "Research preview · In development", res: [["paper", "evolve.paper"]], pageRes: [] }
 ];
 const PATH = [
   { t: "benchmarking", d: "We measure what general multimodal models already know about surgery, on their own.", s: "done" },
@@ -26,7 +26,7 @@ const ORG_H = { lmu: 34, tum: 30, mcml: 17, oxford: 34, zeiss: 34, stuttgart: 26
 const logo = (k, scale = 1) => k === "independent"
   ? `<span class="lg missing"><span class="lg-t">Independent</span></span>`
   : `<span class="lg" title="${ORG_NAME[k]}"><img src="${SITE}assets/logos/mono/${k}.png" alt="${ORG_NAME[k]}" style="height:${Math.round((ORG_H[k] || 30) * scale)}px" onerror="this.parentNode.classList.add('missing')"><span class="lg-t">${SHORT[k] || k}</span></span>`;
-const NAV = [["explorer", SITE + "explorer/"], ["research", SITE + "research/"], ["about us", SITE + "about/"], ["github", "https://github.com/VITAgent"]];
+const NAV = [["explorer", SITE + "explorer/"], ["research", SITE + "research/"], ["about us", V2 + "about/"], ["github", "https://github.com/VITAgent"]];
 const navLinks = () => NAV.map(([t, h]) => `<a href="${h}">${t}</a>`).join("");
 const res = (a, fmt) => a.res.map(([l, k]) => fmt(l, L(k))).join("");
 
@@ -40,6 +40,14 @@ const PROC = [
   { k: "prostate", ic: "prostate", name: "Prostatectomy", sub: "robot-assisted radical", data: ["GraSP"], tasks: ["phase recognition", "tool detection"] },
   { k: "pituitary", ic: "pituitary", name: "Pituitary", sub: "endoscopic transsphenoidal", data: ["PitVis"], tasks: ["phase recognition", "tool detection"] },
   { k: "eye", ic: "eye", name: "Cataract", sub: "phacoemulsification", data: ["Cataract-101", "CATARACTS"], tasks: ["phase recognition", "tool detection"] }
+];
+/* the 17 models of the paper's Stage I table (Table 1): name, group, mean rank */
+const MODELS = [
+  ["GPT-4o-mini", "Proprietary", 7.7], ["Claude-Haiku-4.5", "Proprietary", 8.9],
+  ["InternVL2.5-8B", "Open-source", 11.7], ["Qwen2.5-VL-7B-Instruct", "Open-source", 11.6], ["Qwen3-VL-8B-Instruct", "Open-source", 8.1], ["Qwen3-VL-8B-Thinking", "Open-source", 6.3],
+  ["Pixtral-12B-2409", "Open-source", 10.7], ["InternVL3-14B", "Open-source", 9.7], ["InternVL2.5-26B", "Open-source", 12.6], ["Gemma-3-27B-it", "Open-source", 10.0],
+  ["Qwen2.5-VL-32B-Instruct", "Open-source", 10.9], ["Qwen3-VL-32B-Instruct", "Open-source", 3.6], ["Qwen2.5-VL-72B-Instruct", "Open-source", 8.3], ["InternVL2.5-78B", "Open-source", 7.0],
+  ["HuatuoGPT-Vision-34B-hf", "Medical-domain", 7.6], ["Lingshu-32B", "Medical-domain", 9.2], ["MedGemma-27B-it", "Medical-domain", 9.1]
 ];
 
 const GP = { blue: "#1d5fbf", cyan: "#19b3c9", hi: "#cdeef4", signal: "#ff5a5f", paper: "#f3f6f7", ink: "#0c1f33", cyanL: "#9fdbe6", signalL: "#ffd9da" };
@@ -132,15 +140,26 @@ function bodyMap() {
   </svg>
   <figcaption class="bkey"><b>7 procedures, 7 tasks.</b>${[["spatial", "recognition", "tool det. · tool loc. · triplet det."], ["temporal", "reasoning", "phase · action"], ["workflow", "assessment", "CVS · skill"]].map(([f, n, t]) => `<i style="border-color:${tcol[f]};color:${tcol[f]}">${f}</i><em>${n}</em><span>${t}</span>`).join("")}<small class="cred">Organ illustrations: AI-generated, for orientation only.</small></figcaption></figure>`;
 }
+/* Stage I leaderboard: bar length = mean rank (out of 17), lower is better */
+function modelRanks() {
+  const K = { "Open-source": "var(--c1)", Proprietary: "var(--ink)", "Medical-domain": "var(--c2)" };
+  return `<figure class="ranks"><ol>${[...MODELS].sort((a, b) => a[2] - b[2]).map(([n, g, r]) => `<li style="--k:${K[g]}"><span>${n}</span><em><i style="width:${(r / 17 * 100).toFixed(1)}%"></i>${r.toFixed(1)}</em></li>`).join("")}</ol>
+  <figcaption><b>17 models.</b><span>Mean rank, lower is better</span>${Object.entries(K).map(([g, c]) => `<span><i style="--k:${c}"></i>${g}</span>`).join("")}</figcaption></figure>`;
+}
 
 /* ---------- page chrome, shared by every v2 page ---------- */
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches, alive = () => true;
 const header = () => `<header><a class="logo" href="${V2}">VITAgent</a><nav>${navLinks()}</nav></header>`;
 const footer = () => `<footer><div class="wrap"><p class="big">VITAgent</p><p>${C.contact} · <a href="https://github.com/VITAgent">github.com/VITAgent</a> · © ${year}</p></div></footer>`;
 /* where each artifact card leads: its v2 page once it exists, else the current page */
-const V2_PAGES = ["bench", "gym", "wiki"];
+const V2_PAGES = ["bench", "gym", "wiki", "agent", "evolve"];
 const pageOf = id => V2_PAGES.includes(id) ? `${V2}${id}/` : `${SITE}${id}/`;
 const resLinks = a => res(a, (l, u) => u ? `<a href="${u}">${l}</a>` : `<i>${l} ${a.unavailable || "soon"}</i>`);
+
+/* Team list with institution filter, shared by Home and About us */
+const teamSection = () => `<section class="land" id="team"><div class="wrap"><h2>Team</h2>
+      <div class="filt" role="group" aria-label="Filter by institution"><button type="button" data-aff="" aria-pressed="true">All</button>${Object.keys(T.institutions).map(k => `<button type="button" data-aff="${k}" aria-pressed="false">${k === "independent" ? "Independent" : logo(k, .7)}</button>`).join("")}</div>
+      <ul class="credits">${PEOPLE.map(p => `<li data-aff="${p.affiliations.join(" ")}"><b>${p.name}</b><span class="dots"></span>${p.affiliations.map(k => logo(k, .7)).join("")}</li>`).join("")}</ul></div></section>`;
 
 const homeBody = () => `
     <div class="wrap">
@@ -170,9 +189,7 @@ const homeBody = () => `
         <div class="r">${resLinks(a)}<span class="hint" aria-hidden="true">see inside →</span></div></article>`).join("")}</div>
       <figure class="sysw" aria-label="How the artifacts fit together. SurgAgentGym exposes the current task's visual input and access to the SurgWiki reference knowledge base. SurgAgent sends actions to the Gym and receives observations. SurgKnowBench evaluates on top of the Gym. Trajectories from the Gym feed SurgAgentEvolve, which produces the next version of SurgAgent." style="margin:72px 0 0"><svg id="gsystem" aria-hidden="true"></svg></figure>
     </div></section>
-    <section class="land" id="team"><div class="wrap"><h2>Team</h2>
-      <div class="filt" role="group" aria-label="Filter by institution"><button type="button" data-aff="" aria-pressed="true">All</button>${Object.keys(T.institutions).map(k => `<button type="button" data-aff="${k}" aria-pressed="false">${k === "independent" ? "Independent" : logo(k, .7)}</button>`).join("")}</div>
-      <ul class="credits">${PEOPLE.map(p => `<li data-aff="${p.affiliations.join(" ")}"><b>${p.name}</b><span class="dots"></span>${p.affiliations.map(k => logo(k, .7)).join("")}</li>`).join("")}</ul></div></section>
+    ${teamSection()}
     ${footer()}`;
 
 /* Home: renders into <div class="vG" id="root">. */
@@ -180,15 +197,27 @@ function renderHome() {
   document.getElementById("root").innerHTML = homeBody();
   vitals(); emblems(); systemMap(); teamFilter(); reveal();
 }
+/* About us: page hero, team, contact. */
+function renderAbout() {
+  document.getElementById("root").innerHTML = `<div class="wrap">${header()}
+      <div class="phero"><div><h1 class="mis page" aria-label="About us"><span class="l1" aria-hidden="true">About us</span><span class="l2" aria-hidden="true">About us</span></h1>
+        <p class="lede">The people behind VITAgent.</p></div></div></div>
+    ${teamSection()}
+    <section class="land" id="contact"><div class="wrap"><h2>Contact</h2>
+      <div class="links">${C.contact ? `<a href="mailto:${C.contact}">Email us</a>` : ""}<a href="https://github.com/VITAgent">GitHub</a></div></div></section>
+    ${footer()}`;
+  teamFilter(); reveal();
+}
 /* Artifact page: the page's own static sections stay; header, hero, optional organ map and footer are filled in. */
 function renderArtifact(id) {
   const a = ART.find(x => x.id === id), root = document.getElementById("root");
   root.querySelector("[data-slot=header]").outerHTML = header();
   root.querySelector("[data-slot=hero]").outerHTML = `<div class="phero">
-        <div><h1 class="mis page" aria-label="${a.name}"><span class="l1" aria-hidden="true">${a.name}</span><span class="l2" aria-hidden="true">${a.name}</span></h1>
-          ${a.metaLong ? `<p class="meta">${a.metaLong}</p>` : ""}<p class="lede">${a.desc}</p>${a.motivation ? `<p class="gym-motivation">${a.motivation}</p>` : ""}<div class="r">${resLinks({ res: a.pageRes || a.res })}</div></div>
+        <div><h1 class="mis page" aria-label="${a.name}"><span class="l1" aria-hidden="true">${a.heroTitle || a.name}</span><span class="l2" aria-hidden="true">${a.heroTitle || a.name}</span></h1>
+          ${a.metaLong ? `<p class="meta">${a.metaLong}</p>` : ""}<p class="lede">${a.pageDesc || a.desc}</p>${a.motivation ? `<p class="gym-motivation">${a.motivation}</p>` : ""}<div class="r">${resLinks({ res: a.pageRes || a.res })}</div></div>
         <canvas class="emb" data-emblem="${a.id}" aria-hidden="true"></canvas></div>`;
   const map = root.querySelector("[data-slot=bodymap]"); if (map) map.outerHTML = bodyMap();
+  const ranks = root.querySelector("[data-slot=models]"); if (ranks) ranks.outerHTML = modelRanks();
   root.insertAdjacentHTML("beforeend", footer());
   emblems(); bodymapHover(); gymEnvironmentDemo(); reveal();
 }
