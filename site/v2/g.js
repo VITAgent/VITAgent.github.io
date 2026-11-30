@@ -26,7 +26,7 @@ const ORG_H = { lmu: 34, tum: 30, mcml: 17, oxford: 34, zeiss: 34, stuttgart: 26
 const logo = (k, scale = 1) => k === "independent"
   ? `<span class="lg missing"><span class="lg-t">Independent</span></span>`
   : `<span class="lg" title="${ORG_NAME[k]}"><img src="${SITE}assets/logos/mono/${k}.png" alt="${ORG_NAME[k]}" style="height:${Math.round((ORG_H[k] || 30) * scale)}px" onerror="this.parentNode.classList.add('missing')"><span class="lg-t">${SHORT[k] || k}</span></span>`;
-const NAV = [["explorer", SITE + "explorer/"], ["research", SITE + "research/"], ["about us", V2 + "about/"], ["github", "https://github.com/VITAgent"]];
+const NAV = [["explorer", V2 + "explorer/"], ["research", SITE + "research/"], ["about us", V2 + "about/"], ["github", "https://github.com/VITAgent"]];
 const navLinks = () => NAV.map(([t, h]) => `<a href="${h}">${t}</a>`).join("");
 const res = (a, fmt) => a.res.map(([l, k]) => fmt(l, L(k))).join("");
 
