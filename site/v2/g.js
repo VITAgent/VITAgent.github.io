@@ -159,7 +159,7 @@ const resLinks = a => res(a, (l, u) => u ? `<a href="${u}">${l}</a>` : `<i>${l} 
 /* Team list with institution filter, shared by Home and About us */
 const teamSection = () => `<section class="land" id="team"><div class="wrap"><h2>Team</h2>
       <div class="filt" role="group" aria-label="Filter by institution"><button type="button" data-aff="" aria-pressed="true">All</button>${Object.keys(T.institutions).map(k => `<button type="button" data-aff="${k}" aria-pressed="false">${k === "independent" ? "Independent" : logo(k, .7)}</button>`).join("")}</div>
-      <ul class="credits">${PEOPLE.map(p => `<li data-aff="${p.affiliations.join(" ")}"><b>${p.name}</b><span class="dots"></span>${p.affiliations.map(k => logo(k, .7)).join("")}</li>`).join("")}</ul></div></section>`;
+      <ul class="credits">${PEOPLE.map(p => `<li data-aff="${p.affiliations.join(" ")}"><b>${p.url ? `<a href="${p.url}">${p.name}</a>` : p.name}</b><span class="dots"></span>${p.affiliations.map(k => logo(k, .7)).join("")}</li>`).join("")}</ul></div></section>`;
 
 const homeBody = () => `
     <div class="wrap">

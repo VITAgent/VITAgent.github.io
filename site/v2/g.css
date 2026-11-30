@@ -59,6 +59,7 @@ body { margin: 0; background: #f3f6f7; color: #0c1f33; font: 400 16px/1.6 "Space
 .vG .credits li { display: flex; gap: 10px; align-items: center; break-inside: avoid; padding: 8px 0; }
 .vG .credits .dots { flex: 1; border-bottom: 2px dotted var(--ink); transform: translateY(4px); }
 .vG .credits b { font-family: "Bricolage Grotesque"; font-size: 22px; }
+.vG .credits b a { text-decoration-thickness: 2px; text-underline-offset: 4px; } .vG .credits b a:hover { background: var(--hi); }
 .vG .credits .lg img { height: 24px !important; }
 .vG footer { background: var(--c1); color: #fff; padding: 64px 0 120px; position: relative; overflow: hidden; }
 .vG footer .big { font: 800 clamp(80px, 18vw, 260px)/.8 "Bricolage Grotesque"; letter-spacing: -.06em; color: var(--c2); mix-blend-mode: multiply; margin: 0 0 32px; }
