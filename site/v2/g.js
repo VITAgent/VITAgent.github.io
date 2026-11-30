@@ -26,8 +26,12 @@ const ORG_H = { lmu: 34, tum: 30, mcml: 17, oxford: 34, zeiss: 34, stuttgart: 26
 const logo = (k, scale = 1) => k === "independent"
   ? `<span class="lg missing"><span class="lg-t">Independent</span></span>`
   : `<span class="lg" title="${ORG_NAME[k]}"><img src="${SITE}assets/logos/mono/${k}.png" alt="${ORG_NAME[k]}" style="height:${Math.round((ORG_H[k] || 30) * scale)}px" onerror="this.parentNode.classList.add('missing')"><span class="lg-t">${SHORT[k] || k}</span></span>`;
-const NAV = [["explorer", SITE + "explorer/"], ["research", SITE + "research/"], ["about us", V2 + "about/"], ["github", "https://github.com/VITAgent"]];
-const navLinks = () => NAV.map(([t, h]) => `<a href="${h}">${t}</a>`).join("");
+const NAV = [["explorer", V2 + "explorer/"], ["research", V2 + "research/"], ["about us", V2 + "about/"], ["github", "https://github.com/VITAgent"]];
+const navLinks = () => NAV.map(([t, h]) => {
+  const url = new URL(h), path = location.pathname.replace(/index\.html$/, "");
+  const current = url.origin === location.origin && (path === url.pathname.slice(0, -1) || path.startsWith(url.pathname));
+  return `<a href="${h}"${current ? ' aria-current="page"' : ""}>${t}</a>`;
+}).join("");
 const res = (a, fmt) => a.res.map(([l, k]) => fmt(l, L(k))).join("");
 
 const TASKF = { "tool detection": "spatial", "tool localization": "spatial", "triplet detection": "spatial", "phase recognition": "temporal", "action recognition": "temporal", "CVS assessment": "workflow", "skill assessment": "workflow" };
@@ -149,7 +153,7 @@ function modelRanks() {
 
 /* ---------- page chrome, shared by every v2 page ---------- */
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches, alive = () => true;
-const header = () => `<header><a class="logo" href="${V2}">VITAgent</a><nav>${navLinks()}</nav></header>`;
+const header = () => `<header><a class="logo" href="${V2}" aria-label="VITAgent home">VITAgent</a><nav aria-label="Main">${navLinks()}</nav></header>`;
 const footer = () => `<footer><div class="wrap"><p class="big">VITAgent</p><p>${C.contact} · <a href="https://github.com/VITAgent">github.com/VITAgent</a> · © ${year}</p></div></footer>`;
 /* where each artifact card leads: its v2 page once it exists, else the current page */
 const V2_PAGES = ["bench", "gym", "wiki", "agent", "evolve"];
@@ -207,6 +211,13 @@ function renderAbout() {
       <div class="links">${C.contact ? `<a href="mailto:${C.contact}">Email us</a>` : ""}<a href="https://github.com/VITAgent">GitHub</a></div></div></section>
     ${footer()}`;
   teamFilter(); reveal();
+}
+/* Editorial pages keep their readable content in HTML and share the v2 chrome. */
+function renderEditorial() {
+  const root = document.getElementById("root");
+  root.querySelector("[data-slot=header]").outerHTML = header();
+  root.insertAdjacentHTML("beforeend", footer());
+  emblems(); reveal();
 }
 /* Artifact page: the page's own static sections stay; header, hero, optional organ map and footer are filled in. */
 function renderArtifact(id) {

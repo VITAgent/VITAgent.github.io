@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6f7">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Explore surgical agents through the current task, tool, and trajectory showcases.">
+  <title>Explorer · VITAgent v2</title>
+  <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Space+Mono:wght@400;700&display=swap">
+  <link rel="stylesheet" href="../g.css">
+  <link rel="stylesheet" href="../editorial.css">
+  <noscript><style>.vG .land { opacity: 1; transform: none; }</style></noscript>
+  <script src="../../assets/config.js"></script>
+  <script src="../../assets/team.js"></script>
+  <script src="../g.js"></script>
+</head>
+<body>
+<div class="vG editorial-page" id="root">
+  <a class="gym-skip" href="#main">Skip to content</a>
+  <div class="wrap"><div data-slot="header"><a href="../">VITAgent home</a></div></div>
+  <main id="main">
+
+    <div class="wrap"><div class="phero">
+      <div><p class="page-kicker">Tasks / tools / trajectories</p><h1 class="mis page" aria-label="Explorer"><span class="l1" aria-hidden="true">Explorer</span><span class="l2" aria-hidden="true">Explorer</span></h1>
+        <p class="lede">A closer look at how surgical agents use evidence.</p>
+        <p class="lead">Follow an agent’s decisions, inspect its tools, and see how knowledge enters the loop.</p></div>
+      <canvas class="emb" data-emblem="agent" aria-hidden="true"></canvas>
+    </div></div>
+    <section class="land"><div class="wrap">
+      <div class="section-heading"><h2>Explore the current showcases</h2><p>Start with a replay, then look inside the environment.</p></div>
+      <div class="explore-grid">
+        <article class="explore-card"><p class="page-kicker">01 / Agent replay</p><h3>SurgAgent</h3>
+          <p>Follow InternVL3-14B as it inspects a frame, retrieves a case image, and locates a grasper tip.</p>
+          <a class="editorial-link" href="../agent/">Follow the replay <span aria-hidden="true">↗</span></a></article>
+        <article class="explore-card"><p class="page-kicker">02 / Environment</p><h3>SurgAgentGym</h3>
+          <p>See the interaction between the agent, visual perception tools, and reference knowledge.</p>
+          <a class="editorial-link" href="../gym/">Explore the tools <span aria-hidden="true">↗</span></a></article>
+        <article class="explore-card"><p class="page-kicker">03 / Knowledge</p><h3>SurgWiki</h3>
+          <p>Trace surgical knowledge from its sources through ingestion and retrieval.</p>
+          <a class="editorial-link" href="../wiki/">Browse the examples <span aria-hidden="true">↗</span></a></article>
+      </div>
+    </div></section>
+    <section class="land"><div class="wrap viewer-status">
+      <div><p class="page-kicker">Dedicated viewer</p><h2>Under construction</h2></div>
+      <div><p class="lead">We’re building a dedicated viewer and demo experience. The showcases above are available now; the full viewer will appear here when it is ready.</p>
+        <div class="links"><a href="../research/how-to-train-a-surgeon/">Read the paper companion</a><a href="../#pathway">Explore the pathway</a></div></div>
+    </div></section>
+  </main>
+</div>
+<script>renderEditorial();</script>
+</body>
+</html>
