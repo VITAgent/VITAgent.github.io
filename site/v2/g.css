@@ -16,6 +16,8 @@ body { margin: 0; background: #f3f6f7; color: #0c1f33; font: 400 16px/1.6 "Space
 .vG .logo { font: 800 26px/1 "Bricolage Grotesque"; letter-spacing: -.04em; text-decoration: none; }
 .vG nav { display: flex; gap: 24px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
 .vG nav a { text-decoration: none; } .vG nav a:hover { background: var(--hi); }
+.vG nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--sig); text-decoration-thickness: 3px; text-underline-offset: 7px; }
+.vG nav a:focus-visible { outline: 2px solid var(--c1); outline-offset: 5px; }
 .vG .hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 80px; align-items: center; padding: 56px 0 80px; }
 .vG h1 { margin: 0; font: 800 clamp(64px, 12vw, 164px)/.82 "Bricolage Grotesque"; letter-spacing: -.06em; white-space: nowrap; }
 /* VITA (life) in signal red, gent (agent) in blue; the shared A switches between the two inks */
@@ -380,4 +382,12 @@ body { margin: 0; background: #f3f6f7; color: #0c1f33; font: 400 16px/1.6 "Space
   .vG .card .emb, .vG .card:nth-child(1) .emb { display: none; }
   .vG .card:nth-child(1) h3, .vG .card:nth-child(1) .meta, .vG .card:nth-child(1) > p, .vG .card h3, .vG .card .meta, .vG .card > p { padding-right: 0; }
   .vG .card h3, .vG .card:nth-child(1) h3 { font-size: 8vw; }
+}
+/* Keep the same destinations available on small screens. */
+@media (max-width: 900px) {
+  .vG header { flex-wrap: wrap; gap: 20px; }
+  .vG header nav { display: flex; flex-wrap: wrap; gap: 16px 24px; }
+}
+@media (max-width: 480px) {
+  .vG header nav { width: 100%; gap: 12px 20px; font-size: 12px; }
 }

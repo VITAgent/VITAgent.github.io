@@ -1,0 +1,54 @@
+/* About, Research, and the reading companion share the v2 typography and ink palette. */
+.vG.editorial-page .phero h1 { margin-bottom: 32px; }
+.vG.editorial-page .phero .lede { max-width: 32ch; }
+.vG.editorial-page .page-kicker { margin: 0 0 24px; font-size: 12px; line-height: 1.6; text-transform: uppercase; letter-spacing: .1em; color: var(--c1); }
+.vG.editorial-page main h2 { font: 700 clamp(32px, 4vw, 52px)/1.1 "Bricolage Grotesque", sans-serif; letter-spacing: -.035em; text-transform: none; margin: 0 0 24px; }
+.vG.editorial-page .lead { font-size: 16px; line-height: 1.7; }
+.vG.editorial-page .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
+.vG.editorial-page .section-heading p { max-width: 32ch; font-size: 16px; margin: 0; }
+.vG .viewer-status, .vG .research-resources { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 64px; }
+.vG .viewer-status .links { font-size: 16px; gap: 12px 24px; }
+.vG .research-feature { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 2fr); gap: 48px; background: var(--c1); color: #fff; padding: 48px; }
+.vG .research-feature .page-kicker { color: #fff; }
+.vG .paper-date { font-size: 12px; margin: 0 0 24px; }
+.vG.editorial-page .research-feature h2 { font-size: clamp(44px, 5.5vw, 76px); letter-spacing: -.05em; }
+.vG .research-feature p { font-size: 16px; line-height: 1.7; }
+.vG .research-feature .paper-subtitle { font: 600 24px/1.25 "Bricolage Grotesque", sans-serif; max-width: 36ch; }
+.vG .paper-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.vG .paper-actions a { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 12px 16px; border: 1px solid #fff; text-decoration: none; font-size: 13px; font-weight: 700; }
+.vG .paper-actions a:first-child { background: #fff; color: var(--c1); }
+.vG .paper-actions a:hover { background: var(--hi); color: var(--ink); }
+.vG .resource-list a { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 24px 0; border-top: 2px dashed var(--ink); text-decoration: none; }
+.vG .resource-list a:first-child { padding-top: 0; border-top: 0; }
+.vG .resource-list b { display: block; font: 700 28px/1.15 "Bricolage Grotesque", sans-serif; letter-spacing: -.03em; }
+.vG .resource-list small { display: block; font-size: 16px; margin-top: 8px; }
+.vG .resource-list a:hover b { text-decoration: underline; text-underline-offset: 5px; }
+.vG .paper-companion { max-width: 960px; }
+.vG .companion-hero { padding: 56px 0; }
+.vG .companion-hero h1.page { font-size: clamp(44px, 7vw, 96px); text-transform: none; line-height: .95; max-width: 15ch; margin: 24px 0; }
+.vG .paper-companion .meta { color: #42576a; font-size: 12px; line-height: 1.7; }
+.vG .article-deck { font: 600 clamp(24px, 3vw, 32px)/1.2 "Bricolage Grotesque", sans-serif; max-width: 40ch; }
+.vG .paper-companion .lede { max-width: 64ch; }
+.vG .reading-links { display: flex; gap: 16px 24px; flex-wrap: wrap; margin: 24px 0; font-size: 16px; font-weight: 700; }
+.vG .reading-links a, .vG .prose a { text-underline-offset: 4px; }
+.vG nav.reading-nav { display: flex; flex-wrap: wrap; gap: 12px 24px; padding: 24px 0; border-top: 2px dashed var(--ink); }
+.vG .prose { max-width: 76ch; font-size: 16px; line-height: 1.8; padding-bottom: 64px; }
+.vG .prose section { padding: 40px 0 0; margin: 40px 0 0; border-top: 2px dashed var(--ink); scroll-margin-top: 24px; }
+.vG .prose p, .vG .prose ul { margin: 0 0 24px; }
+.vG .reading-note { padding: 16px 20px; background: var(--hi); font-size: 13px; }
+.vG .concept-definitions { margin: 32px 0; }
+.vG .concept-definitions > div { display: grid; grid-template-columns: 90px 1fr; gap: 16px; margin: 20px 0; }
+.vG .concept-definitions dt { font: 700 24px/1.2 "Bricolage Grotesque", sans-serif; color: var(--c1); }
+.vG .concept-definitions dd { margin: 0; }
+@media (max-width: 900px) {
+  .vG.editorial-page .section-heading { display: block; }
+  .vG.editorial-page .section-heading p { max-width: none; }
+  .vG .viewer-status, .vG .research-resources { grid-template-columns: 1fr; gap: 24px; }
+  .vG .research-feature { grid-template-columns: 1fr; gap: 16px; padding: 32px; }
+}
+@media (max-width: 480px) {
+  .vG .research-feature { padding: 24px; }
+  .vG .paper-actions { flex-direction: column; }
+  .vG .concept-definitions > div { grid-template-columns: 1fr; gap: 8px; }
+  .vG .resource-list b { font-size: 26px; }
+}

@@ -26,8 +26,12 @@ const ORG_H = { lmu: 34, tum: 30, mcml: 17, oxford: 34, zeiss: 34, stuttgart: 26
 const logo = (k, scale = 1) => k === "independent"
   ? `<span class="lg missing"><span class="lg-t">Independent</span></span>`
   : `<span class="lg" title="${ORG_NAME[k]}"><img src="${SITE}assets/logos/mono/${k}.png" alt="${ORG_NAME[k]}" style="height:${Math.round((ORG_H[k] || 30) * scale)}px" onerror="this.parentNode.classList.add('missing')"><span class="lg-t">${SHORT[k] || k}</span></span>`;
-const NAV = [["explorer", V2 + "explorer/"], ["research", SITE + "research/"], ["about us", V2 + "about/"], ["github", "https://github.com/VITAgent"]];
-const navLinks = () => NAV.map(([t, h]) => `<a href="${h}">${t}</a>`).join("");
+const NAV = [["explorer", V2 + "explorer/"], ["research", V2 + "research/"], ["about us", V2 + "about/"], ["github", "https://github.com/VITAgent"]];
+const navLinks = () => NAV.map(([t, h]) => {
+  const url = new URL(h), path = location.pathname.replace(/index\.html$/, "");
+  const current = url.origin === location.origin && (path === url.pathname.slice(0, -1) || path.startsWith(url.pathname));
+  return `<a href="${h}"${current ? ' aria-current="page"' : ""}>${t}</a>`;
+}).join("");
 const res = (a, fmt) => a.res.map(([l, k]) => fmt(l, L(k))).join("");
 
 const TASKF = { "tool detection": "spatial", "tool localization": "spatial", "triplet detection": "spatial", "phase recognition": "temporal", "action recognition": "temporal", "CVS assessment": "workflow", "skill assessment": "workflow" };
@@ -149,7 +153,7 @@ function modelRanks() {
 
 /* ---------- page chrome, shared by every v2 page ---------- */
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches, alive = () => true;
-const header = () => `<header><a class="logo" href="${V2}">VITAgent</a><nav>${navLinks()}</nav></header>`;
+const header = () => `<header><a class="logo" href="${V2}" aria-label="VITAgent home">VITAgent</a><nav aria-label="Main">${navLinks()}</nav></header>`;
 const footer = () => `<footer><div class="wrap"><p class="big">VITAgent</p><p>${C.contact} · <a href="https://github.com/VITAgent">github.com/VITAgent</a> · © ${year}</p></div></footer>`;
 /* where each artifact card leads: its v2 page once it exists, else the current page */
 const V2_PAGES = ["bench", "gym", "wiki", "agent", "evolve"];
@@ -199,14 +203,29 @@ function renderHome() {
 }
 /* About us: page hero, team, contact. */
 function renderAbout() {
-  document.getElementById("root").innerHTML = `<div class="wrap">${header()}
-      <div class="phero"><div><h1 class="mis page" aria-label="About us"><span class="l1" aria-hidden="true">About us</span><span class="l2" aria-hidden="true">About us</span></h1>
-        <p class="lede">The people behind VITAgent.</p></div></div></div>
+  document.getElementById("root").innerHTML = `<a class="gym-skip" href="#main">Skip to content</a>
+    <div class="wrap">${header()}</div>
+    <main id="main">
+    <div class="wrap"><div class="phero"><div><p class="page-kicker">People / research / collaboration</p>
+        <h1 class="mis page" aria-label="About us"><span class="l1" aria-hidden="true">About us</span><span class="l2" aria-hidden="true">About us</span></h1>
+        <p class="lede">The people behind surgical agents for surgical understanding.</p>
+        <p class="lead">We study what generalist models understand about surgery, how they use tools and knowledge, and how they might learn from their own trajectories.</p>
+        <div class="reading-links"><a href="${V2}research/">Our research</a><a href="${V2}explorer/">Explore the trajectories</a></div></div>
+      <canvas class="emb" data-emblem="agent" aria-hidden="true"></canvas></div></div>
     ${teamSection()}
-    <section class="land" id="contact"><div class="wrap"><h2>Contact</h2>
-      <div class="links">${C.contact ? `<a href="mailto:${C.contact}">Email us</a>` : ""}<a href="https://github.com/VITAgent">GitHub</a></div></div></section>
+    <section class="land" id="contact"><div class="wrap research-resources"><div><p class="page-kicker">Get in touch</p><h2>Contact</h2></div>
+      <div><p class="lead">For questions about our research and projects, get in touch with the team.</p>
+      <div class="reading-links">${C.contact ? `<a href="mailto:${C.contact}">${C.contact}</a>` : ""}<a href="https://github.com/VITAgent">VITAgent on GitHub</a></div></div></div></section>
+    </main>
     ${footer()}`;
-  teamFilter(); reveal();
+  teamFilter(); emblems(); reveal();
+}
+/* Research pages keep their readable content in HTML and share the v2 navigation. */
+function renderEditorial() {
+  const root = document.getElementById("root");
+  root.querySelector("[data-slot=header]").outerHTML = header();
+  root.insertAdjacentHTML("beforeend", footer());
+  emblems(); reveal();
 }
 /* Artifact page: the page's own static sections stay; header, hero, optional organ map and footer are filled in. */
 function renderArtifact(id) {
