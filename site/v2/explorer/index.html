@@ -3,53 +3,94 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f6f7">
   <meta name="robots" content="noindex">
-  <meta name="description" content="Explore surgical agents through the current task, tool, and trajectory showcases.">
-  <title>Explorer · VITAgent v2</title>
+  <meta name="description" content="Step-by-step trajectories of generalist agents on SurgKnowBench-Hard: what each agent looked at, searched for, received and answered.">
+  <title>Trajectory Explorer · VITAgent</title>
   <link rel="icon" href="../../assets/mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Space+Mono:wght@400;700&display=swap">
-  <link rel="stylesheet" href="../g.css">
-  <link rel="stylesheet" href="../editorial.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600&amp;family=Bricolage+Grotesque:opsz,wght@12..96,400..800&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+  <link rel="stylesheet" href="explorer.css">
   <noscript><style>.vG .land { opacity: 1; transform: none; }</style></noscript>
   <script src="../../assets/config.js"></script>
-  <script src="../../assets/team.js"></script>
-  <script src="../g.js"></script>
 </head>
 <body>
-<div class="vG editorial-page" id="root">
-  <a class="gym-skip" href="#main">Skip to content</a>
-  <div class="wrap"><div data-slot="header"><a href="../">VITAgent home</a></div></div>
-  <main id="main">
-
-    <div class="wrap"><div class="phero">
-      <div><p class="page-kicker">Tasks / tools / trajectories</p><h1 class="mis page" aria-label="Explorer"><span class="l1" aria-hidden="true">Explorer</span><span class="l2" aria-hidden="true">Explorer</span></h1>
-        <p class="lede">A closer look at how surgical agents use evidence.</p>
-        <p class="lead">Follow an agent’s decisions, inspect its tools, and see how knowledge enters the loop.</p></div>
-      <canvas class="emb" data-emblem="agent" aria-hidden="true"></canvas>
-    </div></div>
-    <section class="land"><div class="wrap">
-      <div class="section-heading"><h2>Explore the current showcases</h2><p>Start with a replay, then look inside the environment.</p></div>
-      <div class="explore-grid">
-        <article class="explore-card"><p class="page-kicker">01 / Agent replay</p><h3>SurgAgent</h3>
-          <p>Follow InternVL3-14B as it inspects a frame, retrieves a case image, and locates a grasper tip.</p>
-          <a class="editorial-link" href="../agent/">Follow the replay <span aria-hidden="true">↗</span></a></article>
-        <article class="explore-card"><p class="page-kicker">02 / Environment</p><h3>SurgAgentGym</h3>
-          <p>See the interaction between the agent, visual perception tools, and reference knowledge.</p>
-          <a class="editorial-link" href="../gym/">Explore the tools <span aria-hidden="true">↗</span></a></article>
-        <article class="explore-card"><p class="page-kicker">03 / Knowledge</p><h3>SurgWiki</h3>
-          <p>Trace surgical knowledge from its sources through ingestion and retrieval.</p>
-          <a class="editorial-link" href="../wiki/">Browse the examples <span aria-hidden="true">↗</span></a></article>
+<!-- swaps the red and blue channels: shows AutoLaparo phase frames as the paper's agents received them -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="rbswap" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 1 0 0  0 1 0 0 0  1 0 0 0 0  0 0 0 1 0"/></filter>
+</svg>
+<div class="vG tx" id="root">
+  <div class="wrap">
+    <header class="top"><a class="logo" href="../">VITAgent</a>
+      <nav aria-label="Main"><a href="./" aria-current="page">explorer</a><a href="../research/">research</a><a href="../about/">about us</a><a href="https://github.com/VITAgent">github</a></nav></header>
+    <div class="tx-hero">
+      <div>
+        <p class="tx-eyebrow"><b>SurgAgentGym</b><span>Stage II · SurgKnowBench-Hard · paper runs</span></p>
+        <h1 class="mis" aria-label="Trajectory Explorer"><span class="l1" aria-hidden="true">Trajectory<br>Explorer</span><span class="l2" aria-hidden="true">Trajectory<br>Explorer</span></h1>
+        <p class="lede">Every step of every agent on the benchmark’s <mark>952 hardest episodes</mark>: where it looked, what it searched for, what came back, and what it answered.</p>
+        <div class="ver" role="group" aria-label="Agent version">
+          <button type="button" aria-pressed="true"><b>v0</b><span>bench agent</span><small>paper runs · May 2026</small></button>
+          <button type="button" disabled><b>v1</b><span>new harness</span><small>coming</small></button>
+          <button type="button" disabled><b>v2</b><span>evolved agent</span><small>SurgAgentEvolve</small></button>
+        </div>
       </div>
-    </div></section>
-    <section class="land"><div class="wrap viewer-status">
-      <div><p class="page-kicker">Dedicated viewer</p><h2>Under construction</h2></div>
-      <div><p class="lead">We’re building a dedicated viewer and demo experience. The showcases above are available now; the full viewer will appear here when it is ready.</p>
-        <div class="links"><a href="../research/how-to-train-a-surgeon/">Read the paper companion</a><a href="../#pathway">Explore the pathway</a></div></div>
-    </div></section>
-  </main>
+      <div class="stats-wrap">
+        <a class="sticker" href="https://arxiv.org/abs/2611.11437">arXiv<br>2611.11437<br>✦ paper<br>runs</a>
+        <div class="stats" id="stats"></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="overview" class="land" aria-labelledby="ov-title"><div class="wrap">
+    <div class="sh"><span class="no">01</span><h2 id="ov-title">Overview</h2>
+      <p>Paper scores of every agent on SurgKnowBench-Hard. Click a cell to open its episodes; click an agent to see how its trajectories unfold.</p></div>
+    <div class="ov-bar"><div class="seg" id="ovTabs" role="group" aria-label="Condition"></div><div class="seg" id="ovMode" role="group" aria-label="Value"></div></div>
+    <div class="ov">
+      <div class="panel" id="matrix"></div>
+      <div class="panel" id="flowPanel">
+        <div class="fhead"><div id="flowHead"></div><div class="seg" id="flowMode" role="group" aria-label="Graph mode"></div></div>
+        <div id="flow"></div>
+        <div class="fkey"><span><i class="tp"></i>perceive</span><span><i class="tr"></i>retrieve</span><span><i class="tx"></i>rejected call</span><span><i class="v-correct"></i>submit · correct</span><span><i class="v-partial"></i>partial</span><span><i class="v-wrong"></i>wrong</span></div>
+        <div class="fstats" id="flowStats"></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section id="explore" aria-labelledby="xp-title">
+    <div class="wrap"><div class="sh"><span class="no">02</span><h2 id="xp-title">Episodes</h2>
+      <p>Pick a run, compare it with another (Stage I, another condition, another agent), then replay any episode step by step or side by side.</p></div></div>
+    <div class="xb" id="xb"><div class="wrap">
+      <div class="fl"><span class="l">Run</span><div class="seg" id="fCond" role="group" aria-label="Condition"></div><select class="sel" id="fModel" aria-label="Agent"></select></div>
+      <div class="fl"><span class="l">vs</span><select class="sel" id="fVs" aria-label="Compare with"></select></div>
+      <div class="fl"><span class="l">Task</span><select class="sel" id="fTask" aria-label="Dataset and task"></select></div>
+      <div class="fl"><span class="l">Verdict</span><div class="seg" id="fVerdict" role="group" aria-label="Verdict"></div></div>
+      <div class="fl"><span class="l">Tools</span><div class="seg" id="fTools" role="group" aria-label="Tool use"></div></div>
+      <div class="fl"><span class="l">Δ</span><div class="seg" id="fDelta" role="group" aria-label="Change against the comparison"></div></div>
+      <div class="fl"><input class="qi" id="fQ" type="search" placeholder="id · video · label" aria-label="Search episodes"></div>
+      <div class="fl" id="fChips"></div>
+    </div></div>
+    <div class="wrap">
+      <div class="xp">
+        <aside class="rail" aria-label="Episode list"><div class="rh" id="railHead"></div><div class="list" id="list"></div></aside>
+        <div class="epv" id="epv"><p class="empty">Loading…</p></div>
+      </div>
+      <p class="fine" id="fine"></p>
+    </div>
+  </section>
+
+  <section id="credits" class="land" aria-labelledby="cr-title"><div class="wrap">
+    <div class="sh"><span class="no">03</span><h2 id="cr-title">Frames and licences</h2>
+      <p>Where the frames on this page come from, under which licence, and which sources are left out.</p></div>
+    <div id="creditsBody"></div>
+  </div></section>
+
+  <footer><div class="wrap">
+    <p class="big">VITAgent</p>
+    <p>Trajectories: the archived Stage II runs of <a href="https://arxiv.org/abs/2611.11437">arXiv:2611.11437</a> on SurgKnowBench-Hard (C2 with 16 agents; C1 and C2R with 4). Stage I answers are the direct, tool-free answers on the same episodes. Paper scores come from the paper’s metric files; per-episode scores are recomputed here for browsing.</p>
+    <p>Frames are those the agents received (at most 4 per episode), shown only where the source’s licence allows it: see <a href="#credits">Frames and licences</a>.</p>
+    <p id="footMeta"></p>
+  </div></footer>
 </div>
-<script>renderEditorial();</script>
+<dialog class="lb" id="lb" aria-labelledby="lbCap"><div class="lb-bar"><span id="lbCap"></span><form method="dialog"><button type="submit" autofocus>Close</button></form></div><img alt=""></dialog>
+<script src="explorer.js"></script>
 </body>
 </html>

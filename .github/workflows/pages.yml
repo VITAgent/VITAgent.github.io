@@ -1,7 +1,7 @@
 name: Pages
 on:
   push:
-    branches: [main]
+    branches: [main, redesign]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -24,7 +24,10 @@ jobs:
         with:
           path: site
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: >-
+      github.event_name != 'pull_request' &&
+      ((github.repository == 'VITAgent/VITAgent.github.io' && github.ref == 'refs/heads/main') ||
+       (github.repository == 'X1nl1ng-x/VITAgent.github.io' && github.ref == 'refs/heads/redesign'))
     needs: check
     runs-on: ubuntu-latest
     permissions:

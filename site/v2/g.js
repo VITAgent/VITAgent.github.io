@@ -163,7 +163,7 @@ const resLinks = a => res(a, (l, u) => u ? `<a href="${u}">${l}</a>` : `<i>${l} 
 /* Team list with institution filter, shared by Home and About us */
 const teamSection = () => `<section class="land" id="team"><div class="wrap"><h2>Team</h2>
       <div class="filt" role="group" aria-label="Filter by institution"><button type="button" data-aff="" aria-pressed="true">All</button>${Object.keys(T.institutions).map(k => `<button type="button" data-aff="${k}" aria-pressed="false">${k === "independent" ? "Independent" : logo(k, .7)}</button>`).join("")}</div>
-      <ul class="credits">${PEOPLE.map(p => `<li data-aff="${p.affiliations.join(" ")}"><b>${p.name}</b><span class="dots"></span>${p.affiliations.map(k => logo(k, .7)).join("")}</li>`).join("")}</ul></div></section>`;
+      <ul class="credits">${PEOPLE.map(p => `<li data-aff="${p.affiliations.join(" ")}"><b>${p.url ? `<a href="${p.url}">${p.name}</a>` : p.name}</b><span class="dots"></span>${p.affiliations.map(k => logo(k, .7)).join("")}</li>`).join("")}</ul></div></section>`;
 
 const homeBody = () => `
     <div class="wrap">
@@ -203,16 +203,24 @@ function renderHome() {
 }
 /* About us: page hero, team, contact. */
 function renderAbout() {
-  document.getElementById("root").innerHTML = `<div class="wrap">${header()}
-      <div class="phero"><div><h1 class="mis page" aria-label="About us"><span class="l1" aria-hidden="true">About us</span><span class="l2" aria-hidden="true">About us</span></h1>
-        <p class="lede">The people behind VITAgent.</p></div></div></div>
+  document.getElementById("root").innerHTML = `<a class="gym-skip" href="#main">Skip to content</a>
+    <div class="wrap">${header()}</div>
+    <main id="main">
+    <div class="wrap"><div class="phero"><div><p class="page-kicker">People / research / collaboration</p>
+        <h1 class="mis page" aria-label="About us"><span class="l1" aria-hidden="true">About us</span><span class="l2" aria-hidden="true">About us</span></h1>
+        <p class="lede">The people behind surgical agents for surgical understanding.</p>
+        <p class="lead">We study what generalist models understand about surgery, how they use tools and knowledge, and how they might learn from their own trajectories.</p>
+        <div class="reading-links"><a href="${V2}research/">Our research</a><a href="${V2}explorer/">Explore the trajectories</a></div></div>
+      <canvas class="emb" data-emblem="agent" aria-hidden="true"></canvas></div></div>
     ${teamSection()}
-    <section class="land" id="contact"><div class="wrap"><h2>Contact</h2>
-      <div class="links">${C.contact ? `<a href="mailto:${C.contact}">Email us</a>` : ""}<a href="https://github.com/VITAgent">GitHub</a></div></div></section>
+    <section class="land" id="contact"><div class="wrap research-resources"><div><p class="page-kicker">Get in touch</p><h2>Contact</h2></div>
+      <div><p class="lead">For questions about our research and projects, get in touch with the team.</p>
+      <div class="reading-links">${C.contact ? `<a href="mailto:${C.contact}">${C.contact}</a>` : ""}<a href="https://github.com/VITAgent">VITAgent on GitHub</a></div></div></div></section>
+    </main>
     ${footer()}`;
-  teamFilter(); reveal();
+  teamFilter(); emblems(); reveal();
 }
-/* Editorial pages keep their readable content in HTML and share the v2 chrome. */
+/* Research pages keep their readable content in HTML and share the v2 navigation. */
 function renderEditorial() {
   const root = document.getElementById("root");
   root.querySelector("[data-slot=header]").outerHTML = header();

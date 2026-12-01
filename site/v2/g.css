@@ -61,6 +61,7 @@ body { margin: 0; background: #f3f6f7; color: #0c1f33; font: 400 16px/1.6 "Space
 .vG .credits li { display: flex; gap: 10px; align-items: center; break-inside: avoid; padding: 8px 0; }
 .vG .credits .dots { flex: 1; border-bottom: 2px dotted var(--ink); transform: translateY(4px); }
 .vG .credits b { font-family: "Bricolage Grotesque"; font-size: 22px; }
+.vG .credits b a { text-decoration-thickness: 2px; text-underline-offset: 4px; } .vG .credits b a:hover { background: var(--hi); }
 .vG .credits .lg img { height: 24px !important; }
 .vG footer { background: var(--c1); color: #fff; padding: 64px 0 120px; position: relative; overflow: hidden; }
 .vG footer .big { font: 800 clamp(80px, 18vw, 260px)/.8 "Bricolage Grotesque"; letter-spacing: -.06em; color: var(--c2); mix-blend-mode: multiply; margin: 0 0 32px; }
@@ -381,4 +382,12 @@ body { margin: 0; background: #f3f6f7; color: #0c1f33; font: 400 16px/1.6 "Space
   .vG .card .emb, .vG .card:nth-child(1) .emb { display: none; }
   .vG .card:nth-child(1) h3, .vG .card:nth-child(1) .meta, .vG .card:nth-child(1) > p, .vG .card h3, .vG .card .meta, .vG .card > p { padding-right: 0; }
   .vG .card h3, .vG .card:nth-child(1) h3 { font-size: 8vw; }
+}
+/* Keep the same destinations available on small screens. */
+@media (max-width: 900px) {
+  .vG header { flex-wrap: wrap; gap: 20px; }
+  .vG header nav { display: flex; flex-wrap: wrap; gap: 16px 24px; }
+}
+@media (max-width: 480px) {
+  .vG header nav { width: 100%; gap: 12px 20px; font-size: 12px; }
 }
