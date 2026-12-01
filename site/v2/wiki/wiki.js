@@ -20,3 +20,47 @@ document.querySelectorAll(".wiki-sources").forEach(box => {
   box.classList.add("js");
   show(tabs.find(t => t.getAttribute("aria-selected") === "true") || tabs[0]);
 });
+
+document.querySelectorAll(".wiki-trace").forEach(trace => {
+  const criteria = trace.querySelector(".wiki-criteria");
+  const buttons = criteria.querySelectorAll("button");
+  const fragments = trace.querySelectorAll("[data-query], [data-clause]");
+  let timer;
+  let visible = false;
+  let activeIndex = 0;
+  function highlight(term) {
+    for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.term === term));
+    for (const fragment of fragments) {
+      fragment.classList.toggle("matched", (fragment.dataset.query || fragment.dataset.clause) === term);
+    }
+  }
+  function cycle() {
+    clearInterval(timer);
+    if (!visible) return;
+    timer = setInterval(() => {
+      activeIndex = (activeIndex + 1) % buttons.length;
+      highlight(buttons[activeIndex].dataset.term);
+    }, 3000);
+  }
+  buttons.forEach((button, index) => button.addEventListener("click", () => {
+    activeIndex = index;
+    highlight(button.dataset.term);
+    cycle();
+  }));
+  criteria.hidden = false;
+  highlight("1");
+  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const film = trace.querySelector(".retrieval-film");
+    const routeObserver = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        for (const animation of film.querySelectorAll("animateMotion, set")) animation.beginElement();
+      }
+    }, { threshold: .6 });
+    routeObserver.observe(film);
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      cycle();
+    }, { threshold: .35 });
+    observer.observe(trace.querySelector(".retrieval-leaf .wiki-text"));
+  }
+});

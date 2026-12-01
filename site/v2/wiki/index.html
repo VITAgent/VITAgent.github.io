@@ -223,23 +223,110 @@ r &amp; Noel Aruparayil 9. Remove the instruments and close any incisions made. 
 
     <section class="land" id="search"><div class="wrap">
       <h2>Retrieval and search</h2>
-      <p class="lead">The agent chooses a source. SurgWiki combines keyword and semantic matches from that source and returns up to one best-matching chunk when a match is found.</p>
-      <div class="wiki-call">
-        <article class="wiki-req">
-          <p class="wiki-role">Request · recorded example</p>
-          <blockquote class="wiki-text"><p>Define the three components of Strasberg's Critical View of Safety (CVS) in laparoscopic cholecystectomy: c1 (two structures), c2 (cystic plate), c3 (hepatocystic triangle)</p></blockquote>
-          <dl class="wiki-facts"><dt>Source type</dt><dd>guideline</dd></dl>
-        </article>
-        <span class="wiki-arrow" aria-hidden="true">→</span>
-        <article class="wiki-res">
-          <p class="wiki-role">Returned · 1 text chunk</p>
-          <p>The returned guideline passage lists the three CVS steps the agent asked about.</p>
-          <blockquote class="wiki-text"><p>The CVS is composed of three critical steps: (1) the visualization of the hepatocystic triangle with no exposure of the common bile duct; (2) the exposure of the lower part of the gallbladder and its separation from the liver bed; and (3) the visualization of only 2 structures that enter the gallbladder: the cystic duct and the cystic artery.</p></blockquote>
+      <p class="lead">In this recorded call, the agent asks for the three criteria of the Critical View of Safety and limits its search to guidelines.</p>
+      <div class="wiki-trace">
+        <div class="retrieval-sheet">
+          <div class="retrieval-input">
+            <p class="wiki-role">Recorded request · guideline</p>
+            <blockquote>Define the three components of Strasberg's Critical View of Safety (CVS) in laparoscopic cholecystectomy: <span data-query="1">c1 (two structures)</span>, <span data-query="2">c2 (cystic plate)</span>, <span data-query="3">c3 (hepatocystic triangle)</span></blockquote>
+          </div>
+          <div class="retrieval-sequence">
+            <svg class="retrieval-film" viewBox="0 -80 108 400" preserveAspectRatio="none" aria-hidden="true">
+              <defs>
+                <pattern id="trace-grid" width="8" height="8" patternUnits="userSpaceOnUse">
+                  <circle cx="4" cy="4" r="1" fill="#c6d5e0"/>
+                </pattern>
+                <g id="chunk-slip">
+                  <rect x="-7" y="-9" width="14" height="18" rx="1"/>
+                  <path d="M-4 -4h8m-8 4h8m-8 4h5"/>
+                </g>
+              </defs>
+              <rect y="-80" width="108" height="400" fill="url(#trace-grid)"/>
+              <g class="document-pool">
+                <rect class="shelf" x="6" y="-68" width="96" height="52" rx="3"/>
+                <g transform="translate(24 -43)">
+                  <use href="#chunk-slip" x="-4" y="-4"/><use href="#chunk-slip"/>
+                </g>
+                <g class="guideline-stack" transform="translate(54 -43)">
+                  <use href="#chunk-slip" x="-4" y="-4"/><use href="#chunk-slip"/>
+                </g>
+                <g transform="translate(84 -43)">
+                  <use href="#chunk-slip" x="-4" y="-4"/><use href="#chunk-slip"/>
+                </g>
+              </g>
+              <path id="candidate-0" class="rail context" d="M54 -33 V-29 C54 -17 20 -15 20 30 C20 70 35 73 35 115 S86 161 86 202"/>
+              <path id="candidate-1" class="rail context" d="M54 -33 V-29 C54 -17 86 -15 86 30 C86 73 73 75 73 115 S51 160 51 202"/>
+              <path id="candidate-2" class="rail trace" d="M54 -33 V-29 C54 -17 39 -15 39 30 C39 66 54 77 54 115"/>
+              <path id="candidate-3" class="rail winner" d="M54 -33 V-29 C54 -17 69 -15 69 30 C69 66 54 77 54 115 C54 159 22 161 22 202 C22 243 54 241 54 279"/>
+              <g class="stops" fill="white" stroke="#1d5fbf">
+                <circle cx="20" cy="30" r="3"/>
+                <circle cx="39" cy="30" r="3"/>
+                <circle cx="69" cy="30" r="3"/>
+                <circle cx="86" cy="30" r="3"/>
+                <circle cx="35" cy="115" r="3"/>
+                <circle cx="54" cy="115" r="3"/>
+                <circle cx="73" cy="115" r="3"/>
+                <circle cx="22" cy="202" r="3"/>
+                <circle cx="51" cy="202" r="3"/>
+                <circle cx="86" cy="202" r="3"/>
+              </g>
+              <g class="port">
+                <rect x="30" y="278" width="48" height="28"/>
+                <text x="54" y="297" text-anchor="middle">p. 7</text>
+              </g>
+              <g class="moving-slip context">
+                <use href="#chunk-slip"/>
+                <animateMotion begin="indefinite" dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.62222;1">
+                  <mpath href="#candidate-0"/>
+                </animateMotion>
+                <set attributeName="visibility" to="visible" begin="indefinite" dur="indefinite"/>
+              </g>
+              <g class="moving-slip context">
+                <use href="#chunk-slip"/>
+                <animateMotion begin="indefinite" dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.62222;1">
+                  <mpath href="#candidate-1"/>
+                </animateMotion>
+                <set attributeName="visibility" to="visible" begin="indefinite" dur="indefinite"/>
+              </g>
+              <g class="moving-slip trace">
+                <use href="#chunk-slip"/>
+                <animateMotion begin="indefinite" dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.38889;1">
+                  <mpath href="#candidate-2"/>
+                </animateMotion>
+                <set attributeName="visibility" to="visible" begin="indefinite" dur="indefinite"/>
+              </g>
+              <g class="moving-slip winner">
+                <use href="#chunk-slip"/>
+                <animateMotion begin="indefinite" dur="9s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.83333;1">
+                  <mpath href="#candidate-3"/>
+                </animateMotion>
+                <set attributeName="visibility" to="visible" begin="indefinite" dur="indefinite"/>
+              </g>
+            </svg>
+          <ol class="retrieval-margin" aria-label="Retrieval process">
+            <li><b>SurgWiki</b><span>Document pool · guidelines selected</span></li>
+            <li><b>Search</b><span>Guideline chunks · keywords + vectors</span></li>
+            <li><b>Fuse</b><span>Up to 30 unique chunks</span></li>
+            <li><b>Rerank</b><span>Jina scores query–chunk pairs</span></li>
+            <li><b>Return</b><span>1 text chunk · score 0.61</span></li>
+          </ol>
+          </div>
+          <article class="retrieval-leaf">
+            <p class="wiki-role">WSES guideline <span>p. 7</span></p>
+            <h3>How to describe BDI</h3>
+          <fieldset class="wiki-criteria" hidden>
+            <legend>Highlight a query term in the returned passage</legend>
+            <button type="button" data-term="1">C1 · Two structures</button>
+            <button type="button" data-term="2">C2 · Cystic plate</button>
+            <button type="button" data-term="3">C3 · Hepatocystic triangle</button>
+          </fieldset>
+          <blockquote class="wiki-text"><p>The CVS is composed of three critical steps: (1) <span data-clause="3">the visualization of the hepatocystic triangle with no exposure of the common bile duct</span>; (2) <span data-clause="2">the exposure of the lower part of the gallbladder and its separation from the liver bed</span>; and (3) <span data-clause="1">the visualization of only 2 structures that enter the gallbladder: the cystic duct and the cystic artery</span>.</p></blockquote>
           <dl class="wiki-facts">
             <dt>Guideline</dt><dd><a href="https://doi.org/10.1186/s13017-021-00369-w">2020 WSES guidelines for the detection and management of bile duct injury during cholecystectomy</a></dd>
             <dt>Location</dt><dd>How to describe BDI · page 7</dd>
           </dl>
         </article>
+      </div>
       </div>
       <details class="wiki-details"><summary>Full call and returned payload</summary>
         <p>Qwen/Qwen3-VL-8B-Thinking issued this call during the Cholec80-CVS assessment task <code>cholec80-CVS-cvs_assessment-test-video64-t1021-1117</code>. The reported retrieval relevance score was 0.61.</p>
@@ -257,6 +344,7 @@ Content: How to describe BDI
 Once BDI has occurred and been recognized during LC (approximately 25% of cases [99, 103]), a detailed and precise surgical report will be critically important to guide BDI management. The surgical report must include the indication for the surgery, the patient’s comorbidities, the operative time, the amount of blood loss, the type of injury that occurred (in detail), and the use of drainage.
 The ideal report should follow the CVS schema described by Strasberg in 1995 [90]. The CVS is composed of three critical steps: (1) the visualization of the hepatocystic triangle with no exposure of the common bile duct; (2) the exposure of the lower part of the gallbladder and its separation from the liver bed; and (3) the visualization of only 2 structures that enter the gallbladder: the cystic duct and the cystic artery. The surgeon must report during which of the CVS steps difficulties were encountered and BDI occurred.
 Whether a timeout during LC, prior to transecting any ductal structure, is performed should be reported. Similarly, it is important to report whether another surgeon was consulted at the time of the dissection or during the difficult steps. Any anatomical abnormality or unusual findings should be described, including:</pre>
+        <p>Keyword and vector search include stored figure captions. Image vectors provide another retrieval route when available. Rank fusion combines the lists by chunk ID. For figures, the Jina reranker reads the stored text, which can include a caption and its context.</p>
         <p><a href="https://arxiv.org/html/2611.11437v2#A4.SS3.SSS4">Retrieval methods in the paper ↗</a></p>
       </details>
 

@@ -89,12 +89,44 @@
 .vG .wiki-hl-3, .vG .wiki-hl-3 span, .vG .wiki-num.wiki-hl-3 { border-color: #0f8fa3; background-color: #0f8fa3; }
 .vG .wiki-hl.wiki-hl-1, .vG .wiki-hl.wiki-hl-2, .vG .wiki-hl.wiki-hl-3 { background-color: transparent; }
 
-/* Retrieval and search: one request, one result */
-.vG .wiki-call { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.4fr); align-items: stretch; margin-top: 28px; border: 2px solid var(--ink); background: #fff; }
-.vG .wiki-call article { padding: 24px; }
-.vG .wiki-req { background: #edf2f5; }
-.vG .wiki-arrow { align-self: center; padding: 0 8px; color: var(--c1); font: 700 22px/1 "Space Mono", monospace; }
+/* Read the recorded query and its cited evidence as one annotated document. */
+.vG .retrieval-sheet { margin: 28px 0; display: grid; grid-template-columns: minmax(255px, 1fr) minmax(0, 2.3fr); gap: 24px; padding: clamp(16px,3vw,36px); border: 2px solid var(--ink); background: #e4ebef; }
+.vG .retrieval-input { grid-column: 1 / -1; border-bottom: 1px solid #9eafbc; padding-bottom: 18px; }
+.vG .retrieval-input blockquote { margin: 0; max-width: 90ch; font: 600 clamp(17px,2vw,22px)/1.5 "Bricolage Grotesque",sans-serif; }
+.vG .retrieval-sequence { position: relative; display: grid; grid-template-columns: 44% minmax(0,1fr); column-gap: 12px; min-height: 400px; }
+.vG .retrieval-film { position: absolute; inset: 0 auto 0 0; width: 44%; height: 100%; box-sizing: border-box; background: #f3f6f7; border-left: 2px solid var(--ink); }
+.vG .retrieval-film .rail { fill: none; stroke: #91aabe; stroke-width: 2; }
+.vG .retrieval-film .rail.trace, .vG .retrieval-film .rail.winner { stroke: var(--c1); }
+.vG .document-pool { fill: white; stroke: #8da7bd; }
+.vG .document-pool .shelf { fill: #e4ebef; stroke: var(--ink); }
+.vG .document-pool .guideline-stack { fill: var(--hi); stroke: var(--c1); }
+.vG .moving-slip { visibility: hidden; fill: white; stroke: var(--c1); stroke-width: 1.5; }
+.vG .moving-slip.winner, .vG .moving-slip.trace { fill: var(--sig); stroke: var(--ink); }
+.vG .retrieval-film .port rect { fill: var(--hi); stroke: var(--ink); }
+.vG .retrieval-film .port text { fill: var(--ink); font: 700 13px "Space Mono",monospace; }
+.vG .retrieval-margin { margin: 0; padding: 0; list-style: none; grid-column: 2; display: grid; grid-template-rows: repeat(5,1fr); align-items: center; }
+.vG .retrieval-margin b,.vG .retrieval-margin span { display: block; }
+.vG .retrieval-margin span { font-size: 13px; }
+.vG .retrieval-leaf { min-width: 0; background: white; border: 1px solid var(--ink); box-shadow: 4px 4px #b1c2ce; padding: clamp(16px,3vw,32px); }
+.vG .retrieval-leaf > .wiki-role { display: flex; justify-content: space-between; border-bottom: 1px solid #bdcad3; padding-bottom: 8px; }
+.vG .retrieval-leaf h3 { margin: 12px 0 16px; font: 800 clamp(24px,3vw,36px)/1.1 "Bricolage Grotesque",sans-serif; }
+.vG .retrieval-sheet .matched { background: linear-gradient(var(--hi),var(--hi)) left bottom / 100% 90% no-repeat; }
+@media (prefers-reduced-motion: no-preference) {
+  .vG .retrieval-sheet .matched { animation: evidence-underline .65s ease-out; }
+  @keyframes evidence-underline { from { background-size: 0% 90%; } }
+}
+@media (max-width: 900px) {
+  .vG .retrieval-sequence { max-width: 440px; width: 100%; grid-template-columns: 108px minmax(0,1fr); }
+  .vG .retrieval-film { width: 108px; }
+  .vG .retrieval-sheet { grid-template-columns: 1fr; gap: 16px; }
+  .vG .retrieval-margin { margin: 0; }
 
+}
+.vG .wiki-criteria { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+.vG .wiki-criteria legend { margin-bottom: 8px; padding: 0; font-size: 14px; }
+.vG .wiki-criteria button { border: 1px solid var(--ink); margin: 0 2px 6px 0; padding: 6px 8px; cursor: pointer; background: white; color: var(--ink); font: 700 12px "Space Mono", monospace; }
+.vG .wiki-criteria button[aria-pressed="true"] { background: var(--ink); color: white; }
+.vG .wiki-criteria button:focus-visible { outline: 3px solid var(--c1); outline-offset: 2px; }
 
 /* details, as on the Gym page */
 .vG .wiki-details { border-top: 1px dashed #859bad; margin-top: 16px; padding-top: 14px; font-size: 12px; overflow-wrap: anywhere; }

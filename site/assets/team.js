@@ -23,9 +23,9 @@ window.VITAGENT_TEAM = {
     { name: "Gengyuan Zhang",   role: "Team lead", affiliations: ["lmu"],            url: "https://gengyuanmax.github.io/", photo: null },
     { name: "Jingpei Wu",       role: null, affiliations: ["lmu"],            url: null, photo: null },
     { name: "Shijie Zhou",      role: null, affiliations: ["tum"],            url: "https://jerryplain.github.io/", photo: null },
+    { name: "Abdullah Koukash", role: null, affiliations: ["lmu"],            url: "https://abdullahkoukash.github.io/", photo: null },
     { name: "Xinling Xie",      role: null, affiliations: ["lmu"],            url: null, photo: null },
     { name: "Xiao Han",         role: null, affiliations: ["lmu"],            url: null, photo: null },
-    { name: "Abdullah Koukash", role: null, affiliations: ["lmu"],            url: null, photo: null },
     { name: "Krishna Kanth",    role: null, affiliations: ["independent"],    url: "https://krishnakanthnakka.github.io/", photo: null },
     { name: "Ghazal Ghazaei",   role: null, affiliations: ["zeiss", "tum"],   url: "https://scholar.google.com/citations?user=T7BXBYkAAAAJ", photo: null }
   ]
