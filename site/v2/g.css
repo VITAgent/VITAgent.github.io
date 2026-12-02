@@ -192,7 +192,6 @@ body { margin: 0; background: #f3f6f7; color: #0c1f33; font: 400 16px/1.6 "Space
 .vG .gym-see { grid-area: see; }
 .vG .gym-search { grid-area: search; align-self: end; }
 .vG .gym-think { grid-area: think; }
-.vG.gym-page .gym-intro .lead { max-width: none; margin-bottom: 28px; }
 .vG .gym-demo [hidden], .vG .gym-perception-example [hidden] { display: none !important; }
 .vG .gym-transport { position: sticky; top: 0; z-index: 4; margin-bottom: 28px; background: #f3f6f7; padding-bottom: 4px; }
 .vG .gym-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; border: 2px solid var(--ink); background: var(--ink); }
@@ -208,18 +207,18 @@ body { margin: 0; background: #f3f6f7; color: #0c1f33; font: 400 16px/1.6 "Space
 .vG .gym-play-toggle:hover { background: var(--hi); }
 .vG .gym-play-toggle:focus-visible { outline: 3px solid var(--c1); outline-offset: 3px; }
 .vG #gym-view:focus-visible { outline: 3px solid var(--c1); outline-offset: 6px; }
-.vG .gym-task-source { width: calc(100% - 270px); display: grid; justify-items: center; }
+.vG .gym-demo { --gym-agent-width: 14rem; --gym-channel-width: 110px; }
+.vG .gym-task-source { width: calc(100% - var(--gym-channel-width) - var(--gym-agent-width)); display: grid; justify-items: center; }
 .vG .gym-task-source a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 16px; box-sizing: border-box; max-width: 100%; background: var(--hi); border: 1px solid var(--c1); padding: 12px 20px; text-decoration: none; }
 .vG .gym-task-source b { font: 700 24px/1.2 "Bricolage Grotesque"; }
-.vG .gym-task-source span:not(.gym-source-arrow) { font-size: 12px; }
 .vG .gym-task-source a:hover { outline: 2px solid var(--c1); }
 .vG .gym-source-arrow { height: 32px; width: 0; border-left: 2px dashed var(--c1); position: relative; }
 .vG .gym-source-arrow::after { content: ""; position: absolute; left: -5px; bottom: 4px; width: 6px; height: 6px; border-right: 2px solid var(--c1); border-bottom: 2px solid var(--c1); transform: rotate(45deg); }
-.vG .gym-flow { display: grid; grid-template-columns: minmax(0, 1fr) 110px 160px; align-items: center; }
+.vG .gym-flow { display: grid; grid-template-columns: minmax(0, 1fr) var(--gym-channel-width) var(--gym-agent-width); align-items: center; }
 .vG .gym-boundary { border: 3px dotted var(--c1); padding: 22px; }
 .vG .gym-boundary-head { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; margin-bottom: 22px; }
 .vG .gym-boundary-head h3 { font: 800 28px/1.1 "Bricolage Grotesque"; letter-spacing: -.03em; margin: 0; }
-.vG .gym-boundary-head > span, .vG .gym-role { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.vG .gym-role { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
 .vG .gym-resources { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; }
 .vG .gym-resource { min-width: 0; background: #e4ebef; padding: 14px; outline: 2px solid transparent; outline-offset: 4px; transition: outline-color .2s; }
 .vG .gym-knowledge { background: var(--hi); }
@@ -230,9 +229,8 @@ body { margin: 0; background: #f3f6f7; color: #0c1f33; font: 400 16px/1.6 "Space
 .vG .gym-frame { position: relative; aspect-ratio: 854 / 480; background: var(--ink); }
 .vG .gym-frame img { display: block; width: 100%; height: auto; }
 .vG .gym-frame .gym-proposals { position: absolute; inset: 0; }
-.vG .gym-resource .gym-frame-label { font-size: 12px; margin-top: 8px; }
+.vG .gym-resource .gym-frame-label { font-size: 14px; margin-top: 8px; }
 .vG .gym-resource .gym-resource-note { margin-top: 14px; font-size: 14px; }
-.vG .gym-question-label { display: block; margin-bottom: 6px; font-size: 12px; color: #42576a; }
 .vG .gym-library { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; list-style: none; padding: 0; margin: 0; }
 .vG .gym-library li { display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 6px; padding: 8px 6px; background: #ffffff80; font-size: 12px; line-height: 1.4; }
 .vG .gym-library svg { width: 30px; height: 30px; fill: none; stroke: var(--c1); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -252,12 +250,13 @@ body { margin: 0; background: #f3f6f7; color: #0c1f33; font: 400 16px/1.6 "Space
 @keyframes gym-observation-flight { 0% { opacity: 1; transform: translateX(0); } 90% { opacity: 1; } 100% { opacity: 0; transform: translateX(94px); } }
 .vG .gym-demo[data-step="0"] .gym-visual, .vG .gym-demo[data-step="1"] .gym-visual { outline-color: var(--c1); }
 .vG .gym-demo[data-step="2"] .gym-knowledge { outline-color: var(--c1); }
-.vG .gym-agent { text-align: center; border: 1px solid var(--c1); padding: 20px 12px; background: #fff; box-sizing: border-box; }
+.vG .gym-agent { text-align: center; border: 1px solid var(--c1); padding: 24px 16px; background: #fff; box-sizing: border-box; }
 .vG .gym-agent-icon { display: block; width: 76px; height: 68px; margin: 0 auto 14px; stroke: var(--c1); stroke-width: 2; fill: #fff; }
 .vG .gym-agent-icon .gym-agent-core { fill: var(--c2); }
 .vG .gym-agent h3 { font: 700 28px/1 "Bricolage Grotesque"; margin: 0 0 10px; }
 .vG .gym-agent > p { font-size: 14px; margin: 0; }
-.vG .gym-agent > span { display: block; margin-top: 14px; font-size: 12px; color: #42576a; }
+.vG .gym-agent .gym-agent-summary { margin-top: 16px; font-size: .875rem; line-height: 1.55; color: #42576a; }
+.vG .gym-agent-summary span { display: block; white-space: nowrap; }
 .vG .gym-response { margin-top: 24px; padding: 20px 24px; background: var(--ink); color: #fff; min-height: 128px; box-sizing: border-box; }
 .vG .gym-response .gym-role { margin: 0 0 6px; color: #9fdbe6; }
 .vG .gym-response h3 { margin: 0 0 6px; font: 700 24px/1.15 "Bricolage Grotesque"; }
@@ -315,11 +314,10 @@ body { margin: 0; background: #f3f6f7; color: #0c1f33; font: 400 16px/1.6 "Space
 .vG .gym-resource-links a { font-weight: 700; text-underline-offset: 4px; }
 .vG .gym-credits { margin-top: 36px; }
 @media (max-width: 1100px) {
-  .vG .gym-flow { grid-template-columns: minmax(0, 1fr) 90px 144px; }
-  .vG .gym-task-source { width: calc(100% - 234px); }
+  .vG .gym-evidence { min-height: 170px; }
+  .vG .gym-demo { --gym-channel-width: 90px; }
   .vG .gym-resources { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vG .gym-library li { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
-  .vG .gym-evidence { min-height: 170px; }
 }
 @media (max-width: 900px) {
   .vG .gym-inspiration-figure { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "image image image" "see search think"; gap: 24px; }
@@ -335,11 +333,10 @@ body { margin: 0; background: #f3f6f7; color: #0c1f33; font: 400 16px/1.6 "Space
   .vG .gym-exchange svg { height: 120px; margin-top: -18px; }
   .vG .gym-exchange g { transform: rotate(90deg); transform-origin: 55px 90px; }
   .vG .gym-exchange text { display: none; }
-  .vG .gym-agent { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; column-gap: 16px; text-align: left; width: 100%; max-width: 360px; margin: 0 auto; padding: 14px; }
-  .vG .gym-agent-icon { grid-row: span 3; width: 56px; height: 50px; margin: 0; }
+  .vG .gym-agent { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; column-gap: 12px; text-align: left; width: 100%; max-width: 360px; margin: 0 auto; padding: 14px; }
+  .vG .gym-agent-icon { grid-row: span 3; width: 48px; height: 44px; margin: 0; }
   .vG .gym-agent h3 { margin: 0 0 4px; }
-  .vG .gym-agent > span { margin-top: 6px; }
-  .vG .gym-agent br { display: none; }
+  .vG .gym-agent .gym-agent-summary { margin-top: 8px; }
   .vG .gym-tool + .gym-tool { margin-top: 24px; }
   .vG .gym-submit { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 }
@@ -390,4 +387,18 @@ body { margin: 0; background: #f3f6f7; color: #0c1f33; font: 400 16px/1.6 "Space
 }
 @media (max-width: 480px) {
   .vG header nav { width: 100%; gap: 12px 20px; font-size: 12px; }
+}
+
+/* Keep illustration tabs and the playback button in one row. */
+.vG .gym-demo .gym-transport { display: flex; align-items: stretch; gap: 12px; }
+.vG .gym-demo .gym-tabs { flex: 1; min-width: 0; }
+.vG .gym-demo .gym-playback-bar { padding: 0; }
+.vG .gym-demo .gym-play-toggle { align-self: stretch; min-height: 44px; }
+.vG .r:empty { display: none; }
+@media (max-width: 640px) {
+  .vG .gym-demo .gym-transport { gap: 6px; }
+  .vG .gym-demo .gym-tabs { grid-template-columns: .65fr 1fr 1fr; }
+  .vG .gym-demo .gym-tabs button { padding: 12px 4px; font-size: 14px; }
+  .vG .gym-demo .gym-call-parens { display: none; }
+  .vG .gym-demo .gym-play-toggle { min-width: 0; padding: 6px 8px; }
 }

@@ -23,7 +23,6 @@
   <div class="wrap"><div data-slot="header"></div><div data-slot="hero"></div></div>
   <main id="main">
     <section class="land gym-inspiration" id="principles"><div class="wrap">
-      <p class="gym-eyebrow">The inspiration</p>
       <h2>Train like a surgeon</h2>
       <div class="gym-inspiration-copy">
         <p>Surgeons learn from references, demonstrations and prior cases, and connect that knowledge to the scene in front of them.</p>
@@ -31,48 +30,47 @@
       </div>
       <figure class="gym-inspiration-figure">
         <img src="epistemic.png" width="1240" height="473" alt="A task question enters the agent’s thinking process. Two-way arrows connect Think with See and Search, and an outgoing arrow leads to an answer.">
-        <div class="gym-inspiration-note gym-see"><h3>See</h3><p>Generalist perception access.</p></div>
-        <div class="gym-inspiration-note gym-search"><h3>Search</h3><p>Regulated knowledge search.</p></div>
-        <div class="gym-inspiration-note gym-think"><h3>Think</h3><p>Internalized reasoning abilities.</p></div>
+        <div class="gym-inspiration-note gym-see"><h3>See</h3></div>
+        <div class="gym-inspiration-note gym-search"><h3>Search</h3></div>
+        <div class="gym-inspiration-note gym-think"><h3>Think</h3></div>
       </figure>
-      <p class="gym-caption">The motivation behind SurgAgentGym · <a href="https://arxiv.org/html/2611.11437v2#S3">Paper §3 ↗</a></p>
+      <p class="gym-caption"><a href="https://arxiv.org/html/2611.11437v2#S3">Paper §3 ↗</a></p>
     </div></section>
 
     <section class="land" id="environment"><div class="wrap">
       <span id="episode" class="gym-anchor" aria-hidden="true"></span>
       <div class="gym-intro">
         <h2>Inside the Gym</h2>
-        <p class="lead">Explore the environment’s resources and the information it returns to an agent.</p>
       </div>
       <div class="gym-demo" data-step="0" data-phase="observation">
         <div class="gym-transport">
           <div class="gym-tabs" role="tablist" aria-label="Explore environment interactions" aria-describedby="gym-demo-caption">
             <button type="button" role="tab" id="gym-tab-0" aria-selected="true" aria-controls="gym-view" data-step="0">Task input</button>
-            <button type="button" role="tab" id="gym-tab-1" aria-selected="false" aria-controls="gym-view" tabindex="-1" data-step="1"><code>perceive()</code></button>
-            <button type="button" role="tab" id="gym-tab-2" aria-selected="false" aria-controls="gym-view" tabindex="-1" data-step="2"><code>retrieve()</code></button>
+            <button type="button" role="tab" id="gym-tab-1" aria-selected="false" aria-controls="gym-view" tabindex="-1" data-step="1"><code>perceive<span class="gym-call-parens">()</span></code></button>
+            <button type="button" role="tab" id="gym-tab-2" aria-selected="false" aria-controls="gym-view" tabindex="-1" data-step="2"><code>retrieve<span class="gym-call-parens">()</span></code></button>
           </div>
-          <div class="gym-playback-bar"><span data-playback-status>Autoplay · 6 s / view</span><button type="button" class="gym-play-toggle" aria-controls="gym-view" aria-label="Pause automatic illustration">Pause</button></div>
+          <div class="gym-playback-bar"><button type="button" class="gym-play-toggle" aria-controls="gym-view" aria-label="Pause automatic illustration">Pause</button></div>
         </div>
         <div id="gym-view" role="tabpanel" aria-labelledby="gym-tab-0" tabindex="0">
           <div class="gym-task-source">
-            <a href="../bench/"><b>SurgKnowBench</b><span>Evaluation task source</span></a>
+            <a href="../bench/"><b>SurgKnowBench</b></a>
             <span class="gym-source-arrow" aria-hidden="true"></span>
           </div>
           <div class="gym-flow">
             <div class="gym-boundary">
-              <div class="gym-boundary-head"><h3>SurgAgentGym</h3><span>Interaction environment</span></div>
+              <div class="gym-boundary-head"><h3>SurgAgentGym</h3></div>
               <div class="gym-resources">
                 <div class="gym-resource gym-visual">
-                  <p class="gym-role">Current task</p><h4>Surgical visual input</h4>
+                  <h4>Visual input</h4>
                   <div class="gym-frame">
                     <img src="perceive-input.jpg?v=2" width="854" height="480" alt="Example current input: CholecT50 VID92, frame 001148, with an instrument entering from the right.">
                     <img class="gym-proposals" src="perceive-agent.jpg" width="854" height="480" alt="The same input with six numbered region boxes reconstructed from logged geometric proposals." hidden>
                   </div>
-                  <p class="gym-frame-label">Example task frame</p>
-                  <p class="gym-resource-note"><span class="gym-question-label">Example question · condensed</span>Which distinct surgical instrument types are visible?</p>
+                  <p class="gym-frame-label">Input frame</p>
+                  <p class="gym-resource-note">Which distinct surgical instrument types are visible?</p>
                 </div>
                 <div class="gym-resource gym-knowledge">
-                  <p class="gym-role">Reference knowledge</p><h4><a href="../wiki/">SurgWiki ↗</a></h4>
+                  <h4><a href="../wiki/">SurgWiki</a></h4>
                   <ul class="gym-library" aria-label="Four knowledge source types">
                     <li data-source="textbook"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="gym-icon-fill" d="M8 13Q20 8 32 16Q44 8 56 13V51Q44 46 32 54Q20 46 8 51Z"/><path d="M32 16V54M15 23Q21 21 26 24M15 31Q21 29 26 32M38 24Q44 21 49 23M38 32Q44 29 49 31"/></svg><span>Textbooks</span></li>
                     <li><svg viewBox="0 0 64 64" aria-hidden="true"><path class="gym-icon-fill" d="M15 8H42L51 17V56H15Z"/><path d="M42 8V18H51M22 27L25 30L30 24M35 27H43M22 39L25 42L30 36M35 39H43M22 49H43"/></svg><span>Guidelines</span></li>
@@ -81,7 +79,7 @@
                   </ul>
                   <div class="gym-evidence">
                     <div class="gym-knowledge-ready"><p>Reference material available through <code>retrieve()</code>.</p><p class="gym-source-note">One source type per query.</p></div>
-                    <div class="gym-knowledge-return" hidden><p class="gym-role">Returned evidence</p><h5>Knowledge + its source</h5><p>Text and provenance, with representative images when available.</p></div>
+                    <div class="gym-knowledge-return" hidden><h5>Retrieved evidence</h5><p>Text and provenance, with representative images when available.</p></div>
                   </div>
                 </div>
               </div>
@@ -94,7 +92,8 @@
             </div>
             <div class="gym-agent">
               <svg class="gym-agent-icon" viewBox="0 0 88 76" aria-hidden="true"><path d="M21 18L44 8L67 18L72 47L44 66L16 47ZM21 18L44 37L67 18M16 47L44 37L72 47M44 8V66"/><circle cx="21" cy="18" r="5"/><circle cx="44" cy="8" r="5"/><circle cx="67" cy="18" r="5"/><circle cx="16" cy="47" r="5"/><circle cx="72" cy="47" r="5"/><circle cx="44" cy="66" r="5"/><circle class="gym-agent-core" cx="44" cy="37" r="9"/></svg>
-              <h3>Agent</h3><p>Generalist MLLM</p><span>Chooses actions. <br>Interprets evidence.</span>
+              <h3>Agent</h3><p>Generalist MLLM</p>
+              <p class="gym-agent-summary"><span>Chooses actions.</span><span>Interprets evidence.</span></p>
             </div>
           </div>
           <div class="gym-response">
@@ -111,15 +110,14 @@
 
     <section class="land" id="tools"><div class="wrap">
       <h2>Two tool families</h2>
-      <p class="lead">Visual grounding for the current scene. Knowledge retrieval for surgical context.</p>
       <div class="gym-tools">
         <article class="gym-tool" id="perceive-tool">
-          <div class="gym-tool-head"><code>perceive()</code><h3>Visual grounding</h3><p>General-purpose perception helps the agent inspect the current input.</p></div>
+          <div class="gym-tool-head"><code>perceive()</code><h3>Visual grounding</h3></div>
           <dl class="gym-tool-io"><div><dt>Input</dt><dd>A current frame and proposal granularity.</dd></div><div><dt>Returns</dt><dd>Numbered regions, masks and geometry. The agent assigns meaning to the regions.</dd></div></dl>
           <figure class="gym-tool-example gym-perception-example" data-view="regions">
             <div class="gym-example-switch" role="group" aria-label="Compare the perception input and output"><button type="button" data-show="input" aria-pressed="false">Input frame</button><button type="button" data-show="regions" aria-pressed="true">Region proposals</button></div>
             <div class="gym-frame"><img src="perceive-input.jpg?v=2" width="854" height="480" alt="Input to the recorded perception call: CholecT50 VID92, frame 001148."><img class="gym-proposals" src="perceive-agent.jpg" width="854" height="480" alt="Six returned proposals reconstructed as numbered bounding boxes on the input frame."></div>
-            <figcaption><span class="gym-example-source"><b>Qwen2.5-VL-72B-Instruct</b> · CholecT50 tool detection</span>Recorded example · <span data-example-caption>Six returned regions; boxes redrawn from the log.</span></figcaption>
+            <figcaption><span class="gym-example-source"><b>Qwen2.5-VL-72B-Instruct</b> · CholecT50 tool detection</span><span data-example-caption>Six returned regions; boxes redrawn from the log.</span></figcaption>
           </figure>
           <p class="gym-tool-budget"><b>Call budget</b><span>2 per single-image task · 3 per multi-frame task</span></p>
           <details class="gym-details"><summary>Call, proposals &amp; source</summary>
@@ -138,12 +136,11 @@
           </details>
         </article>
         <article class="gym-tool" id="retrieve-tool">
-          <div class="gym-tool-head"><code>retrieve()</code><h3>Knowledge acquisition</h3><p>Consult textbooks, guidelines, tutorial videos or annotated case records in SurgWiki.</p></div>
+          <div class="gym-tool-head"><code>retrieve()</code><h3>Knowledge acquisition</h3></div>
           <dl class="gym-tool-io"><div><dt>Input</dt><dd>A query, a declared knowledge need and one source type.</dd></div><div><dt>Returns</dt><dd>Up to one retrieved chunk with source information and reference images when available. Searches may return no result or irrelevant evidence.</dd></div></dl>
           <figure class="gym-tool-example">
-            <p class="gym-example-label">Retrieved case record</p>
             <img src="retrieve-case.jpg" width="854" height="480" alt="Representative frame from the retrieved CholecT50 case VID35, in the 1197–1207 second clip." loading="lazy">
-            <figcaption><span class="gym-example-source"><b>MedGemma-27B-it</b> · CholecT50 triplet detection</span>Retrieved reference · VID35, 1197–1207 s; one reference frame.</figcaption>
+            <figcaption><span class="gym-example-source"><b>MedGemma-27B-it</b> · CholecT50 triplet detection</span>VID35 · 1197–1207 s</figcaption>
           </figure>
           <p class="gym-tool-budget"><b>Call budget</b><span>2 per source type · up to 8 across four sources</span></p>
           <details class="gym-details"><summary>Query, result &amp; source</summary>
@@ -161,7 +158,6 @@
         </article>
       </div>
       <div class="gym-submit"><code>submit(answer=…)</code><p>The agent submits an answer in the task’s required format. Gym ends the episode and retains its trajectory.</p></div>
-      <p class="gym-caption">Independent recorded tool examples. Model, task and source details are available under each tool.<br><a href="https://arxiv.org/html/2611.11437v2#S3.SS2">Tool definitions · paper §3.2 ↗</a></p>
     </div></section>
 
     <section class="land gym-failures" id="failures"><div class="wrap">
@@ -172,15 +168,14 @@
         <li><h3>Agent robustness</h3><p>Can it handle noisy or irrelevant tool results?</p></li>
         <li><h3>Evidence grounding</h3><p>Does it connect the evidence to the scene and its answer?</p></li>
       </ul>
-      <p class="gym-failures-purpose">Gym records these interactions so we can inspect how an answer was reached.</p>
       <p class="gym-caption"><a href="https://arxiv.org/html/2611.11437v2#S4.SS4">Read the paper’s analysis · §4.4 ↗</a></p>
     </div></section>
 
     <section class="land gym-further" id="resources"><div class="wrap">
       <h2>Work with the Gym</h2>
-      <p class="lead">Connect an agent that reads observations and returns tool actions or an answer submission.</p>
       <div class="gym-resource-links"><a href="../agent/">SurgAgent →</a><a href="../bench/">SurgKnowBench →</a><a href="../wiki/">SurgWiki →</a><span data-gym-code>Code soon</span></div>
-      <details class="gym-details gym-credits" id="credits"><summary>Licences &amp; credits</summary>
+      <details class="gym-details gym-credits" id="credits"><summary>Sources &amp; credits</summary>
+        <p><a href="https://arxiv.org/html/2611.11437v2#S3.SS2">Tool definitions · paper §3.2</a>. The two tool examples come from separate recorded runs. The displayed question is condensed. Retrieval can return no result or irrelevant evidence.</p>
         <span id="tool-examples" class="gym-anchor" aria-hidden="true"></span>
         <p><b>Source &amp; credit.</b> Frames and case annotations: <a href="https://github.com/CAMMA-public/cholect50">CholecT50, CAMMA</a> (frames VID92 / 001148 and VID35 / 001197). C. I. Nwoye, T. Yu, C. Gonzalez, B. Seeliger, P. Mascagni, D. Mutter, J. Marescaux and N. Padoy. <cite>Rendezvous: Attention Mechanisms for the Recognition of Surgical Action Triplets in Endoscopic Videos.</cite> Medical Image Analysis 78 (2022), 102433.</p>
         <p><b>Licence.</b> The displayed CholecT50 frames, case annotations and box-overlay adaptation are shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> (attribution, noncommercial use and share alike). <a href="https://github.com/CAMMA-public/cholect50/blob/master/LICENSE">Full dataset licence</a>. No endorsement by the dataset authors is implied.</p>

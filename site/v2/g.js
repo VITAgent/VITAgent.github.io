@@ -10,7 +10,7 @@ const ART = [
   { id: "bench", ic: "bench", name: "SurgKnowBench", kind: "benchmark", meta: "NeurIPS 2026", metaLong: "NeurIPS 2026, Evaluations and Datasets Track", desc: "The boundary of generalist models in surgery.", res: [["paper", "bench.paper"], ["code", "bench.code"]] },
   { id: "gym", ic: "gym", name: "SurgAgentGym", kind: "environment", desc: "An interaction environment connecting surgical visual input, perception tools and SurgWiki.", relation: ["Knowledge from", "wiki"], res: [["code", "gym.code"]], metaLong: "NeurIPS 2026, Evaluations and Datasets Track", pageRes: [["paper", "bench.paper"], ["code", "gym.code"]] },
   { id: "wiki", ic: "wiki", name: "SurgWiki", kind: "knowledge base", desc: "A regulated, multimodal surgical knowledge base that agents consult through SurgAgentGym.", res: [["code", "wiki.code"]], pageRes: [["paper", "bench.paper"], ["code", "wiki.code"]] },
-  { id: "agent", ic: "agent", name: "SurgAgent", kind: "agent replay", desc: "Follow InternVL3-14B as it inspects a test frame, retrieves a case image and locates a grasper tip.", pageDesc: "A showcase of generalist agents in SurgAgentGym. This replay features InternVL3-14B.", res: [["code", "agent.code"]], pageRes: [["paper", "bench.paper"]] },
+  { id: "agent", ic: "agent", name: "SurgAgent", kind: "agent replay", desc: "Follow InternVL3-14B as it inspects a test frame, retrieves a case image and locates a grasper tip.", pageDesc: "Generalist agents in SurgAgentGym.", res: [["code", "agent.code"]], pageRes: [["paper", "bench.paper"]] },
   { id: "evolve", ic: "evolve", name: "SurgAgentEvolve", heroTitle: "SurgAgent<wbr>Evolve", kind: "self-improvement", desc: "Exploring how agents can learn from their own trajectories.", metaLong: "Research preview · In development", res: [["paper", "evolve.paper"]], pageRes: [] }
 ];
 const PATH = [
@@ -172,7 +172,6 @@ const homeBody = () => `
         <div>
           <h1 class="mis" aria-label="VITAgent"><span class="l1" aria-hidden="true"><span class="vita">VIT</span><span class="a">A</span>gent</span><span class="l2" aria-hidden="true"><span class="vita">VIT</span><span class="a">A</span>gent</span></h1>
           <p class="claim">Surgical agents for <mark>surgical understanding</mark>.</p>
-          <p class="rest">Benchmarking, agentic harness, and recursive surgical superintelligence.</p>
         </div>
         <div class="disc hero-case">${heroCase()}
           <a class="sticker" href="${PAPER}">NeurIPS<br>2026 ✦<br>preprint<br>out</a></div>
@@ -190,7 +189,7 @@ const homeBody = () => `
     <section class="land" id="artifacts"><div class="wrap"><h2>Artifacts</h2>
       <div class="cards">${ART.map((a, i) => `<article class="card" data-node="${a.id}"><canvas class="emb" data-emblem="${a.id}"${i === 0 ? ' data-on="blue"' : ""} aria-hidden="true"></canvas><h3><a class="go" href="${pageOf(a.id)}">${a.name}</a></h3>${a.meta ? `<p class="meta">${a.meta}</p>` : ""}<p>${a.desc}</p>
         ${a.relation ? `<div class="relation"><span>${a.relation[0]}</span> <a href="${pageOf(a.relation[1])}">${ART.find(x => x.id === a.relation[1]).name} →</a></div>` : ""}
-        <div class="r">${resLinks(a)}<span class="hint" aria-hidden="true">see inside →</span></div></article>`).join("")}</div>
+        <div class="r">${resLinks(a)}</div></article>`).join("")}</div>
       <figure class="sysw" aria-label="How the artifacts fit together. SurgAgentGym exposes the current task's visual input and access to the SurgWiki reference knowledge base. SurgAgent sends actions to the Gym and receives observations. SurgKnowBench evaluates on top of the Gym. Trajectories from the Gym feed SurgAgentEvolve, which produces the next version of SurgAgent." style="margin:72px 0 0"><svg id="gsystem" aria-hidden="true"></svg></figure>
     </div></section>
     ${teamSection()}
@@ -206,15 +205,14 @@ function renderAbout() {
   document.getElementById("root").innerHTML = `<a class="gym-skip" href="#main">Skip to content</a>
     <div class="wrap">${header()}</div>
     <main id="main">
-    <div class="wrap"><div class="phero"><div><p class="page-kicker">People / research / collaboration</p>
+    <div class="wrap"><div class="phero"><div>
         <h1 class="mis page" aria-label="About us"><span class="l1" aria-hidden="true">About us</span><span class="l2" aria-hidden="true">About us</span></h1>
         <p class="lede">The people behind surgical agents for surgical understanding.</p>
-        <p class="lead">We study what generalist models understand about surgery, how they use tools and knowledge, and how they might learn from their own trajectories.</p>
         <div class="reading-links"><a href="${V2}research/">Our research</a><a href="${V2}explorer/">Explore the trajectories</a></div></div>
       <canvas class="emb" data-emblem="agent" aria-hidden="true"></canvas></div></div>
     ${teamSection()}
-    <section class="land" id="contact"><div class="wrap research-resources"><div><p class="page-kicker">Get in touch</p><h2>Contact</h2></div>
-      <div><p class="lead">For questions about our research and projects, get in touch with the team.</p>
+    <section class="land" id="contact"><div class="wrap research-resources"><div><h2>Contact</h2></div>
+      <div>
       <div class="reading-links">${C.contact ? `<a href="mailto:${C.contact}">${C.contact}</a>` : ""}<a href="https://github.com/VITAgent">VITAgent on GitHub</a></div></div></div></section>
     </main>
     ${footer()}`;
@@ -247,7 +245,6 @@ function gymEnvironmentDemo() {
   const tabs = [...demo.querySelectorAll('[role="tab"]')];
   const panel = demo.querySelector('[role="tabpanel"]');
   const playButton = demo.querySelector(".gym-play-toggle");
-  const playbackStatus = demo.querySelector("[data-playback-status]");
   const live = demo.querySelector(".gym-live");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const stepDuration = 6000, actionDuration = 900; // Illustration pacing, not measured tool latency.
@@ -268,7 +265,7 @@ function gymEnvironmentDemo() {
     demo.dataset.phase = "observation";
     demo.querySelector(".gym-proposals").hidden = current !== 1;
     demo.querySelector(".gym-frame-label").textContent = current === 1
-      ? "Example proposals · boxes redrawn from the log" : "Example task frame";
+      ? "Region proposals · reconstructed" : "Input frame";
     demo.querySelector(".gym-knowledge-ready").hidden = current === 2;
     demo.querySelector(".gym-knowledge-return").hidden = current !== 2;
     demo.querySelector("[data-response-label]").textContent = "Environment returns";
@@ -279,7 +276,6 @@ function gymEnvironmentDemo() {
   function syncPlayback() {
     playButton.textContent = autoplay ? "Pause" : "Play";
     playButton.setAttribute("aria-label", autoplay ? "Pause automatic illustration" : "Play automatic illustration");
-    playbackStatus.textContent = autoplay ? "Autoplay · 6 s / view" : "Paused";
     live.setAttribute("aria-live", autoplay ? "off" : "polite");
     if (!autoplay || !inView || document.hidden) { stopTimer(); return; }
     if (timer !== null) return;
@@ -309,7 +305,7 @@ function gymEnvironmentDemo() {
     else {
       demo.dataset.phase = "action";
       demo.querySelector(".gym-proposals").hidden = true;
-      demo.querySelector(".gym-frame-label").textContent = "Example task frame";
+      demo.querySelector(".gym-frame-label").textContent = "Input frame";
       demo.querySelector(".gym-knowledge-ready").hidden = false;
       demo.querySelector(".gym-knowledge-return").hidden = true;
       demo.querySelector("[data-response-label]").textContent = "Agent action";
@@ -371,7 +367,7 @@ function gymEnvironmentDemo() {
   const code = document.querySelector("[data-gym-code]");
   if (code && L("gym.code")) {
     const a = document.createElement("a");
-    a.href = L("gym.code"); a.textContent = "Code ↗"; code.replaceWith(a);
+    a.href = L("gym.code"); a.textContent = "Code"; code.replaceWith(a);
   }
   const visitHash = () => {
     const key = location.hash.slice(1);

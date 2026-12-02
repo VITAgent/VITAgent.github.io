@@ -21,12 +21,12 @@
   <a class="gym-skip" href="#main">Skip to the case study</a>
   <div class="wrap">
     <div data-slot="header"><a href="../">VITAgent</a></div>
-    <div data-slot="hero"><h1>SurgAgent</h1><p>A showcase of generalist agents in SurgAgentGym. This replay features InternVL3-14B.</p></div>
+    <div data-slot="hero"><h1>SurgAgent</h1><p>Generalist agents in SurgAgentGym.</p></div>
   </div>
   <main id="main">
     <section id="episode" class="land" aria-labelledby="episode-title"><div class="wrap">
       <h2 id="episode-title">Where is the grasper tip?</h2>
-      <p class="lead">InternVL3-14B identified the grasper in both runs. Compare where it placed the box on the same CholecT50 frame.</p>
+      <p class="lead">InternVL3-14B · the same frame, with and without tools.</p>
       <div class="case-input">
         <div class="box-legend">
           <span><i class="benchmark-key" aria-hidden="true"></i>Benchmark box</span>
@@ -38,11 +38,11 @@
           <figcaption><strong>Miss</strong> · IoU 0.12</figcaption>
         </figure>
         <figure class="case-photo comparison-photo">
-          <h3>With tools (C2)</h3>
+          <h3>With tools</h3>
           <a href="cholect50-vid75-001880-submit.png" data-full-frame aria-label="Enlarge tool-assisted prediction and benchmark box"><img src="cholect50-vid75-001880-submit.png" width="854" height="480" alt="The dashed prediction closely overlaps the solid benchmark box around the grasper tip on the right."></a>
           <figcaption><strong>Hit</strong> · IoU 0.75</figcaption>
         </figure>
-        <p class="comparison-rule">IoU measures how much the two boxes overlap. A hit requires the correct instrument label and an IoU of at least 0.50.</p>
+        <p class="comparison-rule">Hit: correct instrument label + IoU ≥ 0.50.</p>
       </div>
     </div></section>
     <section class="land replay-section" aria-labelledby="replay-title"><div class="wrap">
@@ -56,7 +56,7 @@
             <button type="button" role="tab" id="episode-tab-4" aria-controls="episode-view" data-jump>Submit box</button>
           </div>
           <div class="gym-playback-bar run-controls">
-            <span data-status role="status" aria-live="polite" aria-atomic="true"><span data-position></span><span data-playback-mode></span><span class="run-sr" data-description></span></span>
+            <span class="run-sr" data-status role="status" aria-live="polite" aria-atomic="true"></span>
             <div class="run-buttons">
               <button type="button" class="gym-play-toggle" data-play>Play episode</button>
               <button type="button" class="gym-play-toggle" data-back>Back</button>
@@ -87,7 +87,7 @@
               </g>
             </svg>
           </div>
-          <div class="gym-node"><h3><a href="../gym/#environment">SurgAgent<wbr>Gym</a></h3><small>Interaction environment</small></div>
+          <div class="gym-node"><h3><a href="../gym/#environment">SurgAgent<wbr>Gym</a></h3></div>
           <p class="gym-feedback"><strong>Gym</strong> <span data-gym-state>Supplies the test frame and the localization question.</span></p>
           <div class="run-desk">
             <article class="frame-step" data-beat data-label="Task" data-direction="incoming" data-channel="Task input" data-gym="Supplies the test frame and the localization question.">
@@ -112,7 +112,7 @@
                 <figcaption>Boxes redrawn from the five logged proposals, with their original IDs.</figcaption>
               </figure>
             </article>
-            <article id="retrieved-case" class="frame-step" data-beat data-label="Case image" data-direction="exchange" data-gym-request="Searches SurgWiki case records." data-gym="Returns one annotated case record with a reference image.">
+            <article id="retrieved-case" class="frame-step" data-beat data-label="Case image" data-direction="exchange" data-gym="Returns an annotated case and reference image.">
               <div class="step-intro">
                 <p class="beat-kind"><span class="route-fallback">Agent ↔ SurgAgentGym · </span>Action 2 · retrieve</p>
                 <h3>“What does a grasper look like in a laparoscopic cholecystectomy?”</h3>
@@ -134,9 +134,6 @@
                 <figcaption class="box-legend"><span><i class="benchmark-key" aria-hidden="true"></i>Benchmark box</span><span><i class="prediction-key" aria-hidden="true"></i>Submitted box</span></figcaption>
               </figure>
             </article>
-            <div class="run-evidence"><h4>Evidence received by the agent</h4><ul>
-              <li data-seen-at="0">Test frame · VID75</li><li data-seen-at="1">Five regions</li><li data-seen-at="2">Case image · VID02</li>
-            </ul></div>
           </div>
         </div>
       </div>
@@ -186,7 +183,7 @@
       <h2 id="failure-reasons-title">Why agents fail</h2>
       <blockquote class="failure-paper-quote">
         <p>“we identify agent bottlenecks at three stages of the epistemic process: formulating tool queries, integrating imperfect evidence, and grounding retrieved evidence in the final answer.”</p>
-        <cite><a href="https://arxiv.org/html/2611.11437v2#S4.SS4">From the paper · §4.4</a></cite>
+        <cite><a href="https://arxiv.org/html/2611.11437v2#S4.SS4">Paper §4.4</a></cite>
       </blockquote>
       <div class="failure-cards">
         <article class="failure-card">
@@ -210,9 +207,8 @@
       </div>
       <blockquote class="failure-paper-quote">
         <p>“Task framing and query generation are metacognitive skills acquired through agentic learning like post-training or self-evolution.”</p>
-        <cite><a href="https://arxiv.org/html/2611.11437v2#S4.SS4">From the paper · §4.4</a></cite>
+        <cite><a href="https://arxiv.org/html/2611.11437v2#S4.SS4">Paper §4.4</a></cite>
       </blockquote>
-      <p class="evolve-invitation">We’re building SurgAgentEvolve. More on evolving from surgical trajectories is coming soon.</p>
       <a class="evolve-link" href="../evolve/">See SurgAgentEvolve →</a>
     </div></section>
   </main>

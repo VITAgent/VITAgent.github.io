@@ -8,18 +8,14 @@
   beats.forEach((beat, index) => { if (beat.id) linkedSteps.set(`#${beat.id}`, index); });
   const timeline = replay.querySelector(".run-index");
   const panel = replay.querySelector("#episode-view");
-  const evidence = [...replay.querySelectorAll("[data-seen-at]")];
   const play = replay.querySelector("[data-play]");
   const back = replay.querySelector("[data-back]");
   const next = replay.querySelector("[data-next]");
   const status = replay.querySelector("[data-status]");
-  const position = replay.querySelector("[data-position]");
-  const mode = replay.querySelector("[data-playback-mode]");
-  const description = replay.querySelector("[data-description]");
   const channel = replay.querySelector("[data-channel-label]");
   const gym = replay.querySelector("[data-gym-state]");
   const packet = replay.querySelector("[data-packet]");
-  if (!beats.length || !timeline || !panel || jumps.length !== beats.length || !play || !back || !next || !status || !position || !mode || !description || !channel || !gym) return;
+  if (!beats.length || !timeline || !panel || jumps.length !== beats.length || !play || !back || !next || !status || !channel || !gym) return;
 
   const stepDuration = 8000;
   const transferDuration = 1600;
@@ -80,9 +76,6 @@
     }
     status.setAttribute("aria-live", running ? "off" : "polite");
     replay.dataset.playing = String(running && !motion.matches);
-    if (running) mode.textContent = ` · Autoplay · ${stepDuration / 1000} s per step`;
-    else if (current === last) mode.textContent = " · Episode complete";
-    else mode.textContent = wantsPlayback ? " · Ready" : " · Paused";
     if (!visible || motion.matches) {
       if (transferTimer !== null) transferPending = true;
       resetTransfer();
@@ -114,7 +107,6 @@
       history.replaceState(null, "", "#agent-replay");
     }
     beats.forEach((item, i) => { item.hidden = i !== index; });
-    evidence.forEach(item => { item.hidden = Number(item.dataset.seenAt) > index; });
     jumps.forEach((button, i) => {
       button.setAttribute("aria-selected", String(i === index));
       button.tabIndex = i === index ? 0 : -1;
@@ -129,11 +121,10 @@
     resetTransfer();
     transferPending = true;
     gym.textContent = [beat.dataset.gymRequest, beat.dataset.gym].filter(Boolean).join(" ");
-    position.textContent = `${index + 1} / ${beats.length}`;
     const route = beat.dataset.exchanges
       ? `${beat.dataset.exchanges} requests, each followed by an observation from SurgAgentGym`
       : routes[beat.dataset.direction];
-    description.textContent = `. ${beat.dataset.label}. ${route}.`;
+    status.textContent = `Step ${index + 1} of ${beats.length}. ${beat.dataset.label}. ${route}.`;
     back.disabled = index === 0;
     next.disabled = index === last;
     if (index === last) wantsPlayback = false;
