@@ -1,4 +1,4 @@
-/* SurgAgentGym Trajectory Explorer. Uses the VITAgent v2 tokens and motifs (site/v2/g.css, agent/agent.css). */
+/* SurgAgentGym Trajectory Explorer. Uses the VITAgent v2 tokens and motifs (site/g.css, agent/agent.css). */
 body { margin: 0; background: #f3f6f7; color: #0c1f33; font: 400 15px/1.55 "Space Mono", ui-monospace, monospace; }
 .vG {
   --c1: #1d5fbf; --c2: #19b3c9; --hi: #cdeef4; --sig: #ff5a5f; --ink: #0c1f33; --cy: #9fdbe6; --pink: #ffd9da;

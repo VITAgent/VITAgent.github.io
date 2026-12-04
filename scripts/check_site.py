@@ -6,7 +6,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1] / "site"
 # JSON is deployed only where a page loads it at run time (the Trajectory Explorer's data).
-DATA_DIRS = [ROOT / "v2" / "explorer" / "data"]
+DATA_DIRS = [ROOT / "explorer" / "data"]
 
 class Page(HTMLParser):
     def __init__(self, path):

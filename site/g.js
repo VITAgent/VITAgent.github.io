@@ -1,7 +1,7 @@
 /* VITAgent v2 (variant G): data, drawing helpers, page chrome and behaviours shared by every v2 page.
-   Needs ../assets/config.js and ../assets/team.js (paths relative to the page) loaded first. */
-/* Site root and v2 root, from this script's own URL, so links work from any v2 page. */
-const SITE = new URL("../", document.currentScript.src).href, V2 = new URL("./", document.currentScript.src).href;
+   Needs assets/config.js and assets/team.js (paths relative to the page) loaded first. */
+/* Site root, from this script's own URL, so links work from any page. */
+const SITE = new URL("./", document.currentScript.src).href, V2 = SITE;
 const C = window.VITAGENT, T = window.VITAGENT_TEAM;
 const L = k => C.links[k];
 const PAPER = L("bench.paper");
@@ -155,9 +155,8 @@ function modelRanks() {
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches, alive = () => true;
 const header = () => `<header><a class="logo" href="${V2}" aria-label="VITAgent home">VITAgent</a><nav aria-label="Main">${navLinks()}</nav></header>`;
 const footer = () => `<footer><div class="wrap"><p class="big">VITAgent</p><p>${C.contact} · <a href="https://github.com/VITAgent">github.com/VITAgent</a> · © ${year}</p></div></footer>`;
-/* where each artifact card leads: its v2 page once it exists, else the current page */
-const V2_PAGES = ["bench", "gym", "wiki", "agent", "evolve"];
-const pageOf = id => V2_PAGES.includes(id) ? `${V2}${id}/` : `${SITE}${id}/`;
+/* where each artifact card leads */
+const pageOf = id => `${SITE}${id}/`;
 const resLinks = a => res(a, (l, u) => u ? `<a href="${u}">${l}</a>` : `<i>${l} ${a.unavailable || "soon"}</i>`);
 
 /* Team list with institution filter, shared by Home and About us */
