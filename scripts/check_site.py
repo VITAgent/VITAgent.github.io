@@ -5,6 +5,8 @@ from urllib.parse import unquote, urlsplit
 import sys
 
 ROOT = Path(__file__).resolve().parents[1] / "site"
+# JSON is deployed only where a page loads it at run time (the Trajectory Explorer's data).
+DATA_DIRS = [ROOT / "v2" / "explorer" / "data"]
 
 class Page(HTMLParser):
     def __init__(self, path):
@@ -39,7 +41,8 @@ for path, page in pages.items():
 for path in ROOT.rglob("*"):
     if path.is_symlink():
         errors.append(f"Deployment must not contain symlinks: {path}")
-    if path.is_file() and path.suffix.lower() not in {".html", ".css", ".js", ".svg", ".png", ".webp", ".jpg", ".jpeg", ".ico", ".txt", ".woff2"}:
+    if path.is_file() and path.suffix.lower() not in {".html", ".css", ".js", ".svg", ".png", ".webp", ".jpg", ".jpeg", ".ico", ".txt", ".woff2"} \
+            and not (path.suffix.lower() == ".json" and any(path.is_relative_to(d) for d in DATA_DIRS)):
         errors.append(f"Unexpected deployment file: {path}")
 if errors:
     sys.exit("\n".join(errors))
