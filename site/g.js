@@ -189,7 +189,7 @@ const homeBody = () => `
       <div class="cards">${ART.map((a, i) => `<article class="card" data-node="${a.id}"><canvas class="emb" data-emblem="${a.id}"${i === 0 ? ' data-on="blue"' : ""} aria-hidden="true"></canvas><h3><a class="go" href="${pageOf(a.id)}">${a.name}</a></h3>${a.meta ? `<p class="meta">${a.meta}</p>` : ""}<p>${a.desc}</p>
         ${a.relation ? `<div class="relation"><span>${a.relation[0]}</span> <a href="${pageOf(a.relation[1])}">${ART.find(x => x.id === a.relation[1]).name} →</a></div>` : ""}
         <div class="r">${resLinks(a)}</div></article>`).join("")}</div>
-      <figure class="sysw" aria-label="How the artifacts fit together. SurgAgentGym exposes the current task's visual input and access to the SurgWiki reference knowledge base. SurgAgent sends actions to the Gym and receives observations. SurgKnowBench evaluates on top of the Gym. Trajectories from the Gym feed SurgAgentEvolve, which produces the next version of SurgAgent." style="margin:72px 0 0"><svg id="gsystem" aria-hidden="true"></svg></figure>
+      <figure class="sysw" aria-label="How the artifacts fit together. SurgAgentGym exposes the current task's visual input and access to the SurgWiki reference knowledge base. SurgAgent sends actions to the Gym and receives observations. SurgKnowBench evaluates on top of the Gym. Trajectories from the Gym feed SurgAgentEvolve, which produces the next version of SurgAgent."><svg id="gsystem" aria-hidden="true"></svg></figure>
     </div></section>
     ${teamSection()}
     ${footer()}`;
@@ -418,16 +418,42 @@ function emblems() {
     }
 function systemMap() {
       const sys = document.getElementById("gsystem"); if (!sys) return; const NS = "http://www.w3.org/2000/svg";
-      sys.setAttribute("viewBox", "0 0 900 404");
+      const narrow = matchMedia("(max-width: 900px)");
       const Rg = [{ id: "bench", x: 0, y: 0, w: 520, h: 68, name: "SurgKnowBench" }, { id: "gym", x: 0, y: 120, w: 520, h: 228, name: "SurgAgentGym", room: true }, { id: "video", x: 24, y: 200, w: 224, h: 124, name: "Task visual input", minor: true }, { id: "wiki", x: 272, y: 200, w: 224, h: 124, name: "SurgWiki" }, { id: "agent", x: 680, y: 144, w: 220, h: 96, name: "SurgAgent" }, { id: "evolve", x: 680, y: 320, w: 220, h: 84, name: "SurgAgentEvolve" }];
       const E = [{ d: "M680 176 H520", label: "actions", lx: 552, ly: 164 }, { d: "M520 212 H680", label: "observations", lx: 552, ly: 236 }, { d: "M260 120 V68", label: "" }, { d: "M260 348 V362 H680", label: "trajectories", lx: 290, ly: 388, live: true }, { d: "M790 320 V240", label: "next version", lx: 804, ly: 284 }];
-      let html = `<defs><pattern id="gpd" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.25" class="pd"/></pattern><pattern id="gpdm" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.25" class="pdm"/></pattern><pattern id="gpdh" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.5" class="pdh"/></pattern></defs>`;
-      Rg.forEach(r => { html += `<g class="reg${r.room ? " room" : ""}${r.minor ? " minor" : ""}" data-r="${r.id}"><rect class="base" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="6"/><rect class="tex" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="6"/><text class="rn" x="${r.x + 20}" y="${r.y + 36}">${r.name}</text></g>`; });
-      E.forEach((e, i) => { html += `<path id="gsx${i}" class="edge" d="${e.d}"/>` + (e.label ? `<text class="el" x="${e.lx}" y="${e.ly}">${e.label}</text>` : ""); });
-      sys.innerHTML = html + `<g id="gpk"></g>`;
-      const pk = sys.querySelector("#gpk"), packets = [], GAP = 10;
-      E.forEach((e, i) => { const path = sys.querySelector("#gsx" + i), Lp = path.getTotalLength(), n = Math.floor(Lp / GAP / 5) * 5; for (let k = 0; k < n; k += 5) { const c = document.createElementNS(NS, "circle"); c.setAttribute("r", "3.6"); c.setAttribute("class", "pk" + (e.live ? " live" : "")); pk.appendChild(c); packets.push({ c, path, n, k }); } });
-      const place = () => packets.forEach(p => { const pt = p.path.getPointAtLength((p.k % p.n) * GAP); p.c.setAttribute("cx", pt.x); p.c.setAttribute("cy", pt.y); }); place();
+      // Stack the same nodes on phones; route trajectories around the Agent.
+      const narrowBoxes = {
+        bench: { x: 32, y: 8, w: 312, h: 64 },
+        gym: { x: 32, y: 128, w: 312, h: 264 },
+        video: { x: 52, y: 192, w: 272, h: 72 },
+        wiki: { x: 52, y: 288, w: 272, h: 72 },
+        agent: { x: 72, y: 492, w: 272, h: 80 },
+        evolve: { x: 72, y: 692, w: 272, h: 80 }
+      };
+      const narrowEdges = [
+        { d: "M148 492 V392", lx: 136, ly: 448, anchor: "end" },
+        { d: "M228 392 V492", lx: 240, ly: 448 },
+        { d: "M188 128 V72" },
+        { d: "M32 376 H8 V732 H72", lx: 32, ly: 582, anchor: "middle", rotate: -90 },
+        { d: "M208 692 V572", lx: 220, ly: 636 }
+      ];
+      const packets = [], GAP = 10;
+      const place = () => packets.forEach(p => { const pt = p.path.getPointAtLength((p.k % p.n) * GAP); p.c.setAttribute("cx", pt.x); p.c.setAttribute("cy", pt.y); });
+      const render = () => {
+        sys.setAttribute("viewBox", narrow.matches ? "0 0 360 784" : "0 0 900 404");
+        const regions = Rg.map(r => narrow.matches ? { ...r, ...narrowBoxes[r.id] } : r);
+        const edges = E.map((e, i) => narrow.matches ? { ...e, ...narrowEdges[i] } : e);
+        let html = `<defs><pattern id="gpd" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.25" class="pd"/></pattern><pattern id="gpdm" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.25" class="pdm"/></pattern><pattern id="gpdh" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.5" class="pdh"/></pattern></defs>`;
+        regions.forEach(r => { html += `<g class="reg${r.room ? " room" : ""}${r.minor ? " minor" : ""}" data-r="${r.id}"><rect class="base" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="6"/><rect class="tex" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="6"/><text class="rn" x="${r.x + 20}" y="${r.y + 36}">${r.name}</text></g>`; });
+        edges.forEach((e, i) => { html += `<path id="gsx${i}" class="edge" d="${e.d}"/>` + (e.label ? `<text class="el" x="${e.lx}" y="${e.ly}" text-anchor="${e.anchor || "start"}"${e.rotate ? ` transform="rotate(${e.rotate} ${e.lx} ${e.ly})"` : ""}>${e.label}</text>` : ""); });
+        sys.innerHTML = html + `<g id="gpk"></g>`;
+        const pk = sys.querySelector("#gpk");
+        packets.length = 0;
+        edges.forEach((e, i) => { const path = sys.querySelector("#gsx" + i), Lp = path.getTotalLength(), n = Math.floor(Lp / GAP / 5) * 5; for (let k = 0; k < n; k += 5) { const c = document.createElementNS(NS, "circle"); c.setAttribute("r", "3.6"); c.setAttribute("class", "pk" + (e.live ? " live" : "")); pk.appendChild(c); packets.push({ c, path, n, k }); } });
+        place();
+      };
+      render();
+      narrow.addEventListener("change", render);
       let vis = false, last = 0; new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(sys);
       const step = now => { if (!alive()) return; if (vis && now - last > 140) { packets.forEach(p => p.k++); place(); last = now; } requestAnimationFrame(step); };
       if (!still) requestAnimationFrame(step);
