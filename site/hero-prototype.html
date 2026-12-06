@@ -1,0 +1,204 @@
+<!-- PROTOTYPE: three adaptations of the legacy Understand / Solve / Evolve animation.
+     Preview only. The actual homepage and its shared styles are not changed. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Space+Mono:wght@400;700&display=swap">
+<style>
+  #vit-hero-prototype .hp-page {
+    --hp-blue: #1d5fbf; --hp-cyan: #19b3c9; --hp-red: #ff5a5f;
+    --hp-ink: #0c1f33; --hp-paper: #f3f6f7; --hp-hi: #cdeef4;
+    color-scheme: light; color: var(--hp-ink); background: var(--hp-paper);
+    font: 400 14px/1.5 "Space Mono", monospace;
+    position: relative; isolation: isolate; padding: 0 32px; container-type: inline-size;
+  }
+  #vit-hero-prototype .hp-page *, #vit-hero-prototype .hp-page *::before,
+  #vit-hero-prototype .hp-page *::after { box-sizing: border-box; }
+  #vit-hero-prototype .hp-page [hidden] { display: none !important; }
+  #vit-hero-prototype .hp-page::after {
+    content: ""; position: absolute; inset: 0; z-index: 8; pointer-events: none; opacity: .18; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .05 0 0 0 0 .12 0 0 0 0 .2 0 0 0 .45 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  #vit-hero-prototype .hp-header { min-height: 76px; border-bottom: 3px solid var(--hp-ink); display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  #vit-hero-prototype .hp-logo { font: 800 25px/1 "Bricolage Grotesque", sans-serif; letter-spacing: -.04em; }
+  #vit-hero-prototype .hp-nav { display: flex; gap: 20px; font: 400 11px/1.4 "Space Mono", monospace; letter-spacing: .06em; text-transform: uppercase; }
+  #vit-hero-prototype .hp-nav [aria-current] { text-decoration: underline; text-decoration-color: var(--hp-red); text-decoration-thickness: 3px; text-underline-offset: 7px; }
+  #vit-hero-prototype .hp-hero { display: grid; grid-template-columns: 1.08fr 1fr; align-items: center; gap: 44px; min-height: 700px; padding: 40px 0; }
+  #vit-hero-prototype .hp-copy { min-width: 0; padding-bottom: 26px; }
+  #vit-hero-prototype .hp-wordmark { position: relative; display: inline-block; margin: 0; font: 800 clamp(64px, 12cqi, 136px)/.85 "Bricolage Grotesque", sans-serif; letter-spacing: -.06em; white-space: nowrap; }
+  #vit-hero-prototype .hp-wordmark .hp-print { position: absolute; inset: 0; transform: translate(.045em,.025em); mix-blend-mode: multiply; }
+  #vit-hero-prototype .hp-vita { color: var(--hp-red); }
+  #vit-hero-prototype .hp-gent { color: var(--hp-blue); }
+  #vit-hero-prototype .hp-print .hp-vita { color: #ffd9da; }
+  #vit-hero-prototype .hp-print .hp-gent { color: var(--hp-cyan); }
+  #vit-hero-prototype .hp-claim { font: 600 clamp(26px,3.3cqi,36px)/1.16 "Bricolage Grotesque", sans-serif; letter-spacing: -.025em; max-width: 20ch; margin: 40px 0 0; }
+  #vit-hero-prototype .hp-claim mark { color: inherit; padding: 0 .08em; background: linear-gradient(transparent 38%,var(--hp-hi) 38%,var(--hp-hi) 93%,transparent 93%); }
+  #vit-hero-prototype .hp-figure { width: 100%; max-width: 440px; min-width: 0; margin: 0 auto; }
+  #vit-hero-prototype .hp-stage { aspect-ratio: 1; position: relative; }
+  #vit-hero-prototype .hp-round { border: 2px solid var(--hp-ink); border-radius: 50%; background: #e4f1f4; margin: 8px 8px 20px; }
+  #vit-hero-prototype .hp-round::before { content: ""; position: absolute; inset: 3px -5px -5px 3px; border: 2px solid var(--hp-cyan); border-radius: 50%; opacity: .6; pointer-events: none; }
+  #vit-hero-prototype .hp-round canvas { position: absolute; inset: 7%; width: 86%; height: 86%; }
+  #vit-hero-prototype canvas { display: block; aspect-ratio: 1; }
+  #vit-hero-prototype .hp-stamp { position: absolute; right: -7px; bottom: -4px; width: 88px; height: 88px; border-radius: 50%; background: var(--hp-red); color: #fff; display: grid; place-content: center; text-align: center; font: 700 10px/1.3 "Space Mono",monospace; letter-spacing: .025em; text-transform: uppercase; transform: rotate(12deg); z-index: 2; }
+  #vit-hero-prototype .hp-caption { padding: 0 8px; }
+  #vit-hero-prototype .hp-caption-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  #vit-hero-prototype .hp-name { margin: 0; font: 800 34px/1.12 "Bricolage Grotesque",sans-serif; letter-spacing: -.035em; }
+  #vit-hero-prototype .hp-description { margin: 9px 0 18px; min-height: 44px; max-width: 33ch; font: 400 13px/1.65 "Space Mono",monospace; color: #4d6070; }
+  #vit-hero-prototype .hp-page button { font-family: "Space Mono",monospace; color: var(--hp-ink); }
+  #vit-hero-prototype .hp-play { border: 0; background: transparent; font-size: 11px; text-transform: uppercase; min-height: 44px; padding: 8px 4px; text-decoration: underline; text-underline-offset: 4px; }
+  #vit-hero-prototype .hp-steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+  #vit-hero-prototype .hp-step { border: 0; border-top: 3px solid #c9dce5; background: transparent; min-height: 44px; padding: 10px 2px 8px; text-align: left; font-size: 11px; }
+  #vit-hero-prototype .hp-step[aria-pressed="true"] { border-color: var(--hp-blue); color: var(--hp-blue); font-weight: 700; }
+  #vit-hero-prototype .hp-step:hover { background: var(--hp-hi); }
+  #vit-hero-prototype .hp-page button:focus-visible { outline: 2px solid var(--hp-blue); outline-offset: 4px; }
+  #vit-hero-prototype .hp-foot { display: flex; gap: 24px; justify-content: space-between; border-top: 2px dotted #a9c3d2; padding: 19px 0 23px; font: 400 11px/1.5 "Space Mono",monospace; color: #4d6070; }
+  #vit-hero-prototype .hp-foot b { font: 800 17px/1 "Bricolage Grotesque",sans-serif; color: var(--hp-ink); margin-right: 6px; }
+  #vit-hero-prototype .hp-board { border: 3px solid var(--hp-ink); background: #e8f2f5; box-shadow: 7px 7px 0 #9fdbe6; }
+  #vit-hero-prototype .hp-board-head { border-bottom: 2px solid var(--hp-ink); padding: 12px 16px; display: flex; align-items: center; gap: 10px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+  #vit-hero-prototype .hp-board-head::before { content: ""; width: 7px; height: 7px; background: var(--hp-red); border-radius: 50%; }
+  #vit-hero-prototype .hp-board-head .hp-counter { margin-left: auto; }
+  #vit-hero-prototype .hp-board-body { display: grid; grid-template-columns: minmax(0,1fr) 115px; gap: 12px; padding: 22px 16px; align-items: center; }
+  #vit-hero-prototype .hp-board canvas { width: 100%; height: auto; }
+  #vit-hero-prototype .hp-board .hp-steps { grid-template-columns: 1fr; gap: 10px; }
+  #vit-hero-prototype .hp-board .hp-step { border-top: 0; border-left: 3px solid #a9c3d2; padding: 10px 9px; min-height: 54px; }
+  #vit-hero-prototype .hp-board .hp-step[aria-pressed="true"] { border-color: var(--hp-blue); background: var(--hp-hi); }
+  #vit-hero-prototype .hp-board .hp-step small { display: block; font-size: 10px; margin-bottom: 4px; font-weight: 400; }
+  #vit-hero-prototype .hp-board .hp-caption { border-top: 2px solid var(--hp-ink); padding: 20px 16px 4px; background: var(--hp-paper); }
+  #vit-hero-prototype .hp-board .hp-description { min-height: 46px; }
+  #vit-hero-prototype .hp-board-wrap { padding: 18px 10px 32px 0; }
+  #vit-hero-prototype .hp-board-tag { margin: 24px 0 0; display: inline-block; background: var(--hp-red); color: #fff; padding: 5px 10px; font-size: 11px; font-weight: 700; transform: rotate(-3deg); }
+  #vit-hero-prototype .hp-orbit { margin: 0 4px 16px; }
+  #vit-hero-prototype .hp-orbit-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #vit-hero-prototype .hp-orbit-node { position: absolute; border: 2px solid #aacbd8; border-radius: 50%; width: 42%; height: 42%; padding: 0; background: #e4f1f4; transition: border-color .2s, background-color .2s; }
+  #vit-hero-prototype .hp-orbit-node[aria-pressed="true"] { border: 3px solid var(--hp-ink); background: var(--hp-hi); }
+  #vit-hero-prototype .hp-orbit-node canvas { position: absolute; width: 72%; height: 72%; left: 14%; top: 6%; }
+  #vit-hero-prototype .hp-orbit-node span { position: absolute; bottom: 12px; left: 0; width: 100%; text-align: center; font: 700 11px/1 "Space Mono",monospace; }
+  #vit-hero-prototype .hp-orbit-node:nth-of-type(1) { left: 29%; top: 0; }
+  #vit-hero-prototype .hp-orbit-node:nth-of-type(2) { right: 0; bottom: 1%; }
+  #vit-hero-prototype .hp-orbit-node:nth-of-type(3) { left: 0; bottom: 1%; }
+  #vit-hero-prototype .hp-orbit-center { position: absolute; top: 49%; width: 100%; text-align: center; font-size: 11px; color: #4d6070; }
+  @container (max-width: 720px) {
+    #vit-hero-prototype .hp-hero { grid-template-columns: minmax(0,1fr); align-content: start; gap: 32px; min-height: 950px; padding: 34px 0 40px; }
+    #vit-hero-prototype .hp-copy { padding-bottom: 0; }
+    #vit-hero-prototype .hp-wordmark { font-size: clamp(62px,18cqi,116px); }
+    #vit-hero-prototype .hp-claim { font-size: 28px; margin-top: 22px; max-width: 24ch; }
+    #vit-hero-prototype .hp-header { flex-wrap: wrap; gap: 16px; padding: 20px 0; }
+    #vit-hero-prototype .hp-nav { flex-wrap: wrap; gap: 12px 20px; }
+    #vit-hero-prototype .hp-foot { flex-wrap: wrap; gap: 12px; }
+  }
+  @container (max-width: 390px) {
+    #vit-hero-prototype .hp-hero { min-height: 790px; }
+    #vit-hero-prototype .hp-figure { max-width: 340px; }
+    #vit-hero-prototype .hp-name { font-size: 30px; }
+    #vit-hero-prototype .hp-stamp { width: 72px; height: 72px; font-size: 9px; }
+    #vit-hero-prototype .hp-round { margin-inline: 3px; }
+    #vit-hero-prototype .hp-board-body { grid-template-columns: minmax(0,1fr) 104px; padding: 16px 10px; gap: 6px; }
+    #vit-hero-prototype .hp-orbit-node span { bottom: 10px; }
+  }
+  @media (max-width: 480px) { #vit-hero-prototype .hp-page { padding-inline: 18px; } }
+  @media (prefers-reduced-motion: reduce) { #vit-hero-prototype .hp-page * { transition: none !important; } }
+</style>
+
+<div id="vit-hero-prototype" class="viz-carousel" aria-label="首页概念动画预览" data-previous-label="上一个方案" data-next-label="下一个方案">
+  <section data-variant="圆形点阵" aria-label="圆形点阵预览"><div class="hp-page" data-layout="round"></div></section>
+  <section data-variant="印刷面板" aria-label="印刷面板预览" hidden><div class="hp-page" data-layout="board"></div></section>
+  <section data-variant="循环轨道" aria-label="循环轨道预览" hidden><div class="hp-page" data-layout="orbit"></div></section>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById('vit-hero-prototype');
+  const names = ['Understand', 'Solve', 'Evolve'];
+  const lines = ['Can a general model understand surgery?', 'Can an agent solve it with tools?', 'Can it evolve toward competence?'];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const saved = window.openai?.widgetState?.privateContent?.previews || {};
+  const records = [];
+  const controls = (vertical = false) => `<div class="hp-steps" role="group" aria-label="Animation stages">${names.map((n,i) => `<button type="button" class="hp-step cursor-interaction" data-step="${i}" aria-pressed="${i===0}">${vertical ? `<small>0${i+1}</small>` : ''}${n}</button>`).join('')}</div>`;
+  const caption = () => `<figcaption class="hp-caption"><div class="hp-caption-top"><h2 class="hp-name">Understand</h2><button type="button" class="hp-play cursor-interaction" aria-label="Pause animation">Pause</button></div><p class="hp-description" aria-live="polite">${lines[0]}</p></figcaption>`;
+  const round = () => `<div class="hp-stage hp-round"><canvas aria-hidden="true"></canvas><span class="hp-stamp">NeurIPS<br>2026 ✦<br>preprint<br>out</span></div>${caption()}${controls()}`;
+  const board = () => `<div class="hp-board-wrap"><div class="hp-board"><div class="hp-board-head">Pathway<span class="hp-counter">01 / 03</span></div><div class="hp-board-body"><canvas aria-hidden="true"></canvas>${controls(true)}</div>${caption()}</div><span class="hp-board-tag hp-stamp-option">NeurIPS 2026 · Preprint out ↗</span></div>`;
+  const orbit = () => `<div class="hp-stage hp-orbit"><svg class="hp-orbit-lines" viewBox="0 0 400 400" aria-hidden="true"><path d="M200 88 C310 88 362 220 314 310 S86 360 86 310 S90 88 200 88" fill="none" stroke="#9fdbe6" stroke-width="3" stroke-dasharray="0 9" stroke-linecap="round"/><circle class="hp-flow-dot" cx="200" cy="88" r="5" fill="#ff5a5f"/></svg>${names.map((n,i)=>`<button type="button" class="hp-orbit-node cursor-interaction" data-step="${i}" aria-pressed="${i===0}" aria-label="${n}"><canvas data-scene="${i}" aria-hidden="true"></canvas><span>${n}</span></button>`).join('')}<span class="hp-orbit-center">Understand → act → learn</span></div>${caption()}`;
+  for (const page of root.querySelectorAll('.hp-page')) {
+    const kind = page.dataset.layout;
+    page.innerHTML = `<header class="hp-header"><span class="hp-logo">VITAgent</span><nav class="hp-nav" aria-label="Main navigation preview"><span aria-current="page">Home</span><span>Explorer</span><span>Research</span><span>About us</span></nav></header><div class="hp-hero"><div class="hp-copy"><h1 class="hp-wordmark" aria-label="VITAgent"><span aria-hidden="true"><span class="hp-vita">VITA</span><span class="hp-gent">gent</span></span><span class="hp-print" aria-hidden="true"><span class="hp-vita">VITA</span><span class="hp-gent">gent</span></span></h1><p class="hp-claim">Surgical agents for <mark>surgical understanding</mark>.</p></div><figure class="hp-figure" aria-label="${page.parentElement.dataset.variant} — Understand, Solve, Evolve">${({round,board,orbit})[kind]()}</figure></div><div class="hp-foot"><span><b>vīta</b> Latin, noun · life</span><span><b>agent</b> perceives, decides and acts</span></div>`;
+    const initial = saved[kind] || {};
+    records.push({page, kind, figure: page.querySelector('.hp-figure'), canvases: [...page.querySelectorAll('canvas')], step: Number.isInteger(initial.step) && initial.step>=0 && initial.step<3 ? initial.step : 0, previous: 0, time: 0, previousTime: 0, elapsed: 0, transition: 1000, playing: typeof initial.playing === 'boolean' ? initial.playing && !reduced.matches : kind === 'round' && !reduced.matches, dotSize: .34, cycleSeconds: 5.2, stamp: true});
+  }
+  const R = 15, N = 31, cells = [];
+  for (let y=-R;y<=R;y++) for (let x=-R;x<=R;x++) cells.push({x,y,circle:x*x+y*y<=(R+.3)**2,delay:((x+R)*73+(y+R)*137)%480});
+  const near = (a,b,w) => Math.abs(a-b)<w;
+  // The three scenes below are adapted from legacy/assets/app.js.
+  const scenes = [
+    (x,y,t) => {
+      const half=7.2*(1-(x/13.5)**2), px=4*Math.sin(t*1.3), py=1.2*Math.sin(t*.7);
+      if(Math.abs(x)<=13.5&&near(Math.abs(y),half,.62)) return 1;
+      const d=Math.hypot(x-px,y-py);
+      if(Math.abs(y)<half-.4&&d<=4.6) return d<=1.6?0:(Math.hypot(x-px-1.6,y-py+1.6)<.8?2:1);
+      return 0;
+    },
+    (x,y,t) => {
+      const tools=[[-9,-8],[9,-8],[9,8],[-9,8]], k=Math.floor(t/1.3)%4, f=(t/1.3)%1, [tx,ty]=tools[k];
+      const g=f<.4?f/.4:f<.6?1:1-(f-.6)/.4, px=Math.round(tx*g*.78),py=Math.round(ty*g*.78);
+      if((f<.4||f>.6)&&x===px&&y===py) return 2;
+      for(let i=0;i<4;i++) { const [qx,qy]=tools[i],dx=Math.abs(x-qx),dy=Math.abs(y-qy); if(dx<=2&&dy<=2) {if(i===k&&f>=.4&&f<=.6)return 2;if(dx===2||dy===2)return 1;return i===k&&f>.6&&dx+dy===0?2:0;} }
+      const d=Math.abs(x)+Math.abs(y); if(d<=3)return d===3||d===0?1:0;
+      for(const [qx,qy] of tools) {const l=qx*qx+qy*qy,u=(x*qx+y*qy)/l;if(u>=.22&&u<=.78&&Math.hypot(x-u*qx,y-u*qy)<.5&&(Math.abs(x)+Math.abs(y))%2===0)return 3;}
+      return 0;
+    },
+    (x,y,t) => {
+      if(Math.abs(x)>13)return 0;
+      const f=u=>6.5*Math.sin(u*.3+t*1.8),lo=Math.min(f(x-.5),f(x+.5))-.55,hi=Math.max(f(x-.5),f(x+.5))+.55,front=Math.cos(x*.3+t*1.8)>0;
+      if(y>=lo&&y<=hi)return front?1:3;if(-y>=lo&&-y<=hi)return front?3:1;
+      if(x%4===0&&Math.abs(f(x))>2.5&&Math.abs(y)<Math.abs(f(x))-1.2)return 3;
+      return 0;
+    }
+  ];
+  function save(rec) {
+    const previews=Object.fromEntries(records.map(s=>[s.kind,{step:s.step,playing:s.playing}]));
+    window.openai?.setWidgetState?.({modelContent:{design:rec.page.parentElement.dataset.variant,stage:names[rec.step]},privateContent:{previews}})?.catch(()=>{});
+  }
+  function labels(s) {
+    s.figure.querySelector('.hp-name').textContent=names[s.step];
+    s.figure.querySelector('.hp-description').textContent=lines[s.step];
+    s.figure.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.step===s.step)));
+    const play=s.figure.querySelector('.hp-play'); play.textContent=s.playing?'Pause':'Play';play.setAttribute('aria-label',s.playing?'Pause animation':'Play animation');
+    const counter=s.figure.querySelector('.hp-counter');if(counter)counter.textContent=`0${s.step+1} / 03`;
+    s.figure.querySelectorAll('.hp-stamp,.hp-stamp-option').forEach(el=>el.hidden=!s.stamp);
+  }
+  function setStep(s,n) {s.previous=s.step;s.previousTime=s.time;s.step=n;s.time=0;s.elapsed=0;s.transition=s.playing&&!reduced.matches?0:1000;labels(s);draw(s);}
+  function draw(s) {
+    for(const cv of s.canvases) {
+      const w=cv.clientWidth;if(!w)continue;
+      const d=Math.min(devicePixelRatio||1,2),size=Math.round(w*d);if(cv.width!==size||cv.height!==size){cv.width=size;cv.height=size;}
+      const ctx=cv.getContext('2d'),c=size/N,rad=c*s.dotSize, fixed=cv.dataset.scene!==undefined,scene=fixed?+cv.dataset.scene:s.step,active=!fixed||scene===s.step;
+      ctx.clearRect(0,0,size,size);
+      const colors=active?['#c8dce6','#1d5fbf','#ff5a5f','#19b3c9']:['#c8dce6','#6a9fbd','#6a9fbd','#9bbfce'];
+      for(const p of cells) {
+        if(s.kind!=='board'&&!p.circle)continue;
+        const old=!fixed&&s.transition<p.delay,lv=scenes[old?s.previous:scene](p.x,p.y,old?s.previousTime:active?s.time:0),x=(p.x+R+.5)*c,y=(p.y+R+.5)*c;
+        if(lv===1&&active){ctx.fillStyle='#19b3c9';ctx.globalAlpha=.65;ctx.beginPath();ctx.arc(x+c*.18,y+c*.11,rad,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
+        ctx.fillStyle=colors[lv];ctx.beginPath();ctx.arc(x,y,lv?rad:rad*.76,0,Math.PI*2);ctx.fill();
+      }
+    }
+    const flow=s.figure.querySelector('.hp-flow-dot'),path=s.figure.querySelector('.hp-orbit-lines path');
+    if(flow&&path){const point=path.getPointAtLength(((s.step+s.elapsed/(s.cycleSeconds*1000))/3)*path.getTotalLength());flow.setAttribute('cx',point.x);flow.setAttribute('cy',point.y);}
+  }
+  for(const s of records) {
+    labels(s);draw(s);
+    s.figure.addEventListener('click',e=>{const step=e.target.closest('[data-step]');if(step){setStep(s,+step.dataset.step);save(s);}else if(e.target.closest('.hp-play')){s.playing=!s.playing;labels(s);save(s);}});
+    const resize=new ResizeObserver(()=>draw(s));s.canvases.forEach(c=>resize.observe(c));
+    if(globalThis.Tweak){const tweak=new Tweak({container:s.figure,onChange:()=>{labels(s);draw(s);save(s);}});tweak.addSlider(s,'dotSize',{label:'点阵大小',min:.26,max:.42,step:.01});tweak.addSlider(s,'cycleSeconds',{label:'每阶段停留',min:3.6,max:8,step:.2,unit:'秒'});if(s.kind!=='orbit')tweak.addToggle(s,'stamp',{label:'保留论文贴纸'});}
+  }
+  reduced.addEventListener('change',()=>{if(reduced.matches)records.forEach(s=>{s.playing=false;s.transition=1000;labels(s);draw(s);});});
+  window.addEventListener('openai:set_globals',e=>{const next=e.detail?.globals?.widgetState?.privateContent?.previews;if(!next)return;records.forEach(s=>{const value=next[s.kind];if(!value)return;if(typeof value.playing==='boolean')s.playing=value.playing&&!reduced.matches;if(Number.isInteger(value.step)&&value.step>=0&&value.step<3)setStep(s,value.step);labels(s);});});
+  let last=performance.now(),frame=0;
+  function tick(now) {
+    const dt=Math.min(now-last,120);last=now;frame+=dt;
+    for(const s of records) {
+      if(!s.page.getClientRects().length)continue;
+      if(s.playing&&!document.hidden){s.time+=dt/1000;s.elapsed+=dt;s.transition+=dt;if(s.elapsed>=s.cycleSeconds*1000)setStep(s,(s.step+1)%3);}
+      if(frame>=65)draw(s);
+    }
+    if(frame>=65)frame=0;
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>

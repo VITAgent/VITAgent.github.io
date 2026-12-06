@@ -57,39 +57,118 @@ const MODELS = [
 const GP = { blue: "#1d5fbf", cyan: "#19b3c9", hi: "#cdeef4", signal: "#ff5a5f", paper: "#f3f6f7", ink: "#0c1f33", cyanL: "#9fdbe6", signalL: "#ffd9da" };
 
 
-const M = `style="mix-blend-mode:multiply"`;
-const brk = (x, y, w, h, k = 10) => `<path d="M${x} ${y + k}V${y}H${x + k}M${x + w - k} ${y}H${x + w}V${y + k}M${x + w} ${y + h - k}V${y + h}H${x + w - k}M${x + k} ${y + h}H${x}V${y + h - k}" fill="none" stroke="${GP.signal}" stroke-width="3"/>`;
-/* Hero: the paper's real case (overview figure, clipping & cutting), traced as flat two-ink shapes; labels are the paper's own */
-const heroCase = () => { const tg = (x, y, t, bg = GP.signal, fg = "#fff") => `<rect x="${x}" y="${y}" width="${t.replace(/&[lg]t;/g, "<").length * 7.2 + 12}" height="18" fill="${bg}"/><text x="${x + 6}" y="${y + 13}" font-family="Space Mono, monospace" font-size="11" font-weight="700" fill="${fg}">${t}</text>`;
-    return `<svg class="hv" viewBox="0 0 400 400" role="img" aria-label="Redrawn case from the paper's overview figure: a grasper holds the gallbladder while a clipper places a clip on the cystic duct, during the clipping and cutting phase">
-    <defs><clipPath id="s6cl"><circle cx="200" cy="200" r="190"/></clipPath></defs>
-    <g clip-path="url(#s6cl)">
-      <rect width="400" height="400" fill="${GP.hi}"/>
-      <path d="M250 0H400V204C360 192 320 172 292 150 272 130 262 90 252 40Z" fill="${GP.cyanL}" ${M}/>
-      <path d="M0 0H246L236 40C200 60 150 70 100 80 60 88 30 100 0 112Z" fill="${GP.blue}" opacity=".5" ${M}/>
-      <path d="M0 234C40 244 90 254 140 252 170 250 192 258 200 284 196 324 172 362 152 400H0Z" fill="${GP.blue}" opacity=".5" ${M}/>
-      <path d="M232 252C262 242 302 238 342 250 362 282 352 332 332 400H202C212 342 216 292 232 252Z" fill="#f4fafb"/>
-      <g transform="rotate(-18 116 192)"><ellipse cx="116" cy="192" rx="64" ry="54" fill="${GP.cyanL}" ${M}/></g>
-      <path d="M66 176C80 150 108 138 136 140" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
-      <path d="M82 214C100 200 116 204 128 192M96 236C112 226 132 230 146 214M120 160C126 176 140 182 152 180" fill="none" stroke="${GP.cyan}" stroke-width="1.6" opacity=".55"/>
-      <path d="M146 150C164 138 196 140 214 152 220 166 208 180 190 178 168 178 150 172 146 150Z" fill="#fbf7ee"/>
-      <path d="M186 196C192 210 198 226 206 242" fill="none" stroke="${GP.cyanL}" stroke-width="10" stroke-linecap="round"/>
-      <g ${M}>
-        <path d="M-10 58L152 112 148 128-10 88Z" fill="${GP.blue}"/>
-        <path d="M150 112L224 148 216 156 146 128Z" fill="${GP.blue}"/><path d="M112 138L164 148" stroke="${GP.blue}" stroke-width="5" stroke-dasharray="3 2"/>
-        <path d="M410 108V150L230 234 208 206Z" fill="${GP.blue}"/>
-        <path d="M208 206L190 214 198 232 230 234Z" fill="${GP.blue}"/>
-      </g>
-      <g ${M} transform="translate(5 4)" opacity=".75"><path d="M-10 58L152 112 148 128-10 88Z" fill="${GP.cyan}"/><path d="M410 108V150L230 234 208 206Z" fill="${GP.cyan}"/></g>
-      <path d="M244 196L256 224M262 188L274 216" stroke="${GP.paper}" stroke-width="3" opacity=".6"/>
-      <rect x="192" y="216" width="16" height="6" rx="1.5" fill="#fff" stroke="${GP.ink}" stroke-width="1.4" transform="rotate(-32 200 219)"/>
-    </g>
-    <circle cx="200" cy="200" r="190" fill="none" stroke="${GP.ink}" stroke-width="2"/>
-    <g class="det" style="--d:0s">${brk(73, 90, 157, 64)}${tg(73, 155, "grasper")}</g>
-    <g class="det" style="--d:.9s">${brk(182, 189, 76, 56)}${tg(98, 247, "&lt;clipper, clip, cystic duct&gt;")}</g>
-    <g class="det" style="--d:1.8s">${tg(112, 40, "tools: grasper, clipper", "#fff", GP.ink)}<rect x="112" y="40" width="${23 * 7.2 + 12}" height="18" fill="none" stroke="${GP.ink}" stroke-width="1.5"/></g>
-    <g class="det" style="--d:2.7s">${tg(70, 300, "phase: clipping & cutting", GP.cyan, GP.ink)}</g>
-    </svg>`; };
+const HERO_STAGES = [
+  { name: "Understand", line: "Can a general model understand surgery?" },
+  { name: "Solve", line: "Can an agent solve it with tools?" },
+  { name: "Evolve", line: "Can it evolve toward competence?" }
+];
+const heroConcept = () => `<figure class="hero-concept" aria-label="Understand, Solve, Evolve: the surgical agent pathway">
+  <div class="hero-matrix-disc"><canvas id="hero-matrix" aria-hidden="true"></canvas>
+    <a class="sticker" href="${PAPER}">NeurIPS<br>2026 ✦<br>preprint<br>out</a></div>
+  <figcaption class="hero-caption"><h2 class="hero-stage-name">${HERO_STAGES[0].name}</h2>
+    <p class="hero-stage-line">${HERO_STAGES[0].line}</p>
+    <div class="hero-steps" role="group" aria-label="Animation stages">${HERO_STAGES.map((s, i) => `<button type="button" data-hero-step="${i}" aria-label="${s.name}: ${s.line}" aria-pressed="${i === 0}"></button>`).join("")}</div></figcaption>
+</figure>`;
+
+/* The legacy eye, tool calls and helix, rendered in the current site's two inks. */
+function heroAnimation() {
+  const canvas = document.getElementById("hero-matrix"), ctx = canvas?.getContext("2d");
+  if (!ctx) return;
+  const figure = canvas.closest(".hero-concept"), reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const name = figure.querySelector(".hero-stage-name"), line = figure.querySelector(".hero-stage-line");
+  const buttons = [...figure.querySelectorAll("[data-hero-step]")];
+  const R = 15, N = R * 2 + 1, STEP_MS = 5200, cells = [];
+  for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) {
+    if (x * x + y * y <= (R + .3) ** 2) cells.push({ x, y, delay: ((x + R) * 73 + (y + R) * 137) % 480 });
+  }
+  const tools = [[-9, -8], [9, -8], [9, 8], [-9, 8]];
+  const scenes = [
+    (x, y, t) => { // Understand: an eye looking around.
+      const half = 7.2 * (1 - (x / 13.5) ** 2), px = 4 * Math.sin(t * 1.3), py = 1.2 * Math.sin(t * .7);
+      if (Math.abs(x) <= 13.5 && Math.abs(Math.abs(y) - half) < .62) return 1;
+      const d = Math.hypot(x - px, y - py);
+      if (Math.abs(y) < half - .4 && d <= 4.6) return d <= 1.6 ? 0 : (Math.hypot(x - px - 1.6, y - py + 1.6) < .8 ? 2 : 1);
+      return 0;
+    },
+    (x, y, t) => { // Solve: four complete agent → tool → agent exchanges per stage.
+      const k = Math.floor(t / 1.3) % tools.length, f = (t / 1.3) % 1, [tx, ty] = tools[k];
+      const g = f < .4 ? f / .4 : f < .6 ? 1 : 1 - (f - .6) / .4;
+      if ((f < .4 || f > .6) && x === Math.round(tx * g * .78) && y === Math.round(ty * g * .78)) return 2;
+      for (let i = 0; i < tools.length; i++) {
+        const [qx, qy] = tools[i], dx = Math.abs(x - qx), dy = Math.abs(y - qy);
+        if (dx <= 2 && dy <= 2) {
+          if (i === k && f >= .4 && f <= .6) return 2;
+          if (dx === 2 || dy === 2) return 1;
+          return i === k && f > .6 && dx + dy === 0 ? 2 : 0;
+        }
+      }
+      const d = Math.abs(x) + Math.abs(y);
+      if (d <= 3) return d === 3 || d === 0 ? 1 : 0;
+      for (const [qx, qy] of tools) {
+        const u = (x * qx + y * qy) / (qx * qx + qy * qy);
+        if (u >= .22 && u <= .78 && Math.hypot(x - u * qx, y - u * qy) < .5 && d % 2 === 0) return 3;
+      }
+      return 0;
+    },
+    (x, y, t) => { // Evolve: a rotating double helix.
+      if (Math.abs(x) > 13) return 0;
+      const f = u => 6.5 * Math.sin(u * .3 + t * 1.8), front = Math.cos(x * .3 + t * 1.8) > 0;
+      const lo = Math.min(f(x - .5), f(x + .5)) - .55, hi = Math.max(f(x - .5), f(x + .5)) + .55;
+      if (y >= lo && y <= hi) return front ? 1 : 3;
+      if (-y >= lo && -y <= hi) return front ? 3 : 1;
+      if (x % 4 === 0 && Math.abs(f(x)) > 2.5 && Math.abs(y) < Math.abs(f(x)) - 1.2) return 3;
+      return 0;
+    }
+  ];
+  const colors = ["#c8dce6", GP.blue, GP.signal, GP.cyan];
+  let step = 0, previous = 0, elapsed = 0, previousTime = 0;
+  let visible = false, frame = 0, last = null, lastDraw = 0;
+  function draw() {
+    const width = canvas.getBoundingClientRect().width;
+    if (!width) return;
+    const size = Math.round(width * Math.min(devicePixelRatio || 1, 2));
+    if (canvas.width !== size || canvas.height !== size) canvas.width = canvas.height = size;
+    const cell = size / N, radius = cell * .34;
+    ctx.clearRect(0, 0, size, size);
+    for (const p of cells) {
+      const old = !reduced.matches && elapsed < p.delay;
+      const level = scenes[old ? previous : step](p.x, p.y, old ? previousTime : elapsed / 1000);
+      const x = (p.x + R + .5) * cell, y = (p.y + R + .5) * cell;
+      if (level === 1) {
+        ctx.fillStyle = GP.cyan; ctx.globalAlpha = .65;
+        ctx.beginPath(); ctx.arc(x + cell * .18, y + cell * .11, radius, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+      }
+      ctx.fillStyle = colors[level]; ctx.beginPath(); ctx.arc(x, y, level ? radius : radius * .76, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  function setStep(next) {
+    previous = step; previousTime = elapsed / 1000; step = next; elapsed = 0;
+    name.textContent = HERO_STAGES[step].name; line.textContent = HERO_STAGES[step].line;
+    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === step)));
+    draw();
+  }
+  function tick(now) {
+    frame = 0;
+    if (!canvas.isConnected) return;
+    elapsed += last === null ? 0 : Math.min(now - last, 120); last = now;
+    if (elapsed >= STEP_MS) setStep((step + 1) % scenes.length);
+    if (now - lastDraw >= 66) { draw(); lastDraw = now; }
+    frame = requestAnimationFrame(tick);
+  }
+  function playback() {
+    if (visible && !document.hidden && !reduced.matches) {
+      if (!frame) frame = requestAnimationFrame(tick);
+    } else {
+      cancelAnimationFrame(frame); frame = 0; last = null;
+    }
+  }
+  buttons.forEach((button, i) => button.addEventListener("click", () => { setStep(i); last = null; }));
+  new ResizeObserver(draw).observe(canvas);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; playback(); }).observe(canvas);
+  document.addEventListener("visibilitychange", playback);
+  reduced.addEventListener("change", () => { playback(); draw(); });
+  draw();
+}
 
 
 /* Organ map in a flat, warm illustration style (drawn for this prototype), no body outline */
@@ -172,8 +251,7 @@ const homeBody = () => `
           <h1 class="mis" aria-label="VITAgent"><span class="l1" aria-hidden="true"><span class="vita">VIT</span><span class="a">A</span>gent</span><span class="l2" aria-hidden="true"><span class="vita">VIT</span><span class="a">A</span>gent</span></h1>
           <p class="claim">Surgical agents for <mark>surgical understanding</mark>.</p>
         </div>
-        <div class="disc hero-case">${heroCase()}
-          <a class="sticker" href="${PAPER}">NeurIPS<br>2026 ✦<br>preprint<br>out</a></div>
+        ${heroConcept()}
       </div>
       <div class="vitals">
         <dl class="dict" aria-label="Where the name comes from"><div><dt>vīta</dt><dd><i>Latin, noun</i>life</dd></div><div><dt>agent</dt><dd><i>noun</i>one that perceives, decides and acts</dd></div></dl>
@@ -189,7 +267,7 @@ const homeBody = () => `
       <div class="cards">${ART.map((a, i) => `<article class="card" data-node="${a.id}"><canvas class="emb" data-emblem="${a.id}"${i === 0 ? ' data-on="blue"' : ""} aria-hidden="true"></canvas><h3><a class="go" href="${pageOf(a.id)}">${a.name}</a></h3>${a.meta ? `<p class="meta">${a.meta}</p>` : ""}<p>${a.desc}</p>
         ${a.relation ? `<div class="relation"><span>${a.relation[0]}</span> <a href="${pageOf(a.relation[1])}">${ART.find(x => x.id === a.relation[1]).name} →</a></div>` : ""}
         <div class="r">${resLinks(a)}</div></article>`).join("")}</div>
-      <figure class="sysw" aria-label="How the artifacts fit together. SurgAgentGym exposes the current task's visual input and access to the SurgWiki reference knowledge base. SurgAgent sends actions to the Gym and receives observations. SurgKnowBench evaluates on top of the Gym. Trajectories from the Gym feed SurgAgentEvolve, which produces the next version of SurgAgent." style="margin:72px 0 0"><svg id="gsystem" aria-hidden="true"></svg></figure>
+      <figure class="sysw" aria-label="How the artifacts fit together. SurgAgentGym exposes the current task's visual input and access to the SurgWiki reference knowledge base. SurgAgent sends actions to the Gym and receives observations. SurgKnowBench evaluates on top of the Gym. Trajectories from the Gym feed SurgAgentEvolve, which produces the next version of SurgAgent."><svg id="gsystem" aria-hidden="true"></svg></figure>
     </div></section>
     ${teamSection()}
     ${footer()}`;
@@ -197,7 +275,7 @@ const homeBody = () => `
 /* Home: renders into <div class="vG" id="root">. */
 function renderHome() {
   document.getElementById("root").innerHTML = homeBody();
-  vitals(); emblems(); systemMap(); teamFilter(); reveal();
+  heroAnimation(); vitals(); emblems(); systemMap(); teamFilter(); reveal();
 }
 /* About us: page hero, team, contact. */
 function renderAbout() {
@@ -418,16 +496,42 @@ function emblems() {
     }
 function systemMap() {
       const sys = document.getElementById("gsystem"); if (!sys) return; const NS = "http://www.w3.org/2000/svg";
-      sys.setAttribute("viewBox", "0 0 900 404");
+      const narrow = matchMedia("(max-width: 900px)");
       const Rg = [{ id: "bench", x: 0, y: 0, w: 520, h: 68, name: "SurgKnowBench" }, { id: "gym", x: 0, y: 120, w: 520, h: 228, name: "SurgAgentGym", room: true }, { id: "video", x: 24, y: 200, w: 224, h: 124, name: "Task visual input", minor: true }, { id: "wiki", x: 272, y: 200, w: 224, h: 124, name: "SurgWiki" }, { id: "agent", x: 680, y: 144, w: 220, h: 96, name: "SurgAgent" }, { id: "evolve", x: 680, y: 320, w: 220, h: 84, name: "SurgAgentEvolve" }];
       const E = [{ d: "M680 176 H520", label: "actions", lx: 552, ly: 164 }, { d: "M520 212 H680", label: "observations", lx: 552, ly: 236 }, { d: "M260 120 V68", label: "" }, { d: "M260 348 V362 H680", label: "trajectories", lx: 290, ly: 388, live: true }, { d: "M790 320 V240", label: "next version", lx: 804, ly: 284 }];
-      let html = `<defs><pattern id="gpd" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.25" class="pd"/></pattern><pattern id="gpdm" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.25" class="pdm"/></pattern><pattern id="gpdh" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.5" class="pdh"/></pattern></defs>`;
-      Rg.forEach(r => { html += `<g class="reg${r.room ? " room" : ""}${r.minor ? " minor" : ""}" data-r="${r.id}"><rect class="base" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="6"/><rect class="tex" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="6"/><text class="rn" x="${r.x + 20}" y="${r.y + 36}">${r.name}</text></g>`; });
-      E.forEach((e, i) => { html += `<path id="gsx${i}" class="edge" d="${e.d}"/>` + (e.label ? `<text class="el" x="${e.lx}" y="${e.ly}">${e.label}</text>` : ""); });
-      sys.innerHTML = html + `<g id="gpk"></g>`;
-      const pk = sys.querySelector("#gpk"), packets = [], GAP = 10;
-      E.forEach((e, i) => { const path = sys.querySelector("#gsx" + i), Lp = path.getTotalLength(), n = Math.floor(Lp / GAP / 5) * 5; for (let k = 0; k < n; k += 5) { const c = document.createElementNS(NS, "circle"); c.setAttribute("r", "3.6"); c.setAttribute("class", "pk" + (e.live ? " live" : "")); pk.appendChild(c); packets.push({ c, path, n, k }); } });
-      const place = () => packets.forEach(p => { const pt = p.path.getPointAtLength((p.k % p.n) * GAP); p.c.setAttribute("cx", pt.x); p.c.setAttribute("cy", pt.y); }); place();
+      // Stack the same nodes on phones; route trajectories around the Agent.
+      const narrowBoxes = {
+        bench: { x: 32, y: 8, w: 312, h: 64 },
+        gym: { x: 32, y: 128, w: 312, h: 264 },
+        video: { x: 52, y: 192, w: 272, h: 72 },
+        wiki: { x: 52, y: 288, w: 272, h: 72 },
+        agent: { x: 72, y: 492, w: 272, h: 80 },
+        evolve: { x: 72, y: 692, w: 272, h: 80 }
+      };
+      const narrowEdges = [
+        { d: "M148 492 V392", lx: 136, ly: 448, anchor: "end" },
+        { d: "M228 392 V492", lx: 240, ly: 448 },
+        { d: "M188 128 V72" },
+        { d: "M32 376 H8 V732 H72", lx: 32, ly: 582, anchor: "middle", rotate: -90 },
+        { d: "M208 692 V572", lx: 220, ly: 636 }
+      ];
+      const packets = [], GAP = 10;
+      const place = () => packets.forEach(p => { const pt = p.path.getPointAtLength((p.k % p.n) * GAP); p.c.setAttribute("cx", pt.x); p.c.setAttribute("cy", pt.y); });
+      const render = () => {
+        sys.setAttribute("viewBox", narrow.matches ? "0 0 360 784" : "0 0 900 404");
+        const regions = Rg.map(r => narrow.matches ? { ...r, ...narrowBoxes[r.id] } : r);
+        const edges = E.map((e, i) => narrow.matches ? { ...e, ...narrowEdges[i] } : e);
+        let html = `<defs><pattern id="gpd" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.25" class="pd"/></pattern><pattern id="gpdm" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.25" class="pdm"/></pattern><pattern id="gpdh" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.5" class="pdh"/></pattern></defs>`;
+        regions.forEach(r => { html += `<g class="reg${r.room ? " room" : ""}${r.minor ? " minor" : ""}" data-r="${r.id}"><rect class="base" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="6"/><rect class="tex" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="6"/><text class="rn" x="${r.x + 20}" y="${r.y + 36}">${r.name}</text></g>`; });
+        edges.forEach((e, i) => { html += `<path id="gsx${i}" class="edge" d="${e.d}"/>` + (e.label ? `<text class="el" x="${e.lx}" y="${e.ly}" text-anchor="${e.anchor || "start"}"${e.rotate ? ` transform="rotate(${e.rotate} ${e.lx} ${e.ly})"` : ""}>${e.label}</text>` : ""); });
+        sys.innerHTML = html + `<g id="gpk"></g>`;
+        const pk = sys.querySelector("#gpk");
+        packets.length = 0;
+        edges.forEach((e, i) => { const path = sys.querySelector("#gsx" + i), Lp = path.getTotalLength(), n = Math.floor(Lp / GAP / 5) * 5; for (let k = 0; k < n; k += 5) { const c = document.createElementNS(NS, "circle"); c.setAttribute("r", "3.6"); c.setAttribute("class", "pk" + (e.live ? " live" : "")); pk.appendChild(c); packets.push({ c, path, n, k }); } });
+        place();
+      };
+      render();
+      narrow.addEventListener("change", render);
       let vis = false, last = 0; new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(sys);
       const step = now => { if (!alive()) return; if (vis && now - last > 140) { packets.forEach(p => p.k++); place(); last = now; } requestAnimationFrame(step); };
       if (!still) requestAnimationFrame(step);
