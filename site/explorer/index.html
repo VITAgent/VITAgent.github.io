@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta name="description" content="Replay how our surgical agents work through real cases, step by step: Agent v1, the benchmark harness, and Agent v2, which evolves its own skills.">
+  <meta name="description" content="Replay how our surgical agents work through real cases, step by step: Agent v0, the benchmark harness; Agent v1, the new harness; and Agent v2, which evolves its own skills.">
   <title>Explorer · VITAgent</title>
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,13 +36,17 @@
   <main id="main">
     <div class="wrap">
       <div class="ver" role="tablist" aria-label="Agent version">
-        <button type="button" role="tab" data-ver="v1" aria-selected="false">
-          <b>Agent v1</b><span>Benchmark harness</span>
+        <button type="button" role="tab" data-ver="v0" aria-selected="false">
+          <b>Agent v0</b><span>Benchmark harness</span>
           <small>16 vision-language backbones with perceive and retrieve tools, on the 952 hardest SurgKnowBench cases.</small>
+        </button>
+        <button type="button" role="tab" data-ver="v1" aria-selected="false">
+          <b>Agent v1</b><span>New harness</span>
+          <small>Qwen3.6-27B with native tool calls: detect regions, zoom, view more frames, retrieve and web search.</small>
         </button>
         <button type="button" role="tab" data-ver="v2" aria-selected="true">
           <b>Agent v2</b><span>Evolution</span>
-          <small>Qwen3.6-27B with skills learned from its own past trajectories. Compare each case before and after evolution.</small>
+          <small>Agent v1 plus skills learned from its own past trajectories. Compare each case with Agent v1.</small>
         </button>
       </div>
       <div class="bar" id="bar" aria-label="Filters"></div>

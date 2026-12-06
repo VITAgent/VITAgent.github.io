@@ -17,7 +17,7 @@
 .xp-page :focus-visible { outline: 2px solid var(--c1); outline-offset: 2px; }
 
 /* agent version switch */
-.ver { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 16px; }
+.ver { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 16px; }
 .ver button { all: unset; box-sizing: border-box; cursor: pointer; display: block; padding: 14px 18px; border: 1.5px solid var(--line); border-radius: 8px; background: #fff; }
 .ver b { font-size: 18px; font-weight: 700; }
 .ver span { margin-left: 8px; font-size: 14px; color: var(--mut); }

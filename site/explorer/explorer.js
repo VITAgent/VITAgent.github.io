@@ -1,6 +1,7 @@
 /* VITAgent Explorer: step-by-step replays of our surgical agents. Plain JS, no build step.
-   Agent v1 (benchmark harness): data/index.json, data/runs/<cond>__<model>.json, data/stage1/<model>.json.
-   Agent v2 (evolution):          data/v2.json, data/runs/V2__final.json, data/runs/V2__initial.json. */
+   Agent v0 (benchmark harness): data/index.json, data/runs/<cond>__<model>.json, data/stage1/<model>.json.
+   Agent v1 (new harness):       data/v2.json, data/runs/V2__initial.json (round 0 of the evolution run).
+   Agent v2 (evolution):         data/v2.json, data/runs/V2__final.json (its last round). */
 (() => {
 "use strict";
 
@@ -46,35 +47,37 @@ const REJ = { budget: "Budget exhausted", near_duplicate: "Near-duplicate query"
 
 /* ---------------------------------------------------------------- state */
 const S = {
-  ver: "v2", v1: null, v2: null, ep: {}, runC: {}, s1C: {},
-  cond: "C2", model: "qwen3_vl_32b_instruct", vs1: "S1", vs2: "V2__initial",
+  ver: "v2", P: null, E: null, ep: {}, runC: {}, s1C: {},
+  cond: "C2", model: "qwen3_vl_32b_instruct", vs0: "S1", vsH: "", vsE: "V2__initial",
   cell: "", outcome: "", tool: "", q: "",
   id: null, step: 0, cur: null, curKey: null, list: [],
   playing: false, timer: 0, speed: 1, view: "steps", overlay: true, trueColour: false, fsel: null
 };
-const ix = () => S.ver === "v1" ? S.v1 : S.v2;
-const has1 = (c, m) => !!(S.v1 && S.v1.runs.some(r => r.key === `${c}__${m}`));
-const mName = t => ((S.v1 && S.v1.models.find(m => m.tag === t)) || {}).name || t;
+const isP = () => S.ver === "v0";
+const ix = () => isP() ? S.P : S.E;
+const has1 = (c, m) => !!(S.P && S.P.runs.some(r => r.key === `${c}__${m}`));
+const mName = t => ((S.P && S.P.models.find(m => m.tag === t)) || {}).name || t;
 const COND = { C2: "perceive + retrieve", C1: "perceive only", C2R: "retrieve only" };
-const dsName = d => (S.v1 && S.v1.datasets[d]) || { cholec80: "Cholec80", cholect50: "CholecT50", "cholec80-CVS": "Cholec80-CVS", multibypass140: "MultiBypass140", autolaparo: "AutoLaparo", grasp: "GraSP", cataracts: "CATARACTS", pitvis: "PitVis", heichole: "HeiChole", heico: "HeiCo", "cataract-101": "Cataract-101" }[d] || d;
+const dsName = d => (S.P && S.P.datasets[d]) || { cholec80: "Cholec80", cholect50: "CholecT50", "cholec80-CVS": "Cholec80-CVS", multibypass140: "MultiBypass140", autolaparo: "AutoLaparo", grasp: "GraSP", cataracts: "CATARACTS", pitvis: "PitVis", heichole: "HeiChole", heico: "HeiCo", "cataract-101": "Cataract-101" }[d] || d;
 const TNAME = { tool_detection: "Tool detection", triplet_detection: "Triplet detection", tool_localization: "Tool localization", phase_recognition: "Phase recognition", action_recognition: "Action recognition", cvs_assessment: "CVS assessment", skill_assessment: "Skill assessment" };
 const tName = t => TNAME[t] || t;
-const runKey = () => S.ver === "v1" ? `${S.cond}__${S.model}` : "V2__final";
+const runKey = () => isP() ? `${S.cond}__${S.model}` : S.ver === "v1" ? "V2__initial" : "V2__final";
 const sums = k => ((ix() && ix().summaries) || {})[k] || {};
-const runLabel = () => S.ver === "v1" ? `${mName(S.model)} · ${COND[S.cond]}` : "Agent v2 · after evolution";
-const ftier = () => S.ver === "v2" ? "m" : "f";
+const runLabel = () => isP() ? `${mName(S.model)} · ${COND[S.cond]}` : S.ver === "v1" ? "Agent v1 · new harness" : "Agent v2 · evolution";
+const ftier = () => isP() ? "f" : "m";
 
 function cmp() {
-  if (S.ver === "v2") return S.vs2 ? { kind: "run", key: S.vs2, label: "Agent v2 · before evolution", short: "before evolution" } : null;
-  const c = S.vs1;
-  if (!c || !S.v1) return null;
-  if (c === "S1") return S.v1.stage1[S.model] ? { kind: "s1", label: `${mName(S.model)} · no tools (Stage I)`, short: "no tools", model: S.model } : null;
+  if (S.ver === "v2") return S.vsE ? { kind: "run", key: "V2__initial", label: "Agent v1 · new harness", short: "v1" } : null;
+  if (S.ver === "v1") return S.vsH ? { kind: "run", key: "V2__final", label: "Agent v2 · evolution", short: "v2" } : null;
+  const c = S.vs0;
+  if (!c || !S.P) return null;
+  if (c === "S1") return S.P.stage1[S.model] ? { kind: "s1", label: `${mName(S.model)} · no tools (Stage I)`, short: "no tools", model: S.model } : null;
   if (c.startsWith("m:")) { const m = c.slice(2); return m !== S.model && has1(S.cond, m) ? { kind: "run", key: `${S.cond}__${m}`, label: `${mName(m)} · ${COND[S.cond]}`, short: mName(m) } : null; }
   return c !== S.cond && has1(c, S.model) ? { kind: "run", key: `${c}__${S.model}`, label: `${mName(S.model)} · ${COND[c]}`, short: COND[c] } : null;
 }
 function cmpRow(b, id) {
   if (!b) return null;
-  if (b.kind === "s1") { const r = (S.v1.stage1[b.model] || {})[id]; return r ? [r[0], r[1], "", ""] : null; }
+  if (b.kind === "s1") { const r = (S.P.stage1[b.model] || {})[id]; return r ? [r[0], r[1], "", ""] : null; }
   return sums(b.key)[id] || null;
 }
 const dScore = (a, r) => (a && a[1] != null ? a[1] : 0) - (r && r[1] != null ? r[1] : 0);
@@ -82,7 +85,7 @@ const loadRun = k => (S.runC[k] = S.runC[k] || getJSON(`data/runs/${k}.json`));
 const loadS1 = m => (S.s1C[m] = S.s1C[m] || getJSON(`data/stage1/${m}.json`).catch(() => ({})));
 
 /* licence: frames from sources that may not be redistributed are left out of the public build */
-const sources = () => (S.v1 && S.v1.sources) || [];
+const sources = () => (S.P && S.P.sources) || [];
 const srcOf = k => sources().find(s => s.key === k) || { name: k || "source" };
 const gone = (src, ratio, cls = "", label = "") => `<span class="nofrm${cls ? " " + cls : ""}"${ratio ? ` style="aspect-ratio:${ratio}"` : ""} title="${esc(srcOf(src).name)} frames are not shown on this site (licence)."><span>${esc(label || srcOf(src).name)}${label ? "" : "<small>not shown (licence)</small>"}</span></span>`;
 
@@ -136,7 +139,7 @@ function labelsFrom(prompt) {
 }
 
 /* ---------------------------------------------------------------- episode facts */
-const isRB = ep => S.ver === "v1" && ep.ds === "autolaparo" && ep.task === "phase_recognition";
+const isRB = ep => isP() && ep.ds === "autolaparo" && ep.task === "phase_recognition";
 const rbc = on => on ? " rb" : "";
 function where(ep) {
   if (ep.variant && ep.task === "skill_assessment") return `${ep.video} · ${ep.variant}`;
@@ -146,8 +149,8 @@ function where(ep) {
 }
 function notes(ep, tr) {
   const c = [];
-  if (S.ver === "v1") {
-    const r = (S.v1.runs.find(x => x.key === runKey()) || {}), h = r.health || {};
+  if (isP()) {
+    const r = (S.P.runs.find(x => x.key === runKey()) || {}), h = r.health || {};
     const fl = (tr && tr.flags) || [];
     if (fl.includes("leak") || (h.eps_leak || 0) / (r.n || 1) > .3) c.push(`<b>Run fault</b>In this run the agent's first tool calls were often rejected as repeats or over budget, which only state carried over from other cases can cause, so its tools were largely unavailable.`);
     if (fl.includes("oom")) c.push(`<b>Run fault</b>Every perceive call in this case failed with a GPU out-of-memory error.`);
@@ -184,25 +187,28 @@ function cells() {
 function bar() {
   const b = cmp();
   let h = "";
-  if (S.ver === "v1") {
-    const models = S.v1.models.filter(m => has1(S.cond, m.tag));
+  if (isP()) {
+    const models = S.P.models.filter(m => has1(S.cond, m.tag));
     const conds = ["C2", "C1", "C2R"].filter(c => has1(c, S.model));
-    const others = S.v1.models.filter(m => m.tag !== S.model && has1(S.cond, m.tag));
+    const others = S.P.models.filter(m => m.tag !== S.model && has1(S.cond, m.tag));
     h += `<div class="fld"><label for="fModel">Backbone</label><select class="sel" id="fModel">${models.map(m => `<option value="${m.tag}"${m.tag === S.model ? " selected" : ""}>${esc(m.name)}</option>`).join("")}</select></div>`;
     h += `<div class="fld"><label for="fCond">Tools</label><select class="sel" id="fCond">${conds.map(c => `<option value="${c}"${c === S.cond ? " selected" : ""}>${COND[c]}</option>`).join("")}</select></div>`;
-    h += `<div class="fld"><label for="fVs">Compare with</label><select class="sel" id="fVs"><option value=""${S.vs1 ? "" : " selected"}>nothing</option>${S.v1.stage1[S.model] ? `<option value="S1"${S.vs1 === "S1" ? " selected" : ""}>same backbone, no tools</option>` : ""}${["C2", "C1", "C2R"].filter(c => c !== S.cond && has1(c, S.model)).map(c => `<option value="${c}"${S.vs1 === c ? " selected" : ""}>same backbone, ${COND[c]}</option>`).join("")}<optgroup label="another backbone">${others.map(m => `<option value="m:${m.tag}"${S.vs1 === "m:" + m.tag ? " selected" : ""}>${esc(m.name)}</option>`).join("")}</optgroup></select></div>`;
+    h += `<div class="fld"><label for="fVs">Compare with</label><select class="sel" id="fVs"><option value=""${S.vs0 ? "" : " selected"}>nothing</option>${S.P.stage1[S.model] ? `<option value="S1"${S.vs0 === "S1" ? " selected" : ""}>same backbone, no tools</option>` : ""}${["C2", "C1", "C2R"].filter(c => c !== S.cond && has1(c, S.model)).map(c => `<option value="${c}"${S.vs0 === c ? " selected" : ""}>same backbone, ${COND[c]}</option>`).join("")}<optgroup label="another backbone">${others.map(m => `<option value="m:${m.tag}"${S.vs0 === "m:" + m.tag ? " selected" : ""}>${esc(m.name)}</option>`).join("")}</optgroup></select></div>`;
   } else {
-    h += `<div class="fld"><label for="fVs">Compare with</label><select class="sel" id="fVs"><option value="V2__initial"${S.vs2 ? " selected" : ""}>before evolution</option><option value=""${S.vs2 ? "" : " selected"}>nothing</option></select></div>`;
+    const on = S.ver === "v2" ? S.vsE : S.vsH, other = S.ver === "v2" ? ["V2__initial", "Agent v1 · new harness"] : ["V2__final", "Agent v2 · evolution"];
+    h += `<div class="fld"><label for="fVs">Compare with</label><select class="sel" id="fVs"><option value="${other[0]}"${on ? " selected" : ""}>${other[1]}</option><option value=""${on ? "" : " selected"}>nothing</option></select></div>`;
   }
   h += `<div class="fld"><label for="fTask">Task</label><select class="sel" id="fTask"><option value="">all tasks</option>${cells().map(([d, t]) => `<option value="${d}/${t}"${S.cell === `${d}/${t}` ? " selected" : ""}>${esc(tName(t))} · ${esc(dsName(d))}</option>`).join("")}</select></div>`;
-  const toolOpts = S.ver === "v1" ? [["", "any"], ["P", "used perceive"], ["R", "used retrieve"], ["x", "had a rejected call"], ["0", "no tool call"]]
+  const toolOpts = isP() ? [["", "any"], ["P", "used perceive"], ["R", "used retrieve"], ["x", "had a rejected call"], ["0", "no tool call"]]
     : [["", "any"], ["K", "loaded a skill"], ["Z", "zoomed in"], ["D", "detected regions"], ["F", "viewed more frames"], ["R", "searched knowledge"], ["x", "had a rejected call"]];
   h += `<div class="fld"><label for="fTool">Steps</label><select class="sel" id="fTool">${toolOpts.map(([v, l]) => `<option value="${v}"${S.tool === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>`;
   h += `<div class="fld"><span class="l">Outcome</span>${seg([["", "all"], ["correct", "✓ correct"], ["wrong", "✗ not correct"], ["up", "▲ better"], ["down", "▼ worse"]], S.outcome, "outcome", b ? [] : ["up", "down"])}</div>`;
   h += `<div class="fld"><label for="fQ">Search</label><input class="qi" id="fQ" type="search" placeholder="video, label, id" value="${esc(S.q)}"></div>`;
-  if (S.ver === "v2" && S.v2) {
-    const t = S.v2.tasks, n = Object.values(t).reduce((a, x) => a + x.n_shown, 0), tot = Object.values(t).reduce((a, x) => a + x.n_val, 0);
-    h += `<p class="note">${n} of ${tot.toLocaleString("en")} validation cases, chosen so that cases evolution fixed, broke and left unchanged all appear. Same agent (Qwen3.6-27B), tools and cases before and after; only its skills and prompt changed, written by ${esc(S.v2.agent.evolver)} from earlier trajectories. One sampled run per case, so a single case can also change by chance.</p>`;
+  if (!isP() && S.E) {
+    const t = S.E.tasks, n = Object.values(t).reduce((a, x) => a + x.n_shown, 0), tot = Object.values(t).reduce((a, x) => a + x.n_val, 0);
+    h += S.ver === "v1"
+      ? `<p class="note">Qwen3.6-27B in the new harness (native tool calls: detect regions, zoom, view frames, retrieve, web search), before any evolution. The same ${n} validation cases as Agent v2, out of ${tot.toLocaleString("en")}.</p>`
+      : `<p class="note">Agent v1 plus the skills and prompt sections that ${esc(S.E.agent.evolver)} wrote from its earlier trajectories; same agent, tools and cases. ${n} of ${tot.toLocaleString("en")} validation cases, chosen so that cases evolution fixed, broke and left unchanged all appear. One sampled run per case, so a single case can also change by chance.</p>`;
   }
   $("#bar").innerHTML = h;
   $("#fQ").addEventListener("input", e => { clearTimeout(S.qt); S.qt = setTimeout(() => { S.q = e.target.value.trim(); refresh(true); }, 220); });
@@ -245,9 +251,9 @@ function markList() {
   if (on) { const L = $("#list"), r = on.getBoundingClientRect(), lr = L.getBoundingClientRect(); if (r.top < lr.top || r.bottom > lr.bottom) L.scrollTop += r.top - lr.top - lr.height / 3; }
 }
 function normalize() {
-  if (S.ver === "v1") {
-    if (!has1(S.cond, S.model)) { const r = S.v1.runs.find(x => x.cond === S.cond) || S.v1.runs[0]; S.cond = r.cond; S.model = r.model; }
-    if (S.vs1 && !cmp()) S.vs1 = S.v1.stage1[S.model] ? "S1" : "";
+  if (isP()) {
+    if (!has1(S.cond, S.model)) { const r = S.P.runs.find(x => x.cond === S.cond) || S.P.runs[0]; S.cond = r.cond; S.model = r.model; }
+    if (S.vs0 && !cmp()) S.vs0 = S.P.stage1[S.model] ? "S1" : "";
   }
   if (S.cell && !cells().some(([d, t]) => `${d}/${t}` === S.cell)) S.cell = "";
   if (!cmp()) { if (S.outcome === "up" || S.outcome === "down") S.outcome = ""; if (S.view === "side") S.view = "steps"; }
@@ -268,7 +274,7 @@ async function openEpisode(id, step = 0) {
   $("#ep").classList.add("loading");
   let run, s1, bRun;
   try {
-    [run, s1, bRun] = await Promise.all([loadRun(k), S.ver === "v1" ? loadS1(S.model) : null, b ? (b.kind === "run" ? loadRun(b.key) : loadS1(b.model)) : null]);
+    [run, s1, bRun] = await Promise.all([loadRun(k), isP() ? loadS1(S.model) : null, b ? (b.kind === "run" ? loadRun(b.key) : loadS1(b.model)) : null]);
   } catch (err) { $("#ep").classList.remove("loading"); $("#ep").innerHTML = `<p class="empty">Could not load this run: ${esc(err.message)}</p>`; return; }
   if (S.id !== id) return;
   const tr = run.episodes[id];
@@ -282,12 +288,12 @@ async function openEpisode(id, step = 0) {
 function renderEpisode() {
   const { ep, tr, b, bTr, s1 } = S.cur;
   const third = b ? (b.kind === "run" ? { lab: b.label, v: bTr ? predOf(bTr, ep) : null, sc: bTr && bTr.score, none: !bTr }
-    : { lab: b.label, v: s1 ? (ep.task === "tool_localization" ? s1.boxes : s1.pred) : null, sc: (() => { const r = (S.v1.stage1[S.model] || {})[ep.id]; return r ? { v: r[0], s: r[1] } : null; })(), none: !s1 }) : null;
+    : { lab: b.label, v: s1 ? (ep.task === "tool_localization" ? s1.boxes : s1.pred) : null, sc: (() => { const r = (S.P.stage1[S.model] || {})[ep.id]; return r ? { v: r[0], s: r[1] } : null; })(), none: !s1 }) : null;
   const fm = ep.frames_meta || [];
   const sub = ep.interval ? `${clock(ep.interval[0])}–${clock(ep.interval[1])} · ${ep.frames.length} frame${ep.frames.length > 1 ? "s" : ""}` : `${fm[0] && fm[0].t != null ? clock(fm[0].t) : `frame ${fm[0] ? fm[0].i : "?"}`}`;
   let others = "";
-  if (S.ver === "v1") {
-    const ms = S.v1.models.filter(m => has1(S.cond, m.tag));
+  if (isP()) {
+    const ms = S.P.models.filter(m => has1(S.cond, m.tag));
     const n = ms.filter(m => (sums(`${S.cond}__${m.tag}`)[ep.id] || [])[0] === "correct").length;
     others = `<details class="others"${S.othersOpen ? " open" : ""}><summary>${n} of ${ms.length} backbones got this case right</summary><div class="oc">${ms.map(m => { const r = sums(`${S.cond}__${m.tag}`)[ep.id]; return `<button type="button" data-model="${m.tag}"${m.tag === S.model ? ' aria-current="true"' : ""}>${dot(r && r[0], true)}${esc(m.name)}</button>`; }).join("")}</div></details>`;
   }
@@ -404,7 +410,7 @@ function taskView(ep, tr) {
     ${n > 1 ? `<div class="strip${rbc(isRB(ep))}">${ep.thumbs.map((t, j) => `<button type="button" data-fsel="${j}" aria-pressed="${j === k}" aria-label="frame ${j + 1}">${t ? `<img src="${img("t", t)}" alt="">` : gone(ep.ds, null, "", " ")}<span>${j + 1}</span></button>`).join("")}</div>` : ""}
     ${labels ? `<p class="vk" style="margin-top:14px">answer from ${labels.length} labels</p><div class="chipset">${labels.map(l => `<span class="lab">${esc(l)}</span>`).join("")}</div>` : ""}
     <details class="pr"><summary>Question as the agent read it</summary><pre class="stage-pre">${esc(P)}</pre></details>
-    ${sys ? `<details class="pr"><summary>System prompt${S.ver === "v2" ? (S.curKey === "V2__final" ? ", after evolution" : "") : ""}</summary><pre class="stage-pre">${esc(sys)}</pre></details>` : ""}`;
+    ${sys ? `<details class="pr"><summary>System prompt${S.ver === "v2" ? ", after evolution" : ""}</summary><pre class="stage-pre">${esc(sys)}</pre></details>` : ""}`;
 }
 function stepView(ep, tr, s, i) {
   const o = s.obs || {}, t = toolOf(s);
@@ -433,7 +439,7 @@ function stepView(ep, tr, s, i) {
         <figure class="frm">${x.crop ? `<img src="${img("z", x.crop)}" alt="enlarged part" data-zoom="${img("z", x.crop)}" data-cap="${esc(x.said || "")}">` : gone(ep.ds, ep.aspect)}</figure></div><p class="cap">${esc(x.said || "")}${o.target ? ` · looking for: ${esc(o.target)}` : ""}</p>`).join("")}`;
     }
     case "skill": {
-      const sk = ((S.v2 && S.v2.skills[ep.task]) || []).find(x => x.name === o.name);
+      const sk = ((S.E && S.E.skills[ep.task]) || []).find(x => x.name === o.name);
       if (!sk) return `${head}<div class="skill"><h4>${esc(o.name)}</h4></div>`;
       return `${head}<div class="skill"><h4>${esc(sk.name)}</h4><p class="sd">${esc(sk.desc || "")}</p><div class="skill-body">${md(sk.body)}</div>
         ${(sk.figures || []).length ? `<div class="grid">${sk.figures.map(f => `<figure>${f.img ? `<img src="${img("m", f.img)}" alt="" loading="lazy" data-zoom="${img("m", f.img)}" data-cap="${esc(f.caption || "")}">` : gone(f.src, null, "wide", "figure not shown (licence)")}<figcaption>${esc(f.caption || "")}</figcaption></figure>`).join("")}</div>` : ""}</div>
@@ -527,7 +533,7 @@ function side() {
   };
   let right;
   if (b.kind === "s1") {
-    const a = S.cur.s1, r = (S.v1.stage1[b.model] || {})[ep.id];
+    const a = S.cur.s1, r = (S.P.stage1[b.model] || {})[ep.id];
     right = `<div class="sc"><div class="sc-h"><b>${esc(b.label)}</b>${r ? pill({ v: r[0], s: r[1] }) : ""}<small>one direct answer, no tools</small></div>${a && a.why ? `<ol class="trs"><li class="stp" style="--tc:var(--ink)"><div class="stp-h"><span class="tn">reasoning</span></div><div class="stp-b">${clampP(a.why, 400)}</div></li></ol>` : `<p class="note">no reasoning logged</p>`}<div class="sc-out"><span class="l">final answer</span>${a ? ansHTML(ep, ep.task === "tool_localization" ? a.boxes : a.pred, ep.gt) : `<span class="na">not available</span>`}</div></div>`;
   } else right = col(b.label, bTr);
   $("#body").className = "side";
@@ -565,7 +571,7 @@ function nextEp(d) {
 function writeHash() {
   const p = new URLSearchParams();
   p.set("agent", S.ver);
-  if (S.ver === "v1") { p.set("run", `${S.cond}/${S.model}`); p.set("vs", S.vs1 || "none"); } else p.set("vs", S.vs2 ? "before" : "none");
+  if (isP()) { p.set("run", `${S.cond}/${S.model}`); p.set("vs", S.vs0 || "none"); } else p.set("vs", (S.ver === "v2" ? S.vsE : S.vsH) ? "on" : "none");
   if (S.cell) p.set("task", S.cell);
   if (S.id) { p.set("case", S.id); p.set("step", S.step); }
   if (S.view === "side") p.set("view", "side");
@@ -573,10 +579,10 @@ function writeHash() {
 }
 function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
-  if (p.get("agent") === "v1" || p.get("agent") === "v2") S.ver = p.get("agent");
+  if (["v0", "v1", "v2"].includes(p.get("agent"))) S.ver = p.get("agent");
   const run = p.get("run"); if (run) { const [c, m] = run.split("/"); S.cond = c || S.cond; S.model = m || S.model; }
   const vs = p.get("vs");
-  if (vs) { if (S.ver === "v1") S.vs1 = vs === "none" ? "" : vs; else S.vs2 = vs === "none" ? "" : "V2__initial"; }
+  if (vs) { if (isP()) S.vs0 = vs === "none" ? "" : vs; else if (S.ver === "v2") S.vsE = vs === "none" ? "" : "V2__initial"; else S.vsH = vs === "none" ? "" : "V2__final"; }
   if (p.get("task")) S.cell = p.get("task");
   if (p.get("view") === "side") S.view = "side";
   S.id = p.get("case"); S.step = +p.get("step") || 0;
@@ -588,7 +594,7 @@ async function setVersion(v, keepId = false) {
   pause();
   S.ver = v;
   $$(".ver button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.ver === v)));
-  if (!ix()) { $("#ep").innerHTML = `<p class="empty">Loading…</p>`; await (v === "v1" ? loadV1() : loadV2()); }
+  if (!ix()) { $("#ep").innerHTML = `<p class="empty">Loading…</p>`; await (v === "v0" ? loadP() : loadE()); }
   if (!keepId) { S.id = null; S.cell = ""; S.outcome = ""; S.tool = ""; S.q = ""; S.view = "steps"; }
   await refresh(keepId);
 }
@@ -625,7 +631,7 @@ function wire() {
     const id = ev.target.id, v = ev.target.value;
     if (id === "fModel") { S.model = v; refresh(true); }
     else if (id === "fCond") { S.cond = v; refresh(true); }
-    else if (id === "fVs") { if (S.ver === "v1") S.vs1 = v; else S.vs2 = v; if (!v) S.view = "steps"; refresh(true); }
+    else if (id === "fVs") { if (isP()) S.vs0 = v; else if (S.ver === "v2") S.vsE = v; else S.vsH = v; if (!v) S.view = "steps"; refresh(true); }
     else if (id === "fTask") { S.cell = v; refresh(true); }
     else if (id === "fTool") { S.tool = v; refresh(true); }
   });
@@ -649,7 +655,7 @@ function wire() {
 
 /* ---------------------------------------------------------------- frames and licences */
 function credits() {
-  const src = sources(), used2 = new Set(((S.v2 && S.v2.sources) || []).map(s => s.key));
+  const src = sources(), used2 = new Set(((S.E && S.E.sources) || []).map(s => s.key));
   if (!src.length) return;
   const name = s => s.home ? `<a href="${esc(s.home)}">${esc(s.name)}</a>` : esc(s.name);
   const lic = s => s.licence_url ? `<a href="${esc(s.licence_url)}">${esc(s.licence)}</a>` : esc(s.licence);
@@ -662,26 +668,26 @@ function credits() {
 
 /* ---------------------------------------------------------------- boot */
 function index(list) { list.forEach(e => { S.ep[e.id] = e; }); }
-async function loadV1() { if (!S.v1) { S.v1 = await getJSON("data/index.json"); index(S.v1.episodes); credits(); } return S.v1; }
-async function loadV2() {
-  if (!S.v2) {
-    S.v2 = await getJSON("data/v2.json");
-    index(S.v2.episodes);
+async function loadP() { if (!S.P) { S.P = await getJSON("data/index.json"); index(S.P.episodes); credits(); } return S.P; }
+async function loadE() {
+  if (!S.E) {
+    S.E = await getJSON("data/v2.json");
+    index(S.E.episodes);
   }
-  return S.v2;
+  return S.E;
 }
 async function boot() {
   const deep = readHash();
   wire();
-  try { await (S.ver === "v1" ? loadV1() : loadV2()); }
+  try { await (isP() ? loadP() : loadE()); }
   catch (e) { $("#ep").innerHTML = `<p class="empty">Could not load the data (${esc(e.message)}).</p>`; return; }
   $$(".ver button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.ver === S.ver)));
-  $("#fine").innerHTML = `Agent v1: the archived Stage II runs of <a href="https://arxiv.org/abs/2611.11437">arXiv:2611.11437</a> on SurgKnowBench-Hard. Agent v2: validation rollouts of SurgAgentEvolve. A case counts as correct by exact match, set F1, IoU ≥ 0.5 or per-criterion agreement; these per-case scores guide browsing only. Code: <a href="https://github.com/VITAgent/SurgAgent">github.com/VITAgent/SurgAgent</a>.`;
+  $("#fine").innerHTML = `Agent v0: the archived Stage II runs of <a href="https://arxiv.org/abs/2611.11437">arXiv:2611.11437</a> on SurgKnowBench-Hard. Agents v1 and v2: validation rollouts of SurgAgentEvolve, before and after evolution. A case counts as correct by exact match, set F1, IoU ≥ 0.5 or per-criterion agreement; these per-case scores guide browsing only. Code: <a href="https://github.com/VITAgent/SurgAgent">github.com/VITAgent/SurgAgent</a>.`;
   const wantStep = S.step;
   await refresh(true);
   if (deep && S.cur && S.id) { seek(clamp(wantStep, 0, S.cur.tr.steps.length)); $("#app").scrollIntoView(); }
-  /* the licence table needs the v1 index; fetch it after the first case is shown */
-  loadV1().catch(() => {});
+  /* the licence table needs the v0 index; fetch it after the first case is shown */
+  loadP().catch(() => {});
 }
 boot();
 })();
