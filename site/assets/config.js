@@ -6,12 +6,12 @@ window.VITAGENT = {
   contact: "gengyuanmax@gmail.com",
 
   links: {
-    "gym.code": null,
+    "gym.code": "https://github.com/VITAgent/SurgAgent",
     "bench.paper": "https://arxiv.org/abs/2611.11437",
-    "bench.code": null,
+    "bench.code": "https://github.com/VITAgent/SurgAgent",
     "bench.viewer": null,
-    "wiki.code": null,
-    "agent.code": null,
+    "wiki.code": "https://github.com/VITAgent/SurgAgent",
+    "agent.code": "https://github.com/VITAgent/SurgAgent",
     "evolve.paper": null
   },
 
