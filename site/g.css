@@ -66,12 +66,27 @@ body { margin: 0; background: #f3f6f7; color: #0c1f33; font: 400 16px/1.6 "Space
 .vG footer { background: var(--c1); color: #fff; padding: 64px 0 120px; position: relative; overflow: hidden; }
 .vG footer .big { font: 800 clamp(80px, 18vw, 260px)/.8 "Bricolage Grotesque"; letter-spacing: -.06em; color: var(--c2); mix-blend-mode: multiply; margin: 0 0 32px; }
 .vG footer small { display: block; opacity: .75; margin-top: 10px; font-size: 12px; }
-/* hero: redrawn real case */
-.vG .disc .hv { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.vG .hv .det { opacity: 0; transform-box: fill-box; transform-origin: center; animation: detIn 6s var(--d) infinite; }
-@keyframes detIn { 0% { opacity: 0; transform: scale(.85); } 6% { opacity: 1; transform: none; } 82% { opacity: 1; } 94%, 100% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .vG .hv .det { opacity: 1 !important; } }
-.vG .disc.hero-case .sticker { top: auto; bottom: -4%; right: -4%; }
+/* Home concept: the legacy dot matrix in the current blue/cyan print style. */
+.vG .hero-concept { width: 100%; max-width: 440px; min-width: 0; margin: 0 auto; }
+.vG .hero-matrix-disc { position: relative; aspect-ratio: 1; border: 2px solid var(--ink); border-radius: 50%; background: #e4f1f4; margin: 8px 8px 24px; }
+.vG .hero-matrix-disc::before { content: ""; position: absolute; inset: 3px -5px -5px 3px; border: 2px solid var(--c2); border-radius: 50%; opacity: .6; pointer-events: none; }
+.vG #hero-matrix { position: absolute; inset: 7%; width: 86%; height: 86%; display: block; }
+.vG .hero-concept .sticker { top: auto; right: -7px; bottom: -4px; width: 88px; height: 88px; font-size: 10px; line-height: 1.3; letter-spacing: .025em; animation: none; transform: rotate(12deg); }
+.vG .hero-concept .sticker:focus-visible { outline: 3px solid var(--c1); outline-offset: 4px; }
+.vG .hero-caption { padding: 0 8px; }
+.vG .hero-stage-name { margin: 0; font: 800 34px/1.12 "Bricolage Grotesque", sans-serif; letter-spacing: -.035em; text-transform: none; }
+.vG .hero-stage-line { margin: 9px 0 12px; min-height: 46px; max-width: 33ch; font: 400 13px/1.65 "Space Mono", monospace; color: #4d6070; }
+.vG .hero-steps { display: flex; justify-content: center; gap: 4px; }
+.vG .hero-steps button { appearance: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.vG .hero-steps button::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: #c8dce6; }
+.vG .hero-steps button[aria-pressed="true"]::before { background: var(--c1); outline: 2px solid var(--c1); outline-offset: 5px; }
+.vG .hero-steps button:hover::before { background: var(--c1); }
+.vG .hero-steps button:focus-visible { outline: 2px solid var(--c1); outline-offset: 2px; }
+@media (max-width: 900px) { .vG .hero { gap: 40px; } }
+@media (max-width: 480px) {
+  .vG .hero-stage-name { font-size: 30px; }
+  .vG .hero-concept .sticker { width: 72px; height: 72px; font-size: 9px; }
+}
 /* overview: dictionary + dot-matrix vital trace (from the live site) */
 .vG .vitals { display: grid; grid-template-columns: 260px 1fr; gap: 48px; align-items: center; padding: 8px 0 72px; }
 .vG .dict { margin: 0; display: grid; gap: 22px; }
