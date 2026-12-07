@@ -8,7 +8,7 @@ const PAPER = L("bench.paper");
 const year = new Date().getFullYear();
 const ART = [
   { id: "bench", ic: "bench", name: "SurgKnowBench", kind: "benchmark", meta: "NeurIPS 2026", metaLong: "NeurIPS 2026, Evaluations and Datasets Track", desc: "The boundary of generalist models in surgery.", res: [["paper", "bench.paper"], ["code", "bench.code"]] },
-  { id: "gym", ic: "gym", name: "SurgAgentGym", kind: "environment", desc: "An interaction environment connecting surgical visual input, perception tools and SurgWiki.", relation: ["Knowledge from", "wiki"], res: [["code", "gym.code"]], metaLong: "NeurIPS 2026, Evaluations and Datasets Track", pageRes: [["paper", "bench.paper"], ["code", "gym.code"]] },
+  { id: "gym", ic: "gym", name: "SurgAgentGym", kind: "environment", desc: "An interaction environment connecting surgical visual input, a ToolBox of tools and SurgWiki.", relation: ["Knowledge from", "wiki"], res: [["code", "gym.code"]], metaLong: "NeurIPS 2026, Evaluations and Datasets Track", pageRes: [["paper", "bench.paper"], ["code", "gym.code"]] },
   { id: "wiki", ic: "wiki", name: "SurgWiki", kind: "knowledge base", desc: "A regulated, multimodal surgical knowledge base that agents consult through SurgAgentGym.", res: [["code", "wiki.code"]], pageRes: [["paper", "bench.paper"], ["code", "wiki.code"]] },
   { id: "agent", ic: "agent", name: "SurgAgent", kind: "agent replay", desc: "Follow InternVL3-14B as it inspects a test frame, retrieves a case image and locates a grasper tip.", pageDesc: "Generalist agents in SurgAgentGym.", res: [["code", "agent.code"]], pageRes: [["paper", "bench.paper"]] },
   { id: "evolve", ic: "evolve", name: "SurgAgentEvolve", heroTitle: "SurgAgent<wbr>Evolve", kind: "self-improvement", desc: "Exploring how agents can learn from their own trajectories.", metaLong: "Research preview · In development", res: [["paper", "evolve.paper"]], pageRes: [] }
@@ -284,7 +284,7 @@ const homeBody = () => `
 
 /* Home: renders into <div class="vG" id="root">. */
 function renderHome() {
-  document.getElementById("root").innerHTML = homeBody();
+  const root = document.getElementById("root"); root.classList.add("home"); root.innerHTML = homeBody();
   heroAnimation(); vitals(); emblems(); systemMap(); teamFilter(); reveal();
 }
 /* About us: page hero, team, contact. */
@@ -507,7 +507,7 @@ function emblems() {
 function systemMap() {
       const sys = document.getElementById("gsystem"); if (!sys) return; const NS = "http://www.w3.org/2000/svg";
       const narrow = matchMedia("(max-width: 900px)");
-      const Rg = [{ id: "bench", x: 0, y: 0, w: 520, h: 68, name: "SurgKnowBench" }, { id: "gym", x: 0, y: 120, w: 520, h: 228, name: "SurgAgentGym", room: true }, { id: "video", x: 24, y: 200, w: 224, h: 124, name: "ToolBox", minor: true }, { id: "wiki", x: 272, y: 200, w: 224, h: 124, name: "SurgWiki" }, { id: "agent", x: 680, y: 144, w: 220, h: 96, name: "SurgAgent" }, { id: "evolve", x: 680, y: 320, w: 220, h: 84, name: "SurgAgentEvolve" }];
+      const Rg = [{ id: "bench", x: 0, y: 0, w: 520, h: 68, name: "SurgKnowBench" }, { id: "gym", x: 0, y: 120, w: 520, h: 228, name: "SurgAgentGym", room: true }, { id: "video", x: 24, y: 200, w: 224, h: 124, name: "ToolBox" }, { id: "wiki", x: 272, y: 200, w: 224, h: 124, name: "SurgWiki" }, { id: "agent", x: 680, y: 144, w: 220, h: 96, name: "SurgAgent" }, { id: "evolve", x: 680, y: 320, w: 220, h: 84, name: "SurgAgentEvolve" }];
       const E = [{ d: "M680 176 H520", label: "actions", lx: 552, ly: 164 }, { d: "M520 212 H680", label: "observations", lx: 552, ly: 236 }, { d: "M260 120 V68", label: "" }, { d: "M260 348 V362 H680", label: "trajectories", lx: 290, ly: 388, live: true }, { d: "M790 320 V240", label: "next version", lx: 804, ly: 284 }];
       // Stack the same nodes on phones; route trajectories around the Agent.
       const narrowBoxes = {

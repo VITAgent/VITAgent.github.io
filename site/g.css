@@ -433,3 +433,25 @@ body { margin: 0; background: #f3f6f7; color: #0c1f33; font: 400 16px/1.6 "Space
 .vG .fund-logo { display: block; max-width: 240px; height: auto; margin: 14px 0 0; }
 .vG footer .fund-note { margin-top: 8px; font-size: 13px; opacity: .8; }
 @media (max-width: 900px) { .vG .fund { margin-top: 20px; box-shadow: 4px 4px 0 var(--c2); } }
+
+/* Home rhythm: tighter sections, a one-line name band, news cards of equal height */
+.vG.home section { padding: 56px 0 64px; }
+.vG.home section > .wrap > h2 { font-size: clamp(44px, 5.6vw, 80px); margin: 0 0 32px; }
+.vG.home .hero { padding: 48px 0 56px; }
+.vG.home .vitals { grid-template-columns: auto minmax(0, 1fr); gap: 48px; padding: 0 0 48px; }
+.vG.home .dict { grid-auto-flow: column; gap: 40px; }
+.vG.home .dict dt { font-size: 28px; }
+.vG.home .dict dd { margin-top: 6px; }
+.vG.home #gvitals { height: 84px; }
+.vG.home .path .num { font-size: 112px; }
+.vG.home .path h3 { margin-top: 14px; }
+.vG.home .news li { display: flex; flex-direction: column; align-items: flex-start; }
+.vG.home .news li p { margin: 0 0 12px; }
+.vG.home .news li > a { margin-top: auto; }
+.vG.home .card { min-height: 200px; }
+.vG.home .sysw { margin-top: 56px; }
+@media (max-width: 900px) {
+  .vG.home .vitals { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .vG.home .dict { grid-auto-flow: row; gap: 16px; }
+  .vG.home .path .num { font-size: 88px; }
+}
