@@ -715,10 +715,18 @@ async function setVersion(v, keepId = false) {
   pause();
   S.ver = v;
   $$(".ver button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.ver === v)));
+  spine();
   if (!ix()) { $("#ep").innerHTML = `<p class="empty">Loading…</p>`; await (v === "v0" ? loadP() : loadE()); }
   if (!keepId) { S.id = null; S.cell = ""; S.tk = ""; S.outcome = ""; S.tool = ""; S.q = ""; S.view = "steps"; }
   if (v === "v0") S.panel = "cases";
   await refresh(keepId);
+}
+/* the line from the chosen agent through the rule into the panel below: same x as the selected card */
+function spine() {
+  const b = $(".ver button[aria-selected=\"true\"]"), w = $("#main > .wrap");
+  if (!b || !w) return;
+  const r = b.getBoundingClientRect(), o = w.getBoundingClientRect();
+  w.style.setProperty("--vx", `${r.left + r.width / 2 - o.left}px`);
 }
 function zoomTo(src, cap, rb) {
   const d = $("#lb");
@@ -914,6 +922,7 @@ async function boot() {
   try { await (isP() ? loadP() : loadE()); }
   catch (e) { $("#ep").innerHTML = `<p class="empty">Could not load the data (${esc(e.message)}).</p>`; return; }
   $$(".ver button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.ver === S.ver)));
+  spine(); addEventListener("resize", spine);
   $("#fine").innerHTML = `Agent v0: the archived Stage II runs of our NeurIPS 2026 paper, <a href="https://arxiv.org/abs/2611.11437">arXiv:2611.11437</a>, on SurgKnowBench-Hard. Agents v1 and v2: validation rollouts of SurgAgentEvolve, before and after evolution. A case counts as correct by exact match, set F1, IoU ≥ 0.5 or per-criterion agreement; these per-case scores guide browsing only. Code: <a href="https://github.com/VITAgent/SurgAgent">github.com/VITAgent/SurgAgent</a>.`;
   const wantStep = S.step;
   await refresh(true);
