@@ -1,6 +1,7 @@
 .vG.agent-page { overflow-x: clip; }
 .agent-page :focus-visible { outline: 3px solid var(--c1); outline-offset: 3px; }
 .agent-page main > section, #agent-replay { scroll-margin-top: 24px; }
+.vG.agent-page .comparison-intro { max-width: none; }
 .case-input {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: start; gap: 18px 24px; margin-top: 28px; padding: 24px;
