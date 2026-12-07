@@ -61,14 +61,29 @@ const COND = { C2: "perceive + retrieve", C1: "perceive only", C2R: "retrieve on
 const dsName = d => (S.P && S.P.datasets[d]) || { cholec80: "Cholec80", cholect50: "CholecT50", "cholec80-CVS": "Cholec80-CVS", multibypass140: "MultiBypass140", autolaparo: "AutoLaparo", grasp: "GraSP", cataracts: "CATARACTS", pitvis: "PitVis", heichole: "HeiChole", heico: "HeiCo", "cataract-101": "Cataract-101" }[d] || d;
 const TNAME = { tool_detection: "Tool detection", triplet_detection: "Triplet detection", tool_localization: "Tool localization", phase_recognition: "Phase recognition", action_recognition: "Action recognition", cvs_assessment: "CVS assessment", skill_assessment: "Skill assessment" };
 const tName = t => TNAME[t] || t;
+const TSHORT = { tool_detection: "Tools", triplet_detection: "Triplets", tool_localization: "Tool boxes", phase_recognition: "Phase", action_recognition: "Action", cvs_assessment: "CVS", skill_assessment: "Skill" };
+/* the tools the current agent can call (submit aside), in the order the harness lists them */
+function toolsOf() {
+  if (isP()) return S.cond === "C1" ? ["perceive"] : S.cond === "C2R" ? ["retrieve"] : ["perceive", "retrieve"];
+  const t = ((S.E && S.E.agent && S.E.agent.tools) || []).filter(x => x !== "submit" && TOOL[x]);
+  return S.ver === "v2" ? ["load_skill", ...t] : t;
+}
+const swatch = t => `<span class="tchip" style="--tc:${TOOL[t].c}">${esc(TOOL[t].label)}</span>`;
+/* a tool call written the way the agent issued it: name(arg="value", ...) */
+function sig(s) {
+  const a = s.args && typeof s.args === "object" ? s.args : {};
+  const v = x => typeof x === "string" ? `"${x}"` : JSON.stringify(x);
+  const args = Object.entries(a).filter(([k]) => !(s.tool === "submit" && k === "answer"));
+  return `<span class="fn-n">${esc(s.tool && s.tool !== "—" ? s.tool : "?")}</span>(${args.map(([k, x]) => `<span class="fn-k">${esc(k)}</span>=<span class="fn-v">${linkImgs(esc(v(x)))}</span>`).join(", ")})`;
+}
 const runKey = () => isP() ? `${S.cond}__${S.model}` : S.ver === "v1" ? "V2__initial" : "V2__final";
 const sums = k => ((ix() && ix().summaries) || {})[k] || {};
-const runLabel = () => isP() ? `${mName(S.model)} · ${COND[S.cond]}` : S.ver === "v1" ? "Agent v1 · new harness" : "Agent v2 · evolution";
+const runLabel = () => isP() ? `${mName(S.model)} · ${COND[S.cond]}` : S.ver === "v1" ? "Agent v1 · new harness" : "Agent v2 · evolved skills";
 const ftier = () => isP() ? "f" : "m";
 
 function cmp() {
   if (S.ver === "v2") return S.vsE ? { kind: "run", key: "V2__initial", label: "Agent v1 · new harness", short: "v1" } : null;
-  if (S.ver === "v1") return S.vsH ? { kind: "run", key: "V2__final", label: "Agent v2 · evolution", short: "v2" } : null;
+  if (S.ver === "v1") return S.vsH ? { kind: "run", key: "V2__final", label: "Agent v2 · evolved skills", short: "v2" } : null;
   const c = S.vs0;
   if (!c || !S.P) return null;
   if (c === "S1") return S.P.stage1[S.model] ? { kind: "s1", label: `${mName(S.model)} · no tools (Stage I)`, short: "no tools", model: S.model } : null;
@@ -187,6 +202,8 @@ function cells() {
 function bar() {
   const b = cmp();
   let h = "";
+  /* every agent shows the same fields; those its harness fixes are shown but cannot be changed */
+  const ro = (label, html) => `<div class="fld"><span class="l">${label}</span><div class="ro" title="Fixed for Agent ${S.ver}">${html}</div></div>`;
   if (isP()) {
     const models = S.P.models.filter(m => has1(S.cond, m.tag));
     const conds = ["C2", "C1", "C2R"].filter(c => has1(c, S.model));
@@ -195,7 +212,9 @@ function bar() {
     h += `<div class="fld"><label for="fCond">Tools</label><select class="sel" id="fCond">${conds.map(c => `<option value="${c}"${c === S.cond ? " selected" : ""}>${COND[c]}</option>`).join("")}</select></div>`;
     h += `<div class="fld"><label for="fVs">Compare with</label><select class="sel" id="fVs"><option value=""${S.vs0 ? "" : " selected"}>nothing</option>${S.P.stage1[S.model] ? `<option value="S1"${S.vs0 === "S1" ? " selected" : ""}>same backbone, no tools</option>` : ""}${["C2", "C1", "C2R"].filter(c => c !== S.cond && has1(c, S.model)).map(c => `<option value="${c}"${S.vs0 === c ? " selected" : ""}>same backbone, ${COND[c]}</option>`).join("")}<optgroup label="another backbone">${others.map(m => `<option value="m:${m.tag}"${S.vs0 === "m:" + m.tag ? " selected" : ""}>${esc(m.name)}</option>`).join("")}</optgroup></select></div>`;
   } else {
-    const on = S.ver === "v2" ? S.vsE : S.vsH, other = S.ver === "v2" ? ["V2__initial", "Agent v1 · new harness"] : ["V2__final", "Agent v2 · evolution"];
+    h += ro("Backbone", esc((S.E.agent && S.E.agent.actor) || "Qwen3.6-27B"));
+    h += ro("Tools", toolsOf().map(swatch).join(""));
+    const on = S.ver === "v2" ? S.vsE : S.vsH, other = S.ver === "v2" ? ["V2__initial", "Agent v1 · new harness"] : ["V2__final", "Agent v2 · evolved skills"];
     h += `<div class="fld"><label for="fVs">Compare with</label><select class="sel" id="fVs"><option value="${other[0]}"${on ? " selected" : ""}>${other[1]}</option><option value=""${on ? "" : " selected"}>nothing</option></select></div>`;
   }
   h += `<div class="fld"><label for="fTask">Task</label><select class="sel" id="fTask"><option value="">all tasks</option>${cells().map(([d, t]) => `<option value="${d}/${t}"${S.cell === `${d}/${t}` ? " selected" : ""}>${esc(tName(t))} · ${esc(dsName(d))}</option>`).join("")}</select></div>`;
@@ -204,11 +223,12 @@ function bar() {
   h += `<div class="fld"><label for="fTool">Steps</label><select class="sel" id="fTool">${toolOpts.map(([v, l]) => `<option value="${v}"${S.tool === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>`;
   h += `<div class="fld"><span class="l">Outcome</span>${seg([["", "all"], ["correct", "✓ correct"], ["wrong", "✗ not correct"], ["up", "▲ better"], ["down", "▼ worse"]], S.outcome, "outcome", b ? [] : ["up", "down"])}</div>`;
   h += `<div class="fld"><label for="fQ">Search</label><input class="qi" id="fQ" type="search" placeholder="video, label, id" value="${esc(S.q)}"></div>`;
-  if (!isP() && S.E) {
+  if (isP()) h += `<p class="note">Archived Stage II runs from our NeurIPS 2026 paper (SurgKnowBench): each backbone answers on its own, with the tools chosen above, on the 952 hardest SurgKnowBench cases.</p>`;
+  else if (S.E) {
     const t = S.E.tasks, n = Object.values(t).reduce((a, x) => a + x.n_shown, 0), tot = Object.values(t).reduce((a, x) => a + x.n_val, 0);
     h += S.ver === "v1"
-      ? `<p class="note">Qwen3.6-27B in the new harness (native tool calls: detect regions, zoom, view frames, retrieve, web search), before any evolution. The same ${n} validation cases as Agent v2, out of ${tot.toLocaleString("en")}.</p>`
-      : `<p class="note">Agent v1 plus the skills and prompt sections that ${esc(S.E.agent.evolver)} wrote from its earlier trajectories; same agent, tools and cases. ${n} of ${tot.toLocaleString("en")} validation cases, chosen so that cases evolution fixed, broke and left unchanged all appear. One sampled run per case, so a single case can also change by chance.</p>`;
+      ? `<p class="note">Qwen3.6-27B in the new harness, before any skill evolution; its scores are not directly comparable with Agent v0, whose backbones differ. The same ${n} validation cases as Agent v2, out of ${tot.toLocaleString("en")}.</p>`
+      : `<p class="note">Load skill gives the agent the skills that ${esc(S.E.agent.evolver)} wrote from its earlier trajectories; prompt sections were revised the same way. ${n} of ${tot.toLocaleString("en")} validation cases, chosen so that cases evolution fixed, broke and left unchanged all appear. One sampled run per case, so a single case can also change by chance.</p>`;
   }
   $("#bar").innerHTML = h;
   $("#fQ").addEventListener("input", e => { clearTimeout(S.qt); S.qt = setTimeout(() => { S.q = e.target.value.trim(); refresh(true); }, 220); });
@@ -236,14 +256,23 @@ function list() {
   let up = 0, dn = 0;
   if (b) filtered(true).forEach(e => { const d = dScore(A[e.id], cmpRow(b, e.id)); if (d > 1e-9) up++; else if (d < -1e-9) dn++; });
   $("#listHead").innerHTML = `<span><b>${L.length}</b>cases · ${nC} correct</span>${b ? `<span><span class="up">▲${up}</span> <span class="dn">▼${dn}</span> vs ${esc(b.short)}</span>` : ""}`;
+  const mixed = new Set(L.map(e => `${e.ds}/${e.task}`)).size > 1;
   $("#list").innerHTML = L.map(e => {
     const a = A[e.id], r = b ? cmpRow(b, e.id) : null;
     const th = e.thumbs[e.thumbs.length - 1];
-    return `<button type="button" class="row" data-id="${esc(e.id)}"${e.id === S.id ? ' aria-current="true"' : ""}>`
-      + (th ? `<img src="${img("t", th)}" alt="" loading="lazy" class="${isRB(e) && !S.trueColour ? "rbi" : ""}">` : gone(e.ds, null, "", dsName(e.ds)))
-      + `<span class="rt"><b>${esc(tName(e.task))} · ${esc(dsName(e.ds))}</b><small>${esc(where(e))}</small>${seqHTML(a[2])}</span>`
-      + `<span class="rv">${r ? dot(r[0], true) + "→" : ""}${dot(a[0])}</span></button>`;
+    return `<button type="button" class="row" data-id="${esc(e.id)}"${e.id === S.id ? ' aria-current="true"' : ""} title="${esc(tName(e.task))} · ${esc(dsName(e.ds))} · ${esc(where(e))}">`
+      + (th ? `<img src="${img("t", th)}" alt="" loading="lazy" class="${isRB(e) && !S.trueColour ? "rbi" : ""}">` : gone(e.ds, null, "", " "))
+      + `<span class="rt"><b>${esc(where(e))}</b><span class="rs">${seqHTML(a[2])}${mixed ? `<small>${esc(TSHORT[e.task] || tName(e.task))} · ${esc(dsName(e.ds))}</small>` : ""}</span></span>`
+      + `<span class="rv">${r ? dot(r[0], true) + "<s>›</s>" : ""}${dot(a[0])}</span></button>`;
   }).join("") || `<p class="empty">No case matches these filters.</p>`;
+  legend(b);
+}
+/* the key at the foot of the case list: step colours, outcome dots, keys */
+function legend(b) {
+  const t = toolsOf().concat("submit");
+  $("#listKey").innerHTML = `<p><span class="kh">Steps</span>${t.map(k => `<span><i class="ks" style="--tc:${TOOL[k].c}"></i>${esc(TOOL[k].label)}</span>`).join("")}<span><i class="ks x"></i>rejected</span></p>
+    <p><span class="kh">Outcome</span><span>${dot("correct", true)}correct</span><span>${dot("partial", true)}partial</span><span>${dot("wrong", true)}wrong</span>${b ? `<span class="kcmp">${dot("", true)}<s>›</s>${dot("")} ${esc(b.short)} › this run</span>` : ""}</p>
+    <p class="kk"><span><kbd>←</kbd><kbd>→</kbd> step</span><span><kbd>↑</kbd><kbd>↓</kbd> case</span><span><kbd>space</kbd> play</span></p>`;
 }
 function markList() {
   $$("#list .row").forEach(el => el.toggleAttribute("aria-current", el.dataset.id === S.id));
@@ -295,7 +324,7 @@ function renderEpisode() {
   if (isP()) {
     const ms = S.P.models.filter(m => has1(S.cond, m.tag));
     const n = ms.filter(m => (sums(`${S.cond}__${m.tag}`)[ep.id] || [])[0] === "correct").length;
-    others = `<details class="others"${S.othersOpen ? " open" : ""}><summary>${n} of ${ms.length} backbones got this case right</summary><div class="oc">${ms.map(m => { const r = sums(`${S.cond}__${m.tag}`)[ep.id]; return `<button type="button" data-model="${m.tag}"${m.tag === S.model ? ' aria-current="true"' : ""}>${dot(r && r[0], true)}${esc(m.name)}</button>`; }).join("")}</div></details>`;
+    others = `<div class="others"><span>${n} of ${ms.length} backbones got this case right</span><span class="oc">${ms.map(m => { const r = sums(`${S.cond}__${m.tag}`)[ep.id]; return `<button type="button" data-model="${m.tag}"${m.tag === S.model ? ' aria-current="true"' : ""} title="${esc(m.name)} · ${esc(VERD[r && r[0]] || "no answer")}" aria-label="${esc(m.name)}, ${esc(VERD[r && r[0]] || "no answer")}">${dot(r && r[0])}</button>`; }).join("")}</span></div>`;
   }
   $("#ep").innerHTML = `
     <div class="eh">
@@ -311,17 +340,18 @@ function renderEpisode() {
     <div id="body"></div>`;
   stepBar(); body();
 }
+/* the step track: every step fits in one row, coloured by tool; the answer step is labelled as such */
+const stepName = s => s.tool === "submit" ? "answer" : toolOf(s).label;
 function stepBar() {
   const { tr, b } = S.cur;
-  const chip = (i, label, c, x) => `<li><button type="button" class="chip${x ? " x" : ""}${i === S.step ? " on" : i > S.step ? " fut" : ""}" data-step="${i}" style="--tc:${c}">${i} · ${esc(label)}</button></li>`;
-  $("#sb").innerHTML = `<div class="sb-ctl"><button type="button" class="ib" data-act="prev" aria-label="Previous step">◀</button><button type="button" class="ib play${S.playing ? " on" : ""}" data-act="play">${S.playing ? "❚❚ pause" : "▶ play"}</button><button type="button" class="ib" data-act="next" aria-label="Next step">▶</button></div>
-    <ol class="chips" aria-label="Steps">${chip(0, "task", "var(--ink)")}${tr.steps.map((s, i) => chip(i + 1, toolOf(s).label, toolOf(s).c, isRej(s))).join("")}</ol>
+  const st = (i, label, c, x, tip) => `<li style="--tc:${c}"><button type="button" class="st${x ? " x" : ""}${i === S.step ? " on" : i > S.step ? " fut" : ""}" data-step="${i}" title="${esc(tip)}"><span class="sn">${i}</span><span class="sl">${esc(label)}</span></button></li>`;
+  $("#sb").innerHTML = `<div class="sb-ctl"><button type="button" class="ib" data-act="prev" aria-label="Previous step">‹</button><button type="button" class="ib play${S.playing ? " on" : ""}" data-act="play" aria-label="${S.playing ? "Pause" : "Play"}">${S.playing ? "❚❚" : "▶"}</button><button type="button" class="ib" data-act="next" aria-label="Next step">›</button></div>
+    <ol class="track" aria-label="Steps">${st(0, "input", "var(--ink)", false, "Step 0 · the input the agent received")}${tr.steps.map((s, i) => st(i + 1, stepName(s), toolOf(s).c, isRej(s), `Step ${i + 1} · ${stepName(s)}${isRej(s) ? " (rejected)" : ""}`)).join("")}</ol>
     ${b ? `<div class="seg" role="group" aria-label="View"><button type="button" data-view="steps" aria-pressed="${S.view === "steps"}">replay</button><button type="button" data-view="side" aria-pressed="${S.view === "side"}">side by side</button></div>` : ""}`;
 }
 function markSteps(scroll = true) {
-  $$("#sb .chip").forEach(c => { const n = +c.dataset.step; c.classList.toggle("on", n === S.step); c.classList.toggle("fut", n > S.step); });
-  const on = $("#sb .chip.on"); if (on && scroll) on.scrollIntoView({ block: "nearest", inline: "nearest", behavior: still ? "auto" : "smooth" });
-  const pb = $("#sb .play"); if (pb) { pb.classList.toggle("on", S.playing); pb.textContent = S.playing ? "❚❚ pause" : "▶ play"; }
+  $$("#sb .st").forEach(c => { const n = +c.dataset.step; c.classList.toggle("on", n === S.step); c.classList.toggle("fut", n > S.step); });
+  const pb = $("#sb .play"); if (pb) { pb.classList.toggle("on", S.playing); pb.textContent = S.playing ? "❚❚" : "▶"; pb.setAttribute("aria-label", S.playing ? "Pause" : "Play"); }
   const box = $("#trs"); if (!box) return;
   let cur = null;
   $$(".stp", box).forEach(c => { const n = +c.dataset.card; c.classList.toggle("on", n === S.step); c.classList.toggle("fut", n > S.step); if (n === S.step) cur = c; });
@@ -330,9 +360,13 @@ function markSteps(scroll = true) {
 function body() {
   if (S.view === "side" && S.cur.b) return side();
   $("#body").className = "eb";
-  $("#body").innerHTML = `<ol class="trs" id="trs">${taskCard()}${S.cur.tr.steps.map((s, i) => card(s, i + 1)).join("")}</ol><div class="view" id="view"></div>`;
+  $("#body").innerHTML = `<div class="tcol"><div class="colh"><b>Agent</b>${roleKey()}</div><ol class="trs" id="trs">${taskCard()}${S.cur.tr.steps.map((s, i) => card(s, i + 1)).join("")}</ol></div><div class="vcol"><div class="colh" id="viewH"></div><div class="view" id="view"></div></div>`;
   markSteps(false); view();
 }
+/* the five kinds of content in a trajectory, each with one look everywhere */
+const ROLE = { in: "Input", think: "Reasoning", call: "Tool call", out: "Answer", env: "Tool output" };
+const role = (k, txt) => `<span class="role r-${k}">${esc(txt || ROLE[k])}</span>`;
+const roleKey = () => `<span class="rkey">${role("think")}${role("call")}${role("env")}</span>`;
 function spans(steps) {
   const timed = steps.length > 0 && steps.every(s => s.dt != null) && steps[steps.length - 1].dt >= 1;
   let prev = 0;
@@ -341,15 +375,6 @@ function spans(steps) {
 function clampP(text, n = 220) {
   const t = String(text || "");
   return `<p class="why clamp">${linkImgs(esc(t))}</p>${t.length > n ? `<button type="button" class="more">more</button>` : ""}`;
-}
-function callLine(s) {
-  const a = s.args && typeof s.args === "object" ? s.args : {};
-  if (s.tool === "load_skill") return `<p class="call">skill <q>${esc(a.skill)}</q></p>`;
-  if (a.query) return `<p class="call"><q>${esc(a.query)}</q>${a.source_type ? ` · ${esc(SRC[a.source_type] || a.source_type)}` : ""}</p>`;
-  if (s.tool === "submit") return "";
-  if (s.tool === "zoom" && a.target) return `<p class="call"><q>${esc(a.target)}</q>${a.image ? ` on ${linkImgs(esc(a.image))}` : ""}</p>`;
-  const kv = Object.entries(a).filter(([k]) => k !== "answer").map(([k, v]) => `${esc(k)}=${esc(typeof v === "string" ? v : JSON.stringify(v))}`).join(" · ");
-  return kv ? `<p class="call">${linkImgs(kv)}</p>` : "";
 }
 function resLine(s, ep) {
   const o = s.obs;
@@ -363,7 +388,7 @@ function resLine(s, ep) {
     case "evidence": return `<p class="res">${esc(o.type || "")} · ${esc(o.title || o.src || "")}${o.rel != null ? ` · relevance ${o.rel.toFixed(2)}` : ""}</p>`;
     case "web": return `<p class="res">${(o.results || []).length} web results</p>`;
     case "rejected": case "perceive_error": return `<p class="res err">${esc(REJ[o.reason] || "rejected")}: ${esc(String(o.text || "").replace(/^ERROR:\s*/, "")).slice(0, 200)}</p>`;
-    case "submit": return `<p class="res">answer submitted</p>`;
+    case "submit": return `<p class="res">episode ends; the answer is scored</p>`;
     default: return `<p class="res">${esc(String(o.text || "").slice(0, 200))}</p>`;
   }
 }
@@ -378,14 +403,21 @@ function card(s, n, compact) {
     if (o.kind === "frames") thumbs = `<div class="fs">${(o.items || []).filter(x => x.new && x.th).map(x => `<img src="${img("t", x.th)}" alt="" loading="lazy" data-zoom="${img("m", x.img)}">`).join("")}</div>`;
     if (o.kind === "evidence" && (o.frames || []).length) thumbs = `<div class="fs">${o.frames.slice(0, 6).map(f => `<img src="${img("e", f)}" alt="" loading="lazy" data-zoom="${img("e", f)}">`).join("")}</div>`;
   }
+  /* agent: reasoning, then either a tool call or the final answer; environment: what the tool returned */
+  const agentOut = a != null
+    ? `<div class="blk">${role("out")}<p class="ans-o">${esc(typeof a === "string" ? a : JSON.stringify(a))}</p></div>`
+    : s.tool && s.tool !== "—" ? `<div class="blk">${role("call")}<code class="fn">${sig(s)}</code></div>`
+    : `<div class="blk">${role("call")}<p class="res err">no valid tool call</p></div>`;
+  const ret = resLine(s, S.cur.ep);
   return `<li class="stp${isRej(s) ? " x" : ""}" data-card="${n}" style="--tc:${t.c}">
-    <button type="button" class="stp-h" data-step="${n}"><span class="n">${n}</span><span class="tn">${esc(t.label)}</span><span class="tt">${span && span.timed ? "+" + fmtT(span[1] - span[0]) : ""}</span></button>
-    <div class="stp-b">${s.why ? clampP(s.why) : ""}${callLine(s)}${a != null ? `<p class="call">answer <q>${esc(typeof a === "string" ? a : JSON.stringify(a))}</q></p>` : ""}${resLine(s, S.cur.ep)}${thumbs}</div></li>`;
+    <button type="button" class="stp-h" data-step="${n}"><span class="n">${n}</span><span class="tn">${esc(stepName(s))}</span><span class="tt">${span && span.timed ? "+" + fmtT(span[1] - span[0]) : ""}</span></button>
+    <div class="stp-b">${s.why ? `<div class="blk">${role("think")}${clampP(s.why)}</div>` : ""}${agentOut}
+      ${ret || thumbs ? `<div class="blk env">${role("env")}${ret}${thumbs}</div>` : ""}</div></li>`;
 }
 function taskCard() {
   const { ep } = S.cur;
-  return `<li class="stp" data-card="0" style="--tc:var(--ink)"><button type="button" class="stp-h" data-step="0"><span class="n">0</span><span class="tn">task</span><span class="tt">${ep.frames.length} frame${ep.frames.length > 1 ? "s" : ""}</span></button>
-    <div class="stp-b"><p class="why">${esc(tName(ep.task))} in ${esc(ep.procedure || dsName(ep.ds))}: the agent receives the question and ${ep.frames.length > 1 ? `${ep.frames.length} frames` : "one frame"}.</p></div></li>`;
+  return `<li class="stp in" data-card="0" style="--tc:var(--ink)"><button type="button" class="stp-h" data-step="0"><span class="n">0</span><span class="tn">input</span><span class="tt">${ep.frames.length} frame${ep.frames.length > 1 ? "s" : ""}</span></button>
+    <div class="stp-b"><div class="blk">${role("in", "Input")}<p class="why">${esc(tName(ep.task))} in ${esc(ep.procedure || dsName(ep.ds))}: the question and ${ep.frames.length > 1 ? `${ep.frames.length} frames` : "one frame"}.</p></div></div></li>`;
 }
 
 /* ---------------------------------------------------------------- the view of one step */
@@ -395,74 +427,82 @@ function props(list, labels = true) {
 const frame = (tier, id, ep, cap, extra = "") => `<figure class="frm${rbc(isRB(ep))}${S.overlay ? "" : " nov"}">${id ? `<img src="${img(tier, id)}" alt="${esc(cap || "frame")}" data-zoom="${img(tier, id)}" data-cap="${esc(cap || "")}">` : gone(ep.ds, ep.aspect)}${extra}</figure>`;
 function view() {
   const box = $("#view"); if (!box || !S.cur) return;
-  const { ep, tr } = S.cur, i = S.step;
-  box.style.setProperty("--tc", i ? toolOf(tr.steps[i - 1]).c : "var(--ink)");
-  box.innerHTML = i === 0 ? taskView(ep, tr) : stepView(ep, tr, tr.steps[i - 1], i);
+  const { ep, tr } = S.cur, i = S.step, st = i ? tr.steps[i - 1] : null;
+  box.style.setProperty("--tc", i ? toolOf(st).c : "var(--ink)");
+  $("#viewH").innerHTML = i === 0 ? `<b>Step 0 · input</b><span class="rkey">${role("in")}</span>`
+    : `<b>Step ${i} · ${esc(stepName(st))}</b><span class="rkey">${st.tool === "submit" ? role("out") + role("env", "Scoring") : role("call", "Tool input") + role("env")}</span>`;
+  box.innerHTML = i === 0 ? taskView(ep, tr) : stepView(ep, tr, st, i);
   box.scrollTop = 0;
 }
+/* a section of the detail pane; its heading names whose content it is */
+const sec = (k, title, html, cls = "") => `<div class="vs ${k}${cls ? " " + cls : ""}"><p class="vh">${role(k, title)}</p>${html}</div>`;
 function taskView(ep, tr) {
   const n = ep.frames.length, k = S.fsel == null ? n - 1 : clamp(S.fsel, 0, n - 1), fm = (ep.frames_meta || [])[k] || {};
   const P = (ix().prompts || {})[tr.prompt] || "", sys = (ix().prompts || {})[tr.sys] || "";
   const labels = labelsFrom(P);
-  return `<p class="vk">Step 0 · <b>the task</b></p>
-    ${frame(ftier(), ep.frames[k], ep, `${ep.video} · frame ${k + 1}`)}
+  return sec("in", `Input · ${n > 1 ? `${n} frames` : "one frame"}`, `${frame(ftier(), ep.frames[k], ep, `${ep.video} · frame ${k + 1}`)}
     <p class="cap">${n > 1 ? `frame ${k + 1} of ${n}${k === n - 1 ? " (the latest)" : ""} · ` : ""}${fm.t != null ? clock(fm.t) : ""}${fm.label ? ` · ${esc(fm.label)}` : ""}</p>
-    ${n > 1 ? `<div class="strip${rbc(isRB(ep))}">${ep.thumbs.map((t, j) => `<button type="button" data-fsel="${j}" aria-pressed="${j === k}" aria-label="frame ${j + 1}">${t ? `<img src="${img("t", t)}" alt="">` : gone(ep.ds, null, "", " ")}<span>${j + 1}</span></button>`).join("")}</div>` : ""}
-    ${labels ? `<p class="vk" style="margin-top:14px">answer from ${labels.length} labels</p><div class="chipset">${labels.map(l => `<span class="lab">${esc(l)}</span>`).join("")}</div>` : ""}
+    ${n > 1 ? `<div class="strip${rbc(isRB(ep))}">${ep.thumbs.map((t, j) => `<button type="button" data-fsel="${j}" aria-pressed="${j === k}" aria-label="frame ${j + 1}">${t ? `<img src="${img("t", t)}" alt="">` : gone(ep.ds, null, "", " ")}<span>${j + 1}</span></button>`).join("")}</div>` : ""}`)
+    + sec("in", labels ? `Input · question, answer from ${labels.length} labels` : "Input · question", `${labels ? `<div class="chipset">${labels.map(l => `<span class="lab">${esc(l)}</span>`).join("")}</div>` : ""}
     <details class="pr"><summary>Question as the agent read it</summary><pre class="stage-pre">${esc(P)}</pre></details>
-    ${sys ? `<details class="pr"><summary>System prompt${S.ver === "v2" ? ", after evolution" : ""}</summary><pre class="stage-pre">${esc(sys)}</pre></details>` : ""}`;
+    ${sys ? `<details class="pr"><summary>System prompt${S.ver === "v2" ? ", after evolution" : ""}</summary><pre class="stage-pre">${esc(sys)}</pre></details>` : ""}`);
 }
 function stepView(ep, tr, s, i) {
   const o = s.obs || {}, t = toolOf(s);
-  const call = callLine(s), head = `<p class="vk">Step ${i} · <b>${esc(t.label)}</b></p>${call ? `<div class="vcall">${call}</div>` : ""}`;
+  if (s.tool === "submit" || o.kind === "submit") return outView(ep, tr, s, i);
+  const input = sec("call", "Tool input", s.tool && s.tool !== "—" ? `<code class="fn">${sig(s)}</code>${inputNote(s, o, ep)}` : `<p class="res err">The model output no valid tool call.</p>`);
+  const out = (html, cls) => input + sec("env", "Tool output", html, cls);
   if (isRej(s)) {
     const msg = String(o.text || s.err || "").replace(/^ERROR:\s*/, "");
-    return `${head}<span class="rej">${/CUDA/.test(msg) ? "Failed" : "Rejected"} · ${esc(REJ[o.reason] || (/budget/.test(msg) ? "Budget exhausted" : /Repeated/.test(msg) ? "Repeated call" : "Rejected"))}</span>
-      ${s.args && s.args.query ? `<p class="mono"><q>${esc(s.args.query)}</q></p>` : ""}<p class="mono">${esc(msg)}</p>${o.sim != null ? `<p class="note">similarity to an earlier query on the same source: ${o.sim.toFixed(3)} (limit 0.95)</p>` : ""}
-      ${s.raw ? `<details class="pr"><summary>raw model output</summary><pre class="stage-pre">${esc(s.raw)}</pre></details>` : ""}`;
+    return out(`<span class="rej">${/CUDA/.test(msg) ? "Failed" : "Rejected"} · ${esc(REJ[o.reason] || (/budget/.test(msg) ? "Budget exhausted" : /Repeated/.test(msg) ? "Repeated call" : "Rejected"))}</span>
+      <p class="mono">${esc(msg)}</p>${o.sim != null ? `<p class="note">similarity to an earlier query on the same source: ${o.sim.toFixed(3)} (limit 0.95)</p>` : ""}
+      ${s.raw ? `<details class="pr"><summary>raw model output</summary><pre class="stage-pre">${esc(s.raw)}</pre></details>` : ""}`, "bad");
   }
   switch (o.kind) {
     case "perceive": case "regions": {
       const fid = o.kind === "regions" ? o.img : (o.frame != null ? ep.frames[o.frame] : o.frame_img), tier = o.kind === "regions" ? "m" : ftier();
-      const P = o.proposals || [];
-      return `${head}${frame(tier, fid, ep, `${t.label} · step ${i}`, props(P))}
-        <p class="cap">${P.length} regions${o.granularity ? ` · ${esc(o.granularity)}` : ""} · numbered and coloured as on the overlay the agent received <button type="button" class="tog" data-act="ovl">${S.overlay ? "hide" : "show"}</button></p>
-        ${P.length ? `<table class="ptab"><tr><th>region</th>${P.some((p, j) => String(p.id) !== String(j + 1)) ? "<th>id in text</th>" : ""}<th>score</th><th>area</th></tr>${P.map((p, j) => `<tr data-prop="${j}" style="--pc:${pcol(j)}"><td><i class="sw"></i>${j + 1}</td>${P.some((q, k) => String(q.id) !== String(k + 1)) ? `<td>${esc(p.id)}</td>` : ""}<td>${p.s.toFixed(2)}</td><td>${(p.a * 100).toFixed(1)}%</td></tr>`).join("")}</table>` : ""}
-        ${o.scene ? `<p class="scene">${esc(o.scene)}</p>` : ""}`;
+      const P = o.proposals || [], idCol = P.some((p, j) => String(p.id) !== String(j + 1)), cut = 8;
+      return out(`${frame(tier, fid, ep, `${t.label} · step ${i}`, props(P))}
+        <p class="cap">${P.length} regions${o.granularity ? ` · ${esc(o.granularity)}` : ""} · numbered and coloured as on the overlay the agent received <button type="button" class="tog" data-act="ovl">${S.overlay ? "hide boxes" : "show boxes"}</button></p>
+        ${P.length ? `<table class="ptab${S.allProps ? " all" : ""}"><thead><tr><th>region</th>${idCol ? "<th>id in text</th>" : ""}<th>score</th><th>area</th></tr></thead><tbody>${P.map((p, j) => `<tr data-prop="${j}" style="--pc:${pcol(j)}"${j >= cut ? ' class="xtra"' : ""}><td><i class="sw"></i>${j + 1}</td>${idCol ? `<td>${esc(p.id)}</td>` : ""}<td>${p.s.toFixed(2)}</td><td>${(p.a * 100).toFixed(1)}%</td></tr>`).join("")}</tbody></table>
+          ${P.length > cut ? `<button type="button" class="tog" data-act="allprops">${S.allProps ? `top ${cut} only` : `all ${P.length} regions`}</button>` : ""}` : ""}
+        ${o.scene ? `<p class="scene">${esc(o.scene)}</p>` : ""}`);
     }
     case "frames": {
       const items = o.items || [];
-      return `${head}<div class="grid">${items.map(x => `<figure>${x.img ? `<img src="${img("m", x.img)}" alt="" loading="lazy" data-zoom="${img("m", x.img)}" data-cap="${esc(x.label || "")}">` : gone(ep.ds, ep.aspect)}<figcaption>${esc(x.label || "")}${x.new ? "" : " · seen before"}</figcaption></figure>`).join("")}</div>`;
+      return out(`<div class="grid">${items.map(x => `<figure>${x.img ? `<img src="${img("m", x.img)}" alt="" loading="lazy" data-zoom="${img("m", x.img)}" data-cap="${esc(x.label || "")}">` : gone(ep.ds, ep.aspect)}<figcaption>${esc(x.label || "")}${x.new ? "" : " · seen before"}</figcaption></figure>`).join("")}</div>`);
     }
     case "zoom": {
-      return `${head}${(o.items || []).map(x => `<div class="pair"><figure class="frm">${x.src ? `<img src="${img("m", x.src)}" alt="" data-zoom="${img("m", x.src)}" data-cap="${esc(x.of || "")}">` : gone(ep.ds, ep.aspect)}${x.box && x.box.length === 4 ? `<span class="zbox" style="left:${x.box[0] * 100}%;top:${x.box[1] * 100}%;width:${(x.box[2] - x.box[0]) * 100}%;height:${(x.box[3] - x.box[1]) * 100}%"></span>` : ""}</figure>
-        <figure class="frm">${x.crop ? `<img src="${img("z", x.crop)}" alt="enlarged part" data-zoom="${img("z", x.crop)}" data-cap="${esc(x.said || "")}">` : gone(ep.ds, ep.aspect)}</figure></div><p class="cap">${esc(x.said || "")}${o.target ? ` · looking for: ${esc(o.target)}` : ""}</p>`).join("")}`;
+      return out((o.items || []).map(x => `<div class="pair"><figure class="frm">${x.src ? `<img src="${img("m", x.src)}" alt="" data-zoom="${img("m", x.src)}" data-cap="${esc(x.of || "")}">` : gone(ep.ds, ep.aspect)}${x.box && x.box.length === 4 ? `<span class="zbox" style="left:${x.box[0] * 100}%;top:${x.box[1] * 100}%;width:${(x.box[2] - x.box[0]) * 100}%;height:${(x.box[3] - x.box[1]) * 100}%"></span>` : ""}</figure>
+        <figure class="frm">${x.crop ? `<img src="${img("z", x.crop)}" alt="enlarged part" data-zoom="${img("z", x.crop)}" data-cap="${esc(x.said || "")}">` : gone(ep.ds, ep.aspect)}</figure></div><p class="cap">${x.of ? `${linkImgs(esc(x.of))}, enlarged` : "enlarged"}${x.said ? ` · ${esc(x.said)}` : ""}</p>`).join(""));
     }
     case "skill": {
       const sk = ((S.E && S.E.skills[ep.task]) || []).find(x => x.name === o.name);
-      if (!sk) return `${head}<div class="skill"><h4>${esc(o.name)}</h4></div>`;
-      return `${head}<div class="skill"><h4>${esc(sk.name)}</h4><p class="sd">${esc(sk.desc || "")}</p><div class="skill-body">${md(sk.body)}</div>
+      if (!sk) return out(`<div class="skill"><h5>${esc(o.name)}</h5></div>`);
+      return out(`<div class="skill"><h5>${esc(sk.name)}</h5><p class="sd">${esc(sk.desc || "")}</p><div class="skill-body">${md(sk.body)}</div>
         ${(sk.figures || []).length ? `<div class="grid">${sk.figures.map(f => `<figure>${f.img ? `<img src="${img("m", f.img)}" alt="" loading="lazy" data-zoom="${img("m", f.img)}" data-cap="${esc(f.caption || "")}">` : gone(f.src, null, "wide", "figure not shown (licence)")}<figcaption>${esc(f.caption || "")}</figcaption></figure>`).join("")}</div>` : ""}</div>
-        <p class="note">Written during evolution from the agent's earlier trajectories; the agent loads it when a case calls for it.</p>`;
+        <p class="note">Written during evolution from the agent's earlier trajectories; the agent loads it when a case calls for it.</p>`);
     }
     case "evidence": {
       const type = (o.type || "TEXT").toUpperCase();
       const meta = type === "TEXT" ? [o.doc && o.doc !== o.title ? o.doc : "", o.section, o.page != null ? `p. ${o.page}` : ""].filter(Boolean).join(" · ")
         : type === "VIDEO" ? `${o.span ? `${o.span[0]}–${o.span[1]} s` : ""}` : [o.case_ds, o.case_task, o.case_video ? `video ${o.case_video}` : ""].filter(Boolean).join(" · ");
       const text = String(o.text || "").replace(/^[a-z_]+ > [^\n]*\n+/, "");
-      return `${head}${s.args && s.args.query ? `<p class="mono"><q>${esc(s.args.query)}</q> · ${esc(SRC[s.args.source_type] || s.args.source_type || "")}</p>` : ""}
-        <div class="evc"><div class="evh"><span class="evb">${type}</span><b>${esc(o.title || "")}</b>${o.rel != null ? `<small>relevance ${o.rel.toFixed(2)}</small>` : ""}</div>${meta ? `<p class="evm">${esc(meta)}</p>` : ""}
+      return out(`<div class="evc"><div class="evh"><span class="evb">${type}</span><b>${esc(o.title || "")}</b>${o.rel != null ? `<small>relevance ${o.rel.toFixed(2)}</small>` : ""}</div>${meta ? `<p class="evm">${esc(meta)}</p>` : ""}
         ${(o.frames || []).length || o.withheld ? `<div class="evf">${(o.frames || []).map(f => `<img src="${img("e", f)}" alt="" loading="lazy" data-zoom="${img("e", f)}">`).join("")}${o.withheld ? gone(o.fsrc, null, "wide", `${o.withheld} frame${o.withheld > 1 ? "s" : ""} not shown (licence)`) : ""}</div>` : ""}
-        ${o.text_withheld ? `<p class="evt na">${o.text_withheld.toLocaleString("en")} characters of text were returned; they are not reproduced here (copyright stays with the source).</p>` : text ? `<p class="evt">${esc(text)}</p>` : ""}</div>`;
+        ${o.text_withheld ? `<p class="evt na">${o.text_withheld.toLocaleString("en")} characters of text were returned; they are not reproduced here (copyright stays with the source).</p>` : text ? `<p class="evt">${esc(text)}</p>` : ""}</div>`);
     }
     case "web":
-      return `${head}<p class="mono"><q>${esc(o.query || "")}</q></p><ol class="web">${(o.results || []).map(r => `<li><a href="${esc(r.url)}" rel="noopener nofollow">${esc(r.title)}</a><small>${esc(r.url)}</small></li>`).join("")}</ol><p class="note">Titles and links only; the snippets the agent read are not reproduced.</p>`;
-    case "submit":
-      return outView(ep, tr, s, i, head);
+      return out(`<ol class="web">${(o.results || []).map(r => `<li><a href="${esc(r.url)}" rel="noopener nofollow">${esc(r.title)}</a><small>${esc(r.url)}</small></li>`).join("")}</ol><p class="note">Titles and links only; the snippets the agent read are not reproduced.</p>`);
     default:
-      if (s.tool === "submit") return outView(ep, tr, s, i, head);
-      return `${head}${o.text ? `<pre class="stage-pre">${esc(o.text)}</pre>` : ""}${s.raw ? `<details class="pr" open><summary>raw model output</summary><pre class="stage-pre">${esc(s.raw)}</pre></details>` : ""}`;
+      return out(`${o.text ? `<pre class="stage-pre">${esc(o.text)}</pre>` : `<p class="na">nothing returned</p>`}${s.raw ? `<details class="pr" open><summary>raw model output</summary><pre class="stage-pre">${esc(s.raw)}</pre></details>` : ""}`);
   }
+}
+/* what the environment resolved from the call, where that adds a fact the arguments do not state */
+function inputNote(s, o, ep) {
+  if (o.kind === "perceive" && o.frame != null) return `<p class="cap">run on frame ${o.frame + 1} of ${ep.frames.length}</p>`;
+  if (s.tool === "retrieve" || s.tool === "retrieve_knowledge") return `<p class="cap">searches ${esc(SRC[(s.args || {}).source_type] || "the knowledge base")}</p>`;
+  return "";
 }
 function md(text) {
   const inline = x => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
@@ -481,7 +521,7 @@ function md(text) {
 }
 
 /* outputs against the ground truth */
-function outView(ep, tr, s, i, head) {
+function outView(ep, tr, s, i) {
   const { s1, b, bTr } = S.cur;
   const rows = [["agent", runLabel(), predOf(tr, ep), "a"]];
   if (b && b.kind === "s1" && s1) rows.push(["no tools", b.label, ep.task === "tool_localization" ? s1.boxes : s1.pred, "s1"]);
@@ -492,7 +532,9 @@ function outView(ep, tr, s, i, head) {
   else if (ep.task === "phase_recognition") out = phaseOut(ep, P, rows);
   else if (ep.task === "cvs_assessment" || ep.task === "skill_assessment") out = kvOut(ep, rows);
   else out = setOut(ep, rows);
-  return `${head}<div class="out-h">${pill(tr.score)}<span class="note" style="margin:0">${tr.term && tr.term !== "success" ? `ended by ${esc(tr.term)} · ` : ""}scored against the ground truth</span></div>${out}`;
+  const a = s.args && s.args.answer != null ? s.args.answer : predOf(tr, ep);
+  return sec("out", "Answer", `<p class="ans-o big">${ep.task === "tool_localization" ? ansHTML(ep, predOf(tr, ep), null) : esc(typeof a === "string" ? a : JSON.stringify(a))}</p>`)
+    + sec("env", "Scoring", `<div class="out-h">${pill(tr.score)}<span class="note" style="margin:0">${tr.term && tr.term !== "success" ? `ended by ${esc(tr.term)} · ` : ""}scored against the ground truth</span></div>${out}`);
 }
 function locOut(ep, rows) {
   const gt = Array.isArray(ep.gt) ? ep.gt : [];
@@ -534,7 +576,7 @@ function side() {
   let right;
   if (b.kind === "s1") {
     const a = S.cur.s1, r = (S.P.stage1[b.model] || {})[ep.id];
-    right = `<div class="sc"><div class="sc-h"><b>${esc(b.label)}</b>${r ? pill({ v: r[0], s: r[1] }) : ""}<small>one direct answer, no tools</small></div>${a && a.why ? `<ol class="trs"><li class="stp" style="--tc:var(--ink)"><div class="stp-h"><span class="tn">reasoning</span></div><div class="stp-b">${clampP(a.why, 400)}</div></li></ol>` : `<p class="note">no reasoning logged</p>`}<div class="sc-out"><span class="l">final answer</span>${a ? ansHTML(ep, ep.task === "tool_localization" ? a.boxes : a.pred, ep.gt) : `<span class="na">not available</span>`}</div></div>`;
+    right = `<div class="sc"><div class="sc-h"><b>${esc(b.label)}</b>${r ? pill({ v: r[0], s: r[1] }) : ""}<small>one direct answer, no tools</small></div>${a && a.why ? `<ol class="trs"><li class="stp" style="--tc:var(--ink)"><div class="stp-h"><span class="n">1</span><span class="tn">answer</span></div><div class="stp-b"><div class="blk">${role("think")}${clampP(a.why, 400)}</div></div></li></ol>` : ""}<div class="sc-out"><span class="l">final answer</span>${a ? ansHTML(ep, ep.task === "tool_localization" ? a.boxes : a.pred, ep.gt) : `<span class="na">not available</span>`}</div></div>`;
   } else right = col(b.label, bTr);
   $("#body").className = "side";
   $("#body").innerHTML = col(runLabel(), tr) + right;
@@ -621,7 +663,8 @@ function wire() {
     if (d.act === "prev") { pause(); seek(S.step - 1); return; }
     if (d.act === "next") { pause(); seek(S.step + 1); return; }
     if (d.view) { S.view = d.view; pause(); stepBar(); body(); writeHash(); return; }
-    if (d.act === "ovl") { S.overlay = !S.overlay; view(); return; }
+    if (d.act === "ovl") { S.overlay = !S.overlay; $$("#view .frm").forEach(f => f.classList.toggle("nov", !S.overlay)); b.textContent = S.overlay ? "hide boxes" : "show boxes"; return; }
+    if (d.act === "allprops") { S.allProps = !S.allProps; const tb = $("#view .ptab"); if (tb) tb.classList.toggle("all", S.allProps); b.textContent = S.allProps ? "top 8 only" : `all ${$$("#view .ptab tbody tr").length} regions`; return; }
     if (d.act === "rb") { S.trueColour = !S.trueColour; root.classList.toggle("truecol", S.trueColour); renderEpisode(); list(); markList(); return; }
     if (d.fsel != null) { S.fsel = +d.fsel; view(); return; }
     if (d.model && b.closest(".others")) { S.othersOpen = true; S.model = d.model; refresh(true); return; }
@@ -682,7 +725,7 @@ async function boot() {
   try { await (isP() ? loadP() : loadE()); }
   catch (e) { $("#ep").innerHTML = `<p class="empty">Could not load the data (${esc(e.message)}).</p>`; return; }
   $$(".ver button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.ver === S.ver)));
-  $("#fine").innerHTML = `Agent v0: the archived Stage II runs of <a href="https://arxiv.org/abs/2611.11437">arXiv:2611.11437</a> on SurgKnowBench-Hard. Agents v1 and v2: validation rollouts of SurgAgentEvolve, before and after evolution. A case counts as correct by exact match, set F1, IoU ≥ 0.5 or per-criterion agreement; these per-case scores guide browsing only. Code: <a href="https://github.com/VITAgent/SurgAgent">github.com/VITAgent/SurgAgent</a>.`;
+  $("#fine").innerHTML = `Agent v0: the archived Stage II runs of our NeurIPS 2026 paper, <a href="https://arxiv.org/abs/2611.11437">arXiv:2611.11437</a>, on SurgKnowBench-Hard. Agents v1 and v2: validation rollouts of SurgAgentEvolve, before and after evolution. A case counts as correct by exact match, set F1, IoU ≥ 0.5 or per-criterion agreement; these per-case scores guide browsing only. Code: <a href="https://github.com/VITAgent/SurgAgent">github.com/VITAgent/SurgAgent</a>.`;
   const wantStep = S.step;
   await refresh(true);
   if (deep && S.cur && S.id) { seek(clamp(wantStep, 0, S.cur.tr.steps.length)); $("#app").scrollIntoView(); }

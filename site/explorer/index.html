@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta name="description" content="Replay how our surgical agents work through real cases, step by step: Agent v0, the benchmark harness; Agent v1, the new harness; and Agent v2, which evolves its own skills.">
+  <meta name="description" content="Replay how our surgical agents work through real cases, step by step: Agent v0, the baseline of our NeurIPS 2026 paper; Agent v1, v0 with a new harness; and Agent v2, v1 with evolved skills.">
   <title>Explorer · VITAgent</title>
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,21 +37,23 @@
     <div class="wrap">
       <div class="ver" role="tablist" aria-label="Agent version">
         <button type="button" role="tab" data-ver="v0" aria-selected="false">
-          <b>Agent v0</b><span>Benchmark harness</span>
-          <small>16 vision-language backbones with perceive and retrieve tools, on the 952 hardest SurgKnowBench cases.</small>
+          <b>Agent v0</b><span class="tag">NeurIPS 2026 baseline</span>
+          <small>The agent from our NeurIPS 2026 paper: 16 vision-language backbones, each with perceive and retrieve tools, on the 952 hardest SurgKnowBench cases.</small>
         </button>
+        <span class="ver-step" aria-hidden="true"><i>harness redesign</i></span>
         <button type="button" role="tab" data-ver="v1" aria-selected="false">
-          <b>Agent v1</b><span>New harness</span>
-          <small>Qwen3.6-27B with native tool calls: detect regions, zoom, view more frames, retrieve and web search.</small>
+          <b>Agent v1</b><span class="tag">v0 + new harness</span>
+          <small>A redesigned harness with native tool calls: detect regions, zoom, view more frames, retrieve, web search. The backbone also changes, to Qwen3.6-27B alone.</small>
         </button>
+        <span class="ver-step" aria-hidden="true"><i>skill evolution</i></span>
         <button type="button" role="tab" data-ver="v2" aria-selected="true">
-          <b>Agent v2</b><span>Evolution</span>
-          <small>Agent v1 plus skills learned from its own past trajectories. Compare each case with Agent v1.</small>
+          <b>Agent v2</b><span class="tag">v1 + evolved skills</span>
+          <small>The same harness and backbone as v1, plus skills and prompt revisions written from its own past trajectories. No weight updates.</small>
         </button>
       </div>
       <div class="bar" id="bar" aria-label="Filters"></div>
       <div class="app" id="app">
-        <aside class="lp" aria-label="Cases"><div class="lh" id="listHead"></div><div class="list" id="list"></div></aside>
+        <aside class="lp" aria-label="Cases"><div class="lh" id="listHead"></div><div class="list" id="list"></div><div class="lkey" id="listKey" aria-label="Key"></div></aside>
         <div class="ep" id="ep" aria-live="polite"><p class="empty">Loading…</p></div>
       </div>
       <p class="fine" id="fine"></p>
