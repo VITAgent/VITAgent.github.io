@@ -15,6 +15,21 @@ window.VITAGENT = {
     "evolve.paper": null
   },
 
+  // Shown at the top of the home page and in the footer.
+  // logo: path to the official "With funding from the" BMFTR mark, supplied by the project agency (DLR-PT);
+  // it must sit on white. Leave null to show the funder as text. code: the funding reference (Förderkennzeichen).
+  funding: {
+    program: "Software Campus",
+    programUrl: "https://softwarecampus.de/",
+    funder: "BMFTR",
+    funderName: "German Federal Ministry of Research, Technology and Space",
+    amount: "€115,000",
+    lead: { name: "Gengyuan Zhang", url: "https://gengyuanmax.github.io/", org: "LMU Munich" },
+    partner: "ZEISS",
+    code: null,
+    logo: null
+  },
+
   // Newest first. Keep each line short.
   news: [
     { date: "2026.11.08", text: "Our preprint, How to \"train\" a surgeon?, is now available on arXiv.", resource: "bench.paper", label: "Read the preprint" },

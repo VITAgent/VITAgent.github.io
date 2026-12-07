@@ -8,14 +8,14 @@ const PAPER = L("bench.paper");
 const year = new Date().getFullYear();
 const ART = [
   { id: "bench", ic: "bench", name: "SurgKnowBench", kind: "benchmark", meta: "NeurIPS 2026", metaLong: "NeurIPS 2026, Evaluations and Datasets Track", desc: "The boundary of generalist models in surgery.", res: [["paper", "bench.paper"], ["code", "bench.code"]] },
-  { id: "gym", ic: "gym", name: "SurgAgentGym", kind: "environment", desc: "An interaction environment connecting surgical visual input, perception tools and SurgWiki.", relation: ["Knowledge from", "wiki"], res: [["code", "gym.code"]], metaLong: "NeurIPS 2026, Evaluations and Datasets Track", pageRes: [["paper", "bench.paper"], ["code", "gym.code"]] },
+  { id: "gym", ic: "gym", name: "SurgAgentGym", kind: "environment", desc: "An interaction environment connecting surgical visual input, a ToolBox of tools and SurgWiki.", relation: ["Knowledge from", "wiki"], res: [["code", "gym.code"]], metaLong: "NeurIPS 2026, Evaluations and Datasets Track", pageRes: [["paper", "bench.paper"], ["code", "gym.code"]] },
   { id: "wiki", ic: "wiki", name: "SurgWiki", kind: "knowledge base", desc: "A regulated, multimodal surgical knowledge base that agents consult through SurgAgentGym.", res: [["code", "wiki.code"]], pageRes: [["paper", "bench.paper"], ["code", "wiki.code"]] },
   { id: "agent", ic: "agent", name: "SurgAgent", kind: "agent replay", desc: "Follow InternVL3-14B as it inspects a test frame, retrieves a case image and locates a grasper tip.", pageDesc: "Generalist agents in SurgAgentGym.", res: [["code", "agent.code"]], pageRes: [["paper", "bench.paper"]] },
   { id: "evolve", ic: "evolve", name: "SurgAgentEvolve", heroTitle: "SurgAgent<wbr>Evolve", kind: "self-improvement", desc: "Exploring how agents can learn from their own trajectories.", metaLong: "Research preview · In development", res: [["paper", "evolve.paper"]], pageRes: [] }
 ];
 const PATH = [
   { t: "benchmarking", d: "We measure what general multimodal models already know about surgery, on their own.", s: "done" },
-  { t: "agentic harness", d: "We give the agent tools to perceive the video and retrieve knowledge, and measure how much of the gap it closes.", s: "done" },
+  { t: "building surgical intelligence", d: "We build an agent environment that unleashes agents on surgical tasks, with tools to see the video and knowledge to consult.", s: "done" },
   { t: "recursive surgical superintelligence", d: "Our research direction: agents that use their own trajectories to improve how they approach surgical tasks.", s: "now" }
 ];
 const PEOPLE = T.people.map(p => ({ ...p, initials: p.name.split(" ").map(w => w[0]).join("") }));
@@ -233,7 +233,16 @@ function modelRanks() {
 /* ---------- page chrome, shared by every v2 page ---------- */
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches, alive = () => true;
 const header = () => `<header><a class="logo" href="${V2}" aria-label="VITAgent home">VITAgent</a><nav aria-label="Main">${navLinks()}</nav></header>`;
-const footer = () => `<footer><div class="wrap"><p class="big">VITAgent</p><p>${C.contact} · <a href="https://github.com/VITAgent">github.com/VITAgent</a> · © ${year}</p></div></footer>`;
+/* Funding: a white card under the claim (official funder marks must sit on white) and a line in the footer */
+const fundCard = () => { const F = C.funding; if (!F) return "";
+  const lead = F.lead.url ? `<a href="${F.lead.url}">${F.lead.name}</a>` : F.lead.name;
+  return `<aside class="fund" aria-label="Funding">
+    <p class="fund-k">Funded project</p>
+    <p class="fund-s">VITAgent is a <a href="${F.programUrl}">${F.program}</a> project led by <b>${lead}</b>${F.lead.org ? ` (${F.lead.org})` : ""}, funded with <mark>${F.amount}</mark> by the ${F.funderName} (${F.funder})${F.code ? ` under grant ${F.code}` : ""}${F.partner ? `, with <b>${F.partner}</b> as industry partner` : ""}.</p>
+    ${F.logo ? `<img class="fund-logo" src="${SITE}${F.logo}" alt="With funding from the ${F.funderName}">` : ""}
+  </aside>`; };
+const fundLine = () => { const F = C.funding; return F ? `<p class="fund-note">VITAgent is a ${F.program} project funded by the ${F.funderName} (${F.funder})${F.code ? ` under grant ${F.code}` : ""}.</p>` : ""; };
+const footer = () => `<footer><div class="wrap"><p class="big">VITAgent</p><p>${C.contact} · <a href="https://github.com/VITAgent">github.com/VITAgent</a> · © ${year}</p>${fundLine()}</div></footer>`;
 /* where each artifact card leads */
 const pageOf = id => `${SITE}${id}/`;
 const resLinks = a => res(a, (l, u) => u ? `<a href="${u}">${l}</a>` : `<i>${l} ${a.unavailable || "soon"}</i>`);
@@ -250,6 +259,7 @@ const homeBody = () => `
         <div>
           <h1 class="mis" aria-label="VITAgent"><span class="l1" aria-hidden="true"><span class="vita">VIT</span><span class="a">A</span>gent</span><span class="l2" aria-hidden="true"><span class="vita">VIT</span><span class="a">A</span>gent</span></h1>
           <p class="claim">Surgical agents for <mark>surgical understanding</mark>.</p>
+          ${fundCard()}
         </div>
         ${heroConcept()}
       </div>
@@ -267,14 +277,14 @@ const homeBody = () => `
       <div class="cards">${ART.map((a, i) => `<article class="card" data-node="${a.id}"><canvas class="emb" data-emblem="${a.id}"${i === 0 ? ' data-on="blue"' : ""} aria-hidden="true"></canvas><h3><a class="go" href="${pageOf(a.id)}">${a.name}</a></h3>${a.meta ? `<p class="meta">${a.meta}</p>` : ""}<p>${a.desc}</p>
         ${a.relation ? `<div class="relation"><span>${a.relation[0]}</span> <a href="${pageOf(a.relation[1])}">${ART.find(x => x.id === a.relation[1]).name} →</a></div>` : ""}
         <div class="r">${resLinks(a)}</div></article>`).join("")}</div>
-      <figure class="sysw" aria-label="How the artifacts fit together. SurgAgentGym exposes the current task's visual input and access to the SurgWiki reference knowledge base. SurgAgent sends actions to the Gym and receives observations. SurgKnowBench evaluates on top of the Gym. Trajectories from the Gym feed SurgAgentEvolve, which produces the next version of SurgAgent."><svg id="gsystem" aria-hidden="true"></svg></figure>
+      <figure class="sysw" aria-label="How the artifacts fit together. SurgAgentGym exposes a ToolBox of tools and access to the SurgWiki reference knowledge base. SurgAgent sends actions to the Gym and receives observations. SurgKnowBench evaluates on top of the Gym. Trajectories from the Gym feed SurgAgentEvolve, which produces the next version of SurgAgent."><svg id="gsystem" aria-hidden="true"></svg></figure>
     </div></section>
     ${teamSection()}
     ${footer()}`;
 
 /* Home: renders into <div class="vG" id="root">. */
 function renderHome() {
-  document.getElementById("root").innerHTML = homeBody();
+  const root = document.getElementById("root"); root.classList.add("home"); root.innerHTML = homeBody();
   heroAnimation(); vitals(); emblems(); systemMap(); teamFilter(); reveal();
 }
 /* About us: page hero, team, contact. */
@@ -497,7 +507,7 @@ function emblems() {
 function systemMap() {
       const sys = document.getElementById("gsystem"); if (!sys) return; const NS = "http://www.w3.org/2000/svg";
       const narrow = matchMedia("(max-width: 900px)");
-      const Rg = [{ id: "bench", x: 0, y: 0, w: 520, h: 68, name: "SurgKnowBench" }, { id: "gym", x: 0, y: 120, w: 520, h: 228, name: "SurgAgentGym", room: true }, { id: "video", x: 24, y: 200, w: 224, h: 124, name: "Task visual input", minor: true }, { id: "wiki", x: 272, y: 200, w: 224, h: 124, name: "SurgWiki" }, { id: "agent", x: 680, y: 144, w: 220, h: 96, name: "SurgAgent" }, { id: "evolve", x: 680, y: 320, w: 220, h: 84, name: "SurgAgentEvolve" }];
+      const Rg = [{ id: "bench", x: 0, y: 0, w: 520, h: 68, name: "SurgKnowBench" }, { id: "gym", x: 0, y: 120, w: 520, h: 228, name: "SurgAgentGym", room: true }, { id: "video", x: 24, y: 200, w: 224, h: 124, name: "ToolBox" }, { id: "wiki", x: 272, y: 200, w: 224, h: 124, name: "SurgWiki" }, { id: "agent", x: 680, y: 144, w: 220, h: 96, name: "SurgAgent" }, { id: "evolve", x: 680, y: 320, w: 220, h: 84, name: "SurgAgentEvolve" }];
       const E = [{ d: "M680 176 H520", label: "actions", lx: 552, ly: 164 }, { d: "M520 212 H680", label: "observations", lx: 552, ly: 236 }, { d: "M260 120 V68", label: "" }, { d: "M260 348 V362 H680", label: "trajectories", lx: 290, ly: 388, live: true }, { d: "M790 320 V240", label: "next version", lx: 804, ly: 284 }];
       // Stack the same nodes on phones; route trajectories around the Agent.
       const narrowBoxes = {
