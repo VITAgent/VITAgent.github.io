@@ -697,7 +697,11 @@ function writeHash() {
 }
 function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
-  if (["v0", "v1", "v2"].includes(p.get("agent"))) S.ver = p.get("agent");
+  /* Links made before the agent versions existed (#run=…&vs=…&ep=…&s=…) all point at Agent v0;
+     their run, vs, task and view mean the same there, and ep / s are today's case / step. */
+  const legacy = !p.has("agent") && (p.has("ep") || p.has("run"));
+  const ver = legacy ? "v0" : p.get("agent");
+  if (["v0", "v1", "v2"].includes(ver)) S.ver = ver;
   const run = p.get("run"); if (run) { const [c, m] = run.split("/"); S.cond = c || S.cond; S.model = m || S.model; }
   const vs = p.get("vs");
   if (vs) { if (isP()) S.vs0 = vs === "none" ? "" : vs; else if (S.ver === "v2") S.vsE = vs === "none" ? "" : "V2__initial"; else S.vsH = vs === "none" ? "" : "V2__final"; }
@@ -706,7 +710,7 @@ function readHash() {
   if (p.get("panel") === "evo") { S.panel = "evo"; S.evoTask = p.get("evotask") || ""; }
   if (p.get("view") === "side") S.view = "side";
   if (["correct", "wrong", "up", "down", ...Object.keys(TRANS)].includes(p.get("outcome"))) S.outcome = p.get("outcome");
-  S.id = p.get("case"); S.step = +p.get("step") || 0;
+  S.id = p.get("case") || p.get("ep"); S.step = +(p.get("step") || p.get("s")) || 0;
   return !!S.id;
 }
 
@@ -926,7 +930,12 @@ async function boot() {
   $("#fine").innerHTML = `Agent v0: the archived Stage II runs of our NeurIPS 2026 paper, <a href="https://arxiv.org/abs/2611.11437">arXiv:2611.11437</a>, on SurgKnowBench-Hard. Agents v1 and v2: validation rollouts of SurgAgentEvolve, before and after evolution. A case counts as correct by exact match, set F1, IoU ≥ 0.5 or per-criterion agreement; these per-case scores guide browsing only. Code: <a href="https://github.com/VITAgent/SurgAgent">github.com/VITAgent/SurgAgent</a>.`;
   const wantStep = S.step;
   await refresh(true);
-  if (deep && S.cur && S.id && S.panel !== "evo") { seek(clamp(wantStep, 0, S.cur.tr.steps.length)); $("#app").scrollIntoView(); }
+  if (deep && S.cur && S.id && S.panel !== "evo") {
+    const st = clamp(wantStep, 0, S.cur.tr.steps.length);
+    /* seek() switches to the replay; a side-by-side link keeps its view and only marks the step */
+    if (S.view === "side") { S.step = st; stepBar(); writeHash(); } else seek(st);
+    $("#app").scrollIntoView();
+  }
   /* the licence table needs the v0 index; fetch it after the first case is shown */
   loadP().catch(() => {});
 }
