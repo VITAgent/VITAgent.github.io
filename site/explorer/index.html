@@ -31,31 +31,32 @@
         <p class="lede">Watch our surgical agents work through real cases, one step at a time.</p>
       </div>
       <canvas class="emb" data-emblem="agent" aria-hidden="true"></canvas>
+      <div class="ver-wrap">
+        <p class="ver-k">Choose an agent</p>
+        <div class="ver" role="tablist" aria-label="Agent version">
+          <button type="button" role="tab" data-ver="v0" aria-selected="false">
+            <span class="vn"><small>Agent</small>v0</span><span class="vt"><span class="tag">NeurIPS 2026 baseline</span><small>The agent from our NeurIPS 2026 paper: 16 vision-language backbones, each with perceive and retrieve tools, on the 952 hardest SurgKnowBench cases.</small></span>
+          </button>
+          <span class="ver-step" aria-hidden="true"><i>harness redesign</i></span>
+          <button type="button" role="tab" data-ver="v1" aria-selected="false">
+            <span class="vn"><small>Agent</small>v1</span><span class="vt"><span class="tag">v0 + new harness</span><small>A redesigned harness with native tool calls: detect regions, zoom, view more frames, retrieve, web search. The backbone also changes, to Qwen3.6-27B alone.</small></span>
+          </button>
+          <span class="ver-step" aria-hidden="true"><i>skill evolution</i></span>
+          <button type="button" role="tab" data-ver="v2" aria-selected="true">
+            <span class="vn"><small>Agent</small>v2</span><span class="vt"><span class="tag">v1 + evolved skills</span><small>The same harness and backbone as v1, plus skills and prompt revisions written from its own past trajectories. No weight updates.</small></span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
   <main id="main">
     <div class="wrap">
-      <div class="ver" role="tablist" aria-label="Agent version">
-        <button type="button" role="tab" data-ver="v0" aria-selected="false">
-          <b>Agent v0</b><span class="tag">NeurIPS 2026 baseline</span>
-          <small>The agent from our NeurIPS 2026 paper: 16 vision-language backbones, each with perceive and retrieve tools, on the 952 hardest SurgKnowBench cases.</small>
-        </button>
-        <span class="ver-step" aria-hidden="true"><i>harness redesign</i></span>
-        <button type="button" role="tab" data-ver="v1" aria-selected="false">
-          <b>Agent v1</b><span class="tag">v0 + new harness</span>
-          <small>A redesigned harness with native tool calls: detect regions, zoom, view more frames, retrieve, web search. The backbone also changes, to Qwen3.6-27B alone.</small>
-        </button>
-        <span class="ver-step" aria-hidden="true"><i>skill evolution</i></span>
-        <button type="button" role="tab" data-ver="v2" aria-selected="true">
-          <b>Agent v2</b><span class="tag">v1 + evolved skills</span>
-          <small>The same harness and backbone as v1, plus skills and prompt revisions written from its own past trajectories. No weight updates.</small>
-        </button>
-      </div>
       <div class="bar" id="bar" aria-label="Filters"></div>
       <div class="app" id="app">
         <aside class="lp" aria-label="Cases"><div class="lh" id="listHead"></div><div id="listMx"></div><div class="list" id="list"></div><div class="lkey" id="listKey" aria-label="Key"></div></aside>
         <div class="ep" id="ep" aria-live="polite"><p class="empty">Loading…</p></div>
       </div>
+      <div class="evo" id="evo" hidden></div>
       <p class="fine" id="fine"></p>
       <details class="xcred" id="credits"><summary>Frames and licences</summary><div id="creditsBody"></div></details>
     </div>

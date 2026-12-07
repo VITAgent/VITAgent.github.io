@@ -49,7 +49,7 @@ const REJ = { budget: "Budget exhausted", near_duplicate: "Near-duplicate query"
 const S = {
   ver: "v2", P: null, E: null, ep: {}, runC: {}, s1C: {},
   cond: "C2", model: "qwen3_vl_32b_instruct", vs0: "S1", vsH: "", vsE: "V2__initial",
-  cell: "", outcome: "", tool: "", q: "",
+  cell: "", outcome: "", tool: "", q: "", tk: "", panel: "cases", evoTask: "", evoOpen: "",
   id: null, step: 0, cur: null, curKey: null, list: [],
   playing: false, timer: 0, speed: 1, view: "steps", overlay: true, trueColour: false, fsel: null
 };
@@ -208,6 +208,12 @@ function bar() {
   let h = "";
   /* every agent shows the same fields; those its harness fixes are shown but cannot be changed */
   const ro = (label, html) => `<div class="fld"><span class="l">${label}</span><div class="ro" title="Fixed for Agent ${S.ver}">${html}</div></div>`;
+  const show = isP() ? "" : `<div class="fld"><span class="l">Show</span>${seg([["cases", "cases"], ["evo", "what evolution changed"]], S.panel, "panel")}</div>`;
+  if (!isP() && S.panel === "evo") {
+    $("#bar").innerHTML = ro("Backbone", esc((S.E.agent && S.E.agent.actor) || "Qwen3.6-27B")) + ro("Tools", toolsOf().map(swatch).join("")) + show
+      + `<p class="note">Agent v1 against Agent v2 on the same validation cases: the skills and prompt sections ${esc(S.E.agent.evolver)} wrote, where the agent used them, and how its tool use changed.</p>`;
+    return;
+  }
   if (isP()) {
     const models = S.P.models.filter(m => has1(S.cond, m.tag));
     const conds = ["C2", "C1", "C2R"].filter(c => has1(c, S.model));
@@ -219,9 +225,11 @@ function bar() {
     h += ro("Backbone", esc((S.E.agent && S.E.agent.actor) || "Qwen3.6-27B"));
     h += ro("Tools", toolsOf().map(swatch).join(""));
     const on = S.ver === "v2" ? S.vsE : S.vsH, other = S.ver === "v2" ? ["V2__initial", "Agent v1 · new harness"] : ["V2__final", "Agent v2 · evolved skills"];
+    h += show;
     h += `<div class="fld"><label for="fVs">Compare with</label><select class="sel" id="fVs"><option value="${other[0]}"${on ? " selected" : ""}>${other[1]}</option><option value=""${on ? "" : " selected"}>nothing</option></select></div>`;
   }
-  h += `<div class="fld"><label for="fTask">Task</label><select class="sel" id="fTask"><option value="">all tasks</option>${cells().map(([d, t]) => `<option value="${d}/${t}"${S.cell === `${d}/${t}` ? " selected" : ""}>${esc(tName(t))} · ${esc(dsName(d))}</option>`).join("")}</select></div>`;
+  const tks = [...new Set(cells().map(([, t]) => t))];
+  h += `<div class="fld"><label for="fTask">Task</label><select class="sel" id="fTask"><option value="">all tasks</option>${tks.length > 1 ? `<optgroup label="one task, every dataset">${tks.map(t => `<option value="tk:${t}"${S.tk === t ? " selected" : ""}>${esc(tName(t))}</option>`).join("")}</optgroup><optgroup label="one task on one dataset">` : ""}${cells().map(([d, t]) => `<option value="${d}/${t}"${S.cell === `${d}/${t}` ? " selected" : ""}>${esc(tName(t))} · ${esc(dsName(d))}</option>`).join("")}${tks.length > 1 ? "</optgroup>" : ""}</select></div>`;
   const toolOpts = isP() ? [["", "any"], ["P", "used perceive"], ["R", "used retrieve"], ["x", "had a rejected call"], ["0", "no tool call"]]
     : [["", "any"], ["K", "loaded a skill"], ["Z", "zoomed in"], ["D", "detected regions"], ["F", "viewed more frames"], ["R", "searched knowledge"], ["x", "had a rejected call"]];
   h += `<div class="fld"><label for="fTool">Steps</label><select class="sel" id="fTool">${toolOpts.map(([v, l]) => `<option value="${v}"${S.tool === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>`;
@@ -243,6 +251,7 @@ function filtered(skipOutcome) {
     const a = A[e.id];
     if (!a) return false;
     if (S.cell && `${e.ds}/${e.task}` !== S.cell) return false;
+    if (S.tk && e.task !== S.tk) return false;
     const it = seqItems(a[2]);
     if (S.tool === "x" ? !it.some(t => t.x) : S.tool === "0" ? it.some(t => t.k !== "S") : S.tool && !it.some(t => t.k === S.tool)) return false;
     if (!skipOutcome && S.outcome) {
@@ -295,6 +304,7 @@ function markList() {
   if (on) { const L = $("#list"), r = on.getBoundingClientRect(), lr = L.getBoundingClientRect(); if (r.top < lr.top || r.bottom > lr.bottom) L.scrollTop += r.top - lr.top - lr.height / 3; }
 }
 function normalize() {
+  if (isP()) S.panel = "cases";
   if (isP()) {
     if (!has1(S.cond, S.model)) { const r = S.P.runs.find(x => x.cond === S.cond) || S.P.runs[0]; S.cond = r.cond; S.model = r.model; }
     if (S.vs0 && !cmp()) S.vs0 = S.P.stage1[S.model] ? "S1" : "";
@@ -303,7 +313,11 @@ function normalize() {
   if (!cmp()) { if (S.outcome === "up" || S.outcome === "down") S.outcome = ""; if (S.view === "side") S.view = "steps"; }
 }
 async function refresh(keep = true) {
-  normalize(); bar(); list();
+  normalize(); bar();
+  const evoOn = !isP() && S.panel === "evo";
+  $("#app").hidden = evoOn; $("#evo").hidden = !evoOn;
+  if (evoOn) { pause(); writeHash(); return evo(); }
+  list();
   const ids = S.list.map(e => e.id);
   const id = keep && S.id && ids.includes(S.id) ? S.id : ids[0];
   if (!id) { pause(); S.cur = null; $("#ep").innerHTML = `<p class="empty">No case matches these filters.</p>`; writeHash(); return; }
@@ -502,9 +516,8 @@ function stepView(ep, tr, s, i) {
     case "skill": {
       const sk = ((S.E && S.E.skills[ep.task]) || []).find(x => x.name === o.name);
       if (!sk) return out(`<div class="skill"><h5>${esc(o.name)}</h5></div>`);
-      return out(`<div class="skill"><h5>${esc(sk.name)}</h5><p class="sd">${esc(sk.desc || "")}</p><div class="skill-body">${md(sk.body)}</div>
-        ${(sk.figures || []).length ? `<div class="grid">${sk.figures.map(f => `<figure>${f.img ? `<img src="${img("m", f.img)}" alt="" loading="lazy" data-zoom="${img("m", f.img)}" data-cap="${esc(f.caption || "")}">` : gone(f.src, null, "wide", "figure not shown (licence)")}<figcaption>${esc(f.caption || "")}</figcaption></figure>`).join("")}</div>` : ""}</div>
-        <p class="note">Written during evolution from the agent's earlier trajectories; the agent loads it when a case calls for it.</p>`);
+      return out(`<div class="skill"><h5>${esc(sk.name)}</h5><p class="sd">${esc(sk.desc || "")}</p>${skillBody(sk)}</div>
+        <p class="note">Written during evolution from the agent's earlier trajectories; the agent loads it when a case calls for it. <button type="button" class="lnk" data-evo-skill="${esc(sk.name)}" data-evo-task="${esc(ep.task)}">See where it was used</button></p>`);
     }
     case "evidence": {
       const type = (o.type || "TEXT").toUpperCase();
@@ -526,6 +539,10 @@ function inputNote(s, o, ep) {
   if (o.kind === "perceive" && o.frame != null) return `<p class="cap">run on frame ${o.frame + 1} of ${ep.frames.length}</p>`;
   if (s.tool === "retrieve" || s.tool === "retrieve_knowledge") return `<p class="cap">searches ${esc(SRC[(s.args || {}).source_type] || "the knowledge base")}</p>`;
   return "";
+}
+function skillBody(sk) {
+  return `<div class="skill-body">${md(sk.body)}</div>
+    ${(sk.figures || []).length ? `<div class="grid">${sk.figures.map(f => `<figure>${f.img ? `<img src="${img("m", f.img)}" alt="" loading="lazy" data-zoom="${img("m", f.img)}" data-cap="${esc(f.caption || "")}">` : gone(f.src, null, "wide", "figure not shown (licence)")}<figcaption>${esc(f.caption || "")}</figcaption></figure>`).join("")}</div>` : ""}`;
 }
 function md(text) {
   const inline = x => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
@@ -672,6 +689,8 @@ function writeHash() {
   if (isP()) { p.set("run", `${S.cond}/${S.model}`); p.set("vs", S.vs0 || "none"); } else p.set("vs", (S.ver === "v2" ? S.vsE : S.vsH) ? "on" : "none");
   if (S.cell) p.set("task", S.cell);
   if (S.outcome) p.set("outcome", S.outcome);
+  if (S.tk) p.set("tk", S.tk);
+  if (!isP() && S.panel === "evo") { p.set("panel", "evo"); if (S.evoTask) p.set("evotask", S.evoTask); }
   if (S.id) { p.set("case", S.id); p.set("step", S.step); }
   if (S.view === "side") p.set("view", "side");
   try { history.replaceState(null, "", "#" + p.toString()); } catch (e) { /* sandboxed frames may refuse */ }
@@ -683,6 +702,8 @@ function readHash() {
   const vs = p.get("vs");
   if (vs) { if (isP()) S.vs0 = vs === "none" ? "" : vs; else if (S.ver === "v2") S.vsE = vs === "none" ? "" : "V2__initial"; else S.vsH = vs === "none" ? "" : "V2__final"; }
   if (p.get("task")) S.cell = p.get("task");
+  if (p.get("tk")) S.tk = p.get("tk");
+  if (p.get("panel") === "evo") { S.panel = "evo"; S.evoTask = p.get("evotask") || ""; }
   if (p.get("view") === "side") S.view = "side";
   if (["correct", "wrong", "up", "down", ...Object.keys(TRANS)].includes(p.get("outcome"))) S.outcome = p.get("outcome");
   S.id = p.get("case"); S.step = +p.get("step") || 0;
@@ -695,7 +716,8 @@ async function setVersion(v, keepId = false) {
   S.ver = v;
   $$(".ver button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.ver === v)));
   if (!ix()) { $("#ep").innerHTML = `<p class="empty">Loading…</p>`; await (v === "v0" ? loadP() : loadE()); }
-  if (!keepId) { S.id = null; S.cell = ""; S.outcome = ""; S.tool = ""; S.q = ""; S.view = "steps"; }
+  if (!keepId) { S.id = null; S.cell = ""; S.tk = ""; S.outcome = ""; S.tool = ""; S.q = ""; S.view = "steps"; }
+  if (v === "v0") S.panel = "cases";
   await refresh(keepId);
 }
 function zoomTo(src, cap, rb) {
@@ -725,6 +747,9 @@ function wire() {
     if (d.act === "allprops") { S.allProps = !S.allProps; const tb = $("#view .ptab"); if (tb) tb.classList.toggle("all", S.allProps); b.textContent = S.allProps ? "top 8 only" : `all ${$$("#view .ptab tbody tr").length} regions`; return; }
     if (d.act === "rb") { S.trueColour = !S.trueColour; root.classList.toggle("truecol", S.trueColour); renderEpisode(); list(); markList(); return; }
     if (d.fsel != null) { S.fsel = +d.fsel; view(); return; }
+    if (d.evoSkill) { S.panel = "evo"; S.evoTask = d.evoTask; S.evoOpen = d.evoSkill; refresh(true).then(() => { const c = $(`#evo [data-skill="${CSS.escape(d.evoSkill)}"]`); if (c) c.scrollIntoView({ block: "start" }); }); return; }
+    if (d.evoCase) { S.panel = "cases"; S.tk = ""; S.outcome = ""; S.cell = ""; S.q = ""; S.view = "steps"; S.id = d.evoCase; refresh(true).then(() => { seek(+d.evoStep || 0); $("#app").scrollIntoView(); }); return; }
+    if (d.evoJump) { S.panel = "cases"; S.tk = d.evoTask; S.cell = ""; S.outcome = d.evoJump; S.q = ""; S.id = null; refresh(false).then(() => $("#app").scrollIntoView()); return; }
     if (d.model && b.closest(".others")) { S.othersOpen = true; S.model = d.model; refresh(true); return; }
   });
   root.addEventListener("toggle", ev => { if (ev.target.classList && ev.target.classList.contains("others")) S.othersOpen = ev.target.open; }, true);
@@ -733,7 +758,7 @@ function wire() {
     if (id === "fModel") { S.model = v; refresh(true); }
     else if (id === "fCond") { S.cond = v; refresh(true); }
     else if (id === "fVs") { if (isP()) S.vs0 = v; else if (S.ver === "v2") S.vsE = v; else S.vsH = v; if (!v) S.view = "steps"; refresh(true); }
-    else if (id === "fTask") { S.cell = v; refresh(true); }
+    else if (id === "fTask") { if (v.startsWith("tk:")) { S.tk = v.slice(3); S.cell = ""; } else { S.cell = v; S.tk = ""; } refresh(true); }
     else if (id === "fTool") { S.tool = v; refresh(true); }
   });
   const hot = (ev, on) => { const p = ev.target.closest && ev.target.closest("[data-prop]"); if (!p) return; $$(`#view [data-prop="${p.dataset.prop}"]`).forEach(x => x.classList.toggle("hot", on)); };
@@ -752,6 +777,112 @@ function wire() {
     else return;
     ev.preventDefault();
   });
+}
+
+/* ---------------------------------------------------------------- what evolution changed (v1 against v2) */
+/* line diff by longest common subsequence; the prompts are a few hundred lines at most */
+function lineDiff(a, b) {
+  const A = a.split("\n"), B = b.split("\n"), n = A.length, m = B.length;
+  const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && A[i] === B[j]) { out.push([" ", A[i]]); i++; j++; }
+    else if (j >= m || (i < n && L[i + 1][j] >= L[i][j + 1])) out.push(["-", A[i++]]);
+    else out.push(["+", B[j++]]);
+  }
+  return out;
+}
+/* unchanged stretches fold away; added and removed lines stay open */
+function diffHTML(d) {
+  let h = "", r = 0;
+  while (r < d.length) {
+    const k = d[r][0]; let e = r; while (e < d.length && d[e][0] === k) e++;
+    const lines = d.slice(r, e).map(x => x[1]);
+    if (k === " ") h += lines.length > 4 ? `<details class="df-same"><summary>${lines.length} unchanged lines</summary><pre>${esc(lines.join("\n"))}</pre></details>` : `<pre class="df-ctx">${esc(lines.join("\n"))}</pre>`;
+    else h += `<pre class="df-${k === "+" ? "add" : "del"}">${esc(lines.join("\n"))}</pre>`;
+    r = e;
+  }
+  return h;
+}
+async function evo() {
+  const box = $("#evo");
+  if (!box.firstChild) box.innerHTML = `<p class="empty">Loading…</p>`;
+  let r1, r2;
+  try { [r1, r2] = await Promise.all([loadRun("V2__initial"), loadRun("V2__final")]); }
+  catch (err) { box.innerHTML = `<p class="empty">Could not load the runs: ${esc(err.message)}</p>`; return; }
+  const tasks = Object.keys(S.E.tasks);
+  if (!tasks.includes(S.evoTask)) S.evoTask = tasks[0];
+  writeHash();
+  const T = S.evoTask, info = S.E.tasks[T], eps = S.E.episodes.filter(e => e.task === T && r2.episodes[e.id] && r1.episodes[e.id]);
+  const a1 = sums("V2__initial"), a2 = sums("V2__final"), N = eps.length || 1;
+  const n = { fixed: 0, broken: 0, kept: 0, still: 0 };
+  eps.forEach(e => n[trans(a2[e.id], a1[e.id])]++);
+  const right = A => eps.filter(e => (A[e.id] || [])[0] === "correct").length;
+  const jump = k => `<button type="button" class="mx-c mx-${k}" data-evo-jump="${k}" data-evo-task="${T}" title="Open these ${n[k]} cases"><b>${n[k]}</b>${TRANS[k]}</button>`;
+
+  /* skills: which cases loaded each one, and how those cases moved from v1 to v2 */
+  const loads = {};
+  eps.forEach(e => r2.episodes[e.id].steps.forEach((s, i) => {
+    if (s.tool !== "load_skill") return;
+    const nm = (s.obs && s.obs.name) || (s.args && s.args.skill); if (!nm) return;
+    const L = loads[nm] = loads[nm] || [];
+    if (!L.some(x => x.id === e.id)) L.push({ id: e.id, step: i + 1 });
+  }));
+  const used = eps.filter(e => r2.episodes[e.id].steps.some(s => s.tool === "load_skill")).length;
+  const sk = (S.E.skills[T] || []).slice().sort((x, y) => (loads[y.name] || []).length - (loads[x.name] || []).length);
+  const skills = sk.map(k => {
+    const L = loads[k.name] || [], m = { fixed: 0, broken: 0, kept: 0, still: 0 };
+    L.forEach(x => m[trans(a2[x.id], a1[x.id])]++);
+    const open = S.evoOpen === k.name;
+    return `<article class="ev-sk${open ? " open" : ""}" data-skill="${esc(k.name)}">
+      <div class="ev-skh"><h5>${esc(k.name)}</h5><span class="ev-n">${L.length ? `loaded in <b>${L.length}</b> of ${eps.length}` : "never loaded here"}</span></div>
+      <p class="sd">${esc(k.desc || "")}</p>
+      ${L.length ? `<p class="ev-mv">${["fixed", "broken", "kept", "still"].filter(x => m[x]).map(x => `<span class="ev-t ev-${x}"><b>${m[x]}</b> ${TRANS[x]}</span>`).join("")}</p>` : ""}
+      <details${open ? " open" : ""}><summary>${L.length ? "Read the skill and open its cases" : "Read the skill"}</summary>${skillBody(k)}
+        ${L.length ? `<p class="ev-sub">Cases that loaded it, opened at the load step</p><div class="ev-cases">${L.map(x => { const e = S.ep[x.id], t = trans(a2[x.id], a1[x.id]), th = e.thumbs[e.thumbs.length - 1];
+          return `<button type="button" class="ev-case" data-evo-case="${esc(x.id)}" data-evo-step="${x.step}" title="Open at step ${x.step}">${th ? `<img src="${img("t", th)}" alt="" loading="lazy" class="${isRB(e) && !S.trueColour ? "rbi" : ""}">` : gone(e.ds, null, "", " ")}<span class="ev-w">${esc(where(e))}</span><span class="ev-t ev-${t}">${TRANS[t]}</span></button>`; }).join("")}</div>` : ""}
+      </details></article>`;
+  }).join("");
+
+  /* the system prompt before and after evolution */
+  const sysOf = r => { const c = {}; eps.forEach(e => { const k = r.episodes[e.id].sys; c[k] = (c[k] || 0) + 1; }); return Object.keys(c).sort((x, y) => c[y] - c[x])[0]; };
+  const P = S.E.prompts || {}, s1 = sysOf(r1), s2 = sysOf(r2);
+  const d = s1 && s2 && s1 !== s2 && P[s1] != null && P[s2] != null ? lineDiff(P[s1], P[s2]) : null;
+  const add = d ? d.filter(x => x[0] === "+" && x[1].trim()).length : 0, del = d ? d.filter(x => x[0] === "-" && x[1].trim()).length : 0;
+  const prompt = d ? `<p class="ev-lede"><span class="df-k add">+${add} lines</span>${del ? ` <span class="df-k del">−${del} lines</span>` : ""} in the system prompt, v1 → v2.</p><div class="df">${diffHTML(d)}</div>`
+    : `<p class="ev-lede">The system prompt for this task did not change; evolution changed only its skills.</p>`;
+
+  /* tool use per case, before and after */
+  const use = r => {
+    const o = { steps: 0, time: 0, timed: 0, t: {} };
+    eps.forEach(e => {
+      const st = r.episodes[e.id].steps; o.steps += st.length;
+      const sp = spans(st); if (sp.length && sp[0].timed) { o.time += sp[sp.length - 1][1]; o.timed++; }
+      st.forEach(s => { if (s.tool === "submit") return; const k = toolOf(s).label, x = o.t[k] = o.t[k] || { n: 0, x: 0, c: toolOf(s).c }; x.n++; if (isRej(s)) x.x++; });
+    });
+    return o;
+  };
+  const u1 = use(r1), u2 = use(r2), cnt = (u, k) => ((u.t[k] || {}).n || 0) / N;
+  const names = [...new Set([...Object.keys(u2.t), ...Object.keys(u1.t)])].sort((x, y) => cnt(u1, y) + cnt(u2, y) - cnt(u1, x) - cnt(u2, x));
+  const max = Math.max(0.01, ...names.map(k => Math.max(cnt(u1, k), cnt(u2, k))));
+  const pct = x => x && x.n ? `${Math.round(100 * x.x / x.n)}%` : "–";
+  const bars = (u, k, cls, c) => `<div class="ev-bar"><span class="${cls}" style="--tc:${c};width:${(100 * cnt(u, k) / max).toFixed(1)}%"></span><em>${cnt(u, k).toFixed(1)}</em></div>`;
+  const tools = `<table class="ev-tab"><thead><tr><th>Tool</th><th>Calls per case <span class="ev-key"><i class="b1"></i>v1 <i class="b2"></i>v2</span></th><th class="num">Rejected</th></tr></thead>
+    <tbody>${names.map(k => { const c = (u2.t[k] || u1.t[k]).c; return `<tr><th scope="row"><i class="ks" style="--tc:${c}"></i>${esc(k)}</th><td>${bars(u1, k, "b1", c)}${bars(u2, k, "b2", c)}</td><td class="num">${pct(u1.t[k])} → ${pct(u2.t[k])}</td></tr>`; }).join("")}</tbody></table>
+    <p class="ev-lede">Per case on average: ${(u1.steps / N).toFixed(1)} → ${(u2.steps / N).toFixed(1)} steps${u1.timed && u2.timed ? `, ${fmtT(u1.time / u1.timed)} → ${fmtT(u2.time / u2.timed)}` : ""}.</p>`;
+
+  box.innerHTML = `<div class="ev-head">${seg(tasks.map(t => [t, tName(t)]), T, "evoTask")}
+      <p class="ev-meta">${info.rounds} rounds of evolution by ${esc(S.E.agent.evolver)} on ${info.n_val.toLocaleString("en")} validation cases. ${eps.length} are shown, chosen so that cases evolution fixed, broke and left unchanged all appear; one sampled run per case, so a single case can also change by chance.</p></div>
+    <div class="ev-sum"><div><span class="ev-big">${right(a1)}<s>→</s>${right(a2)}</span><span class="ev-cap">of ${eps.length} cases right, v1 → v2</span></div>
+      <div class="ev-mx">${jump("fixed")}${jump("broken")}${jump("kept")}${jump("still")}</div></div>
+    <div class="ev-grid">
+      <div class="ev-col"><p class="ev-h">Skills it wrote <small>${sk.length} · loaded in ${used} of ${eps.length} cases</small></p>${skills || `<p class="ev-lede">No skills for this task.</p>`}</div>
+      <div class="ev-col">
+        <div class="ev-sec"><p class="ev-h">Prompt sections it added</p>${prompt}</div>
+        <div class="ev-sec"><p class="ev-h">How it uses its tools</p>${tools}</div>
+      </div>
+    </div>`;
 }
 
 /* ---------------------------------------------------------------- frames and licences */
@@ -786,7 +917,7 @@ async function boot() {
   $("#fine").innerHTML = `Agent v0: the archived Stage II runs of our NeurIPS 2026 paper, <a href="https://arxiv.org/abs/2611.11437">arXiv:2611.11437</a>, on SurgKnowBench-Hard. Agents v1 and v2: validation rollouts of SurgAgentEvolve, before and after evolution. A case counts as correct by exact match, set F1, IoU ≥ 0.5 or per-criterion agreement; these per-case scores guide browsing only. Code: <a href="https://github.com/VITAgent/SurgAgent">github.com/VITAgent/SurgAgent</a>.`;
   const wantStep = S.step;
   await refresh(true);
-  if (deep && S.cur && S.id) { seek(clamp(wantStep, 0, S.cur.tr.steps.length)); $("#app").scrollIntoView(); }
+  if (deep && S.cur && S.id && S.panel !== "evo") { seek(clamp(wantStep, 0, S.cur.tr.steps.length)); $("#app").scrollIntoView(); }
   /* the licence table needs the v0 index; fetch it after the first case is shown */
   loadP().catch(() => {});
 }
