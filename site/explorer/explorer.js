@@ -95,6 +95,10 @@ function cmpRow(b, id) {
   if (b.kind === "s1") { const r = (S.P.stage1[b.model] || {})[id]; return r ? [r[0], r[1], "", ""] : null; }
   return sums(b.key)[id] || null;
 }
+/* how a case moved between the compared run and this one, by correct / not correct */
+const TRANS = { fixed: "fixed", broken: "broken", kept: "kept right", still: "still wrong" };
+const trans = (a, r) => { const x = r[0] === "correct", y = a[0] === "correct"; return x ? (y ? "kept" : "broken") : (y ? "fixed" : "still"); };
+const runShort = () => isP() ? "this run" : S.ver;
 const dScore = (a, r) => (a && a[1] != null ? a[1] : 0) - (r && r[1] != null ? r[1] : 0);
 const loadRun = k => (S.runC[k] = S.runC[k] || getJSON(`data/runs/${k}.json`));
 const loadS1 = m => (S.s1C[m] = S.s1C[m] || getJSON(`data/stage1/${m}.json`).catch(() => ({})));
@@ -245,6 +249,7 @@ function filtered(skipOutcome) {
       if (S.outcome === "correct" && a[0] !== "correct") return false;
       if (S.outcome === "wrong" && a[0] === "correct") return false;
       if (S.outcome === "up" || S.outcome === "down") { const r = cmpRow(b, e.id); if (!r) return false; const d = dScore(a, r); if (S.outcome === "up" ? !(d > 1e-9) : !(d < -1e-9)) return false; }
+      if (TRANS[S.outcome]) { const r = cmpRow(b, e.id); if (!r || trans(a, r) !== S.outcome) return false; }
     }
     if (q && !(e.id.toLowerCase().includes(q) || String(e.video).toLowerCase().includes(q) || JSON.stringify(e.gt).toLowerCase().includes(q))) return false;
     return true;
@@ -255,7 +260,8 @@ function list() {
   const nC = L.filter(e => A[e.id][0] === "correct").length;
   let up = 0, dn = 0;
   if (b) filtered(true).forEach(e => { const d = dScore(A[e.id], cmpRow(b, e.id)); if (d > 1e-9) up++; else if (d < -1e-9) dn++; });
-  $("#listHead").innerHTML = `<span><b>${L.length}</b>cases · ${nC} correct</span>${b ? `<span><span class="up">▲${up}</span> <span class="dn">▼${dn}</span> vs ${esc(b.short)}</span>` : ""}`;
+  $("#listHead").innerHTML = `<span><b>${L.length}</b>cases · ${nC} correct</span>${b ? `<span><span class="up">▲${up}</span> <span class="dn">▼${dn}</span> score vs ${esc(b.short)}</span>` : ""}`;
+  $("#listMx").innerHTML = b ? matrix(b) : "";
   const mixed = new Set(L.map(e => `${e.ds}/${e.task}`)).size > 1;
   $("#list").innerHTML = L.map(e => {
     const a = A[e.id], r = b ? cmpRow(b, e.id) : null;
@@ -266,6 +272,15 @@ function list() {
       + `<span class="rv">${r ? dot(r[0], true) + "<s>›</s>" : ""}${dot(a[0])}</span></button>`;
   }).join("") || `<p class="empty">No case matches these filters.</p>`;
   legend(b);
+}
+/* 2×2: right or not in the compared run (rows) against this run (columns); each cell filters the list */
+function matrix(b) {
+  const A = sums(runKey()), n = { fixed: 0, broken: 0, kept: 0, still: 0 };
+  filtered(true).forEach(e => { const r = cmpRow(b, e.id); if (r) n[trans(A[e.id], r)]++; });
+  const c = k => `<button type="button" class="mx-c mx-${k}" data-f="outcome" data-v="${S.outcome === k ? "" : k}" aria-pressed="${S.outcome === k}" title="${S.outcome === k ? "Show all cases" : `Only the ${n[k]} cases ${TRANS[k]}`}"><b>${n[k]}</b>${TRANS[k]}</button>`;
+  const a = esc(b.short), t = esc(runShort());
+  return `<div class="mx" role="group" aria-label="${a} against ${t}"><span></span><span class="mx-h">${t} ✓</span><span class="mx-h">${t} ✗</span>
+    <span class="mx-h mx-r" title="${a}, correct"><i>${a}</i> ✓</span>${c("kept")}${c("broken")}<span class="mx-h mx-r" title="${a}, not correct"><i>${a}</i> ✗</span>${c("fixed")}${c("still")}</div>`;
 }
 /* the key at the foot of the case list: step colours, outcome dots, keys */
 function legend(b) {
@@ -347,10 +362,18 @@ function stepBar() {
   const st = (i, label, c, x, tip) => `<li style="--tc:${c}"><button type="button" class="st${x ? " x" : ""}${i === S.step ? " on" : i > S.step ? " fut" : ""}" data-step="${i}" title="${esc(tip)}"><span class="sn">${i}</span><span class="sl">${esc(label)}</span></button></li>`;
   $("#sb").innerHTML = `<div class="sb-ctl"><button type="button" class="ib" data-act="prev" aria-label="Previous step">‹</button><button type="button" class="ib play${S.playing ? " on" : ""}" data-act="play" aria-label="${S.playing ? "Pause" : "Play"}">${S.playing ? "❚❚" : "▶"}</button><button type="button" class="ib" data-act="next" aria-label="Next step">›</button></div>
     <ol class="track" aria-label="Steps">${st(0, "input", "var(--ink)", false, "Step 0 · the input the agent received")}${tr.steps.map((s, i) => st(i + 1, stepName(s), toolOf(s).c, isRej(s), `Step ${i + 1} · ${stepName(s)}${isRej(s) ? " (rejected)" : ""}`)).join("")}</ol>
-    ${b ? `<div class="seg" role="group" aria-label="View"><button type="button" data-view="steps" aria-pressed="${S.view === "steps"}">replay</button><button type="button" data-view="side" aria-pressed="${S.view === "side"}">side by side</button></div>` : ""}`;
+    ${b ? `<div class="seg" role="group" aria-label="View"><button type="button" data-view="steps" aria-pressed="${S.view === "steps"}">replay</button><button type="button" data-view="side" aria-pressed="${S.view === "side"}">side by side</button></div>` : ""}${timeBar(tr)}`;
+}
+/* how long each step took, to scale; only for runs that logged time */
+function timeBar(tr) {
+  const sp = spans(tr.steps);
+  if (!sp.length || !sp[0].timed) return "";
+  const tot = sp[sp.length - 1][1] || 1;
+  return `<div class="tl" aria-label="Time per step"><span class="tl-k">time</span><ol>${tr.steps.map((s, i) => { const d = sp[i][1] - sp[i][0]; return `<li style="flex-grow:${Math.max(d, tot / 200)};--tc:${toolOf(s).c}"><button type="button" class="${i + 1 === S.step ? "on" : ""}${isRej(s) ? " x" : ""}" data-step="${i + 1}" title="Step ${i + 1} · ${esc(stepName(s))} · ${fmtT(d)}" aria-label="Step ${i + 1}, ${fmtT(d)}"></button></li>`; }).join("")}</ol><span class="tl-t">${fmtT(tot)}</span></div>`;
 }
 function markSteps(scroll = true) {
   $$("#sb .st").forEach(c => { const n = +c.dataset.step; c.classList.toggle("on", n === S.step); c.classList.toggle("fut", n > S.step); });
+  $$("#sb .tl button").forEach(c => c.classList.toggle("on", +c.dataset.step === S.step));
   const pb = $("#sb .play"); if (pb) { pb.classList.toggle("on", S.playing); pb.textContent = S.playing ? "❚❚" : "▶"; pb.setAttribute("aria-label", S.playing ? "Pause" : "Play"); }
   const box = $("#trs"); if (!box) return;
   let cur = null;
@@ -565,21 +588,54 @@ function setOut(ep, rows) {
 }
 
 /* side by side */
+/* align two trajectories step by step: steps that call the same tool in the same order share a row (LCS) */
+function align(A, B) {
+  const k = s => s.tool === "submit" ? "submit" : toolOf(s).label, n = A.length, m = B.length;
+  const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = k(A[i]) === k(B[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && k(A[i]) === k(B[j])) out.push([i++, j++]);
+    else if (j >= m || (i < n && L[i + 1][j] >= L[i][j + 1])) out.push([i++, null]);
+    else out.push([null, j++]);
+  }
+  /* a stretch where both runs did something different: pair those steps up rather than leave two gaps */
+  const rows = [];
+  for (let r = 0; r < out.length;) {
+    if (out[r][0] != null && out[r][1] != null) { rows.push(out[r++]); continue; }
+    const a = [], b = [];
+    while (r < out.length && (out[r][0] == null || out[r][1] == null)) { if (out[r][0] != null) a.push(out[r][0]); else b.push(out[r][1]); r++; }
+    for (let q = 0; q < Math.max(a.length, b.length); q++) rows.push([a[q] ?? null, b[q] ?? null, true]);
+  }
+  return rows;
+}
 function side() {
   const { ep, tr, b, bTr } = S.cur;
-  const col = (label, t) => {
-    if (!t) return `<div class="sc"><div class="sc-h"><b>${esc(label)}</b></div><p class="empty">No trajectory for this case.</p></div>`;
-    const keep = S.cur.sp; S.cur.sp = spans(t.steps);
-    const h = `<div class="sc"><div class="sc-h"><b>${esc(label)}</b>${pill(t.score)}<small>${t.steps.length} steps</small></div><ol class="trs">${t.steps.map((s, i) => card(s, i + 1, true)).join("")}</ol><div class="sc-out"><span class="l">final answer</span>${ansHTML(ep, predOf(t, ep), ep.gt)}</div></div>`;
-    S.cur.sp = keep; return h;
-  };
-  let right;
-  if (b.kind === "s1") {
-    const a = S.cur.s1, r = (S.P.stage1[b.model] || {})[ep.id];
-    right = `<div class="sc"><div class="sc-h"><b>${esc(b.label)}</b>${r ? pill({ v: r[0], s: r[1] }) : ""}<small>one direct answer, no tools</small></div>${a && a.why ? `<ol class="trs"><li class="stp" style="--tc:var(--ink)"><div class="stp-h"><span class="n">1</span><span class="tn">answer</span></div><div class="stp-b"><div class="blk">${role("think")}${clampP(a.why, 400)}</div></div></li></ol>` : ""}<div class="sc-out"><span class="l">final answer</span>${a ? ansHTML(ep, ep.task === "tool_localization" ? a.boxes : a.pred, ep.gt) : `<span class="na">not available</span>`}</div></div>`;
-  } else right = col(b.label, bTr);
-  $("#body").className = "side";
-  $("#body").innerHTML = col(runLabel(), tr) + right;
+  const head = (label, t, sub) => `<div class="sc-h"><b>${esc(label)}</b>${t ? pill(t.score) : ""}<small>${sub}</small></div>`;
+  if (b.kind === "s1" || !bTr) {
+    const col = (label, t) => {
+      const keep = S.cur.sp; S.cur.sp = spans(t.steps);
+      const h = `<div class="sc">${head(label, t, `${t.steps.length} steps`)}<ol class="trs">${t.steps.map((s, i) => card(s, i + 1, true)).join("")}</ol><div class="sc-out"><span class="l">final answer</span>${ansHTML(ep, predOf(t, ep), ep.gt)}</div></div>`;
+      S.cur.sp = keep; return h;
+    };
+    let right;
+    if (b.kind === "s1") {
+      const a = S.cur.s1, r = (S.P.stage1[b.model] || {})[ep.id];
+      right = `<div class="sc"><div class="sc-h"><b>${esc(b.label)}</b>${r ? pill({ v: r[0], s: r[1] }) : ""}<small>one direct answer, no tools</small></div>${a && a.why ? `<ol class="trs"><li class="stp" style="--tc:var(--ink)"><div class="stp-h"><span class="n">1</span><span class="tn">answer</span></div><div class="stp-b"><div class="blk">${role("think")}${clampP(a.why, 400)}</div></div></li></ol>` : ""}<div class="sc-out"><span class="l">final answer</span>${a ? ansHTML(ep, ep.task === "tool_localization" ? a.boxes : a.pred, ep.gt) : `<span class="na">not available</span>`}</div></div>`;
+    } else right = `<div class="sc">${head(b.label, null, "")}<p class="empty">No trajectory for this case.</p></div>`;
+    $("#body").className = "side";
+    $("#body").innerHTML = col(runLabel(), tr) + right;
+    return;
+  }
+  /* both runs have trajectories: one scroll, rows aligned, the first difference marked */
+  const rows = align(tr.steps, bTr.steps), first = rows.findIndex(r => r[2]);
+  const same = first < 0;
+  const cell = (t, i) => i == null ? `<div class="gap">no matching step</div>` : `<ol class="trs">${card(t.steps[i], i + 1, true)}</ol>`;
+  $("#body").className = "side al";
+  $("#body").innerHTML = `<div class="al-h">${head(runLabel(), tr, `${tr.steps.length} steps`)}${head(b.label, bTr, `${bTr.steps.length} steps`)}</div>
+    <p class="al-k">${same ? "Both runs call the same tools in the same order." : `Steps that call the same tool in the same order share a row; where the runs did different things, their steps sit side by side. They first differ at the marked row.`}</p>
+    <div class="al-b">${rows.map(([i, j], r) => `${r === first ? `<p class="al-d">first difference</p>` : ""}<div class="al-r${r === first ? " d" : ""}">${cell(tr, i)}${cell(bTr, j)}</div>`).join("")}
+    <div class="al-r"><div class="sc-out"><span class="l">final answer</span>${ansHTML(ep, predOf(tr, ep), ep.gt)}</div><div class="sc-out"><span class="l">final answer</span>${ansHTML(ep, predOf(bTr, ep), ep.gt)}</div></div></div>`;
 }
 
 /* ---------------------------------------------------------------- player */
@@ -615,6 +671,7 @@ function writeHash() {
   p.set("agent", S.ver);
   if (isP()) { p.set("run", `${S.cond}/${S.model}`); p.set("vs", S.vs0 || "none"); } else p.set("vs", (S.ver === "v2" ? S.vsE : S.vsH) ? "on" : "none");
   if (S.cell) p.set("task", S.cell);
+  if (S.outcome) p.set("outcome", S.outcome);
   if (S.id) { p.set("case", S.id); p.set("step", S.step); }
   if (S.view === "side") p.set("view", "side");
   try { history.replaceState(null, "", "#" + p.toString()); } catch (e) { /* sandboxed frames may refuse */ }
@@ -627,6 +684,7 @@ function readHash() {
   if (vs) { if (isP()) S.vs0 = vs === "none" ? "" : vs; else if (S.ver === "v2") S.vsE = vs === "none" ? "" : "V2__initial"; else S.vsH = vs === "none" ? "" : "V2__final"; }
   if (p.get("task")) S.cell = p.get("task");
   if (p.get("view") === "side") S.view = "side";
+  if (["correct", "wrong", "up", "down", ...Object.keys(TRANS)].includes(p.get("outcome"))) S.outcome = p.get("outcome");
   S.id = p.get("case"); S.step = +p.get("step") || 0;
   return !!S.id;
 }
