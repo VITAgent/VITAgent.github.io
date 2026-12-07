@@ -49,7 +49,7 @@ const REJ = { budget: "Budget exhausted", near_duplicate: "Near-duplicate query"
 const S = {
   ver: "v2", P: null, E: null, ep: {}, runC: {}, s1C: {},
   cond: "C2", model: "qwen3_vl_32b_instruct", vs0: "S1", vsH: "", vsE: "V2__initial",
-  cell: "", outcome: "", tool: "", q: "",
+  cell: "", outcome: "", tool: "", q: "", tk: "", panel: "cases", evoTask: "", evoOpen: "",
   id: null, step: 0, cur: null, curKey: null, list: [],
   playing: false, timer: 0, speed: 1, view: "steps", overlay: true, trueColour: false, fsel: null
 };
@@ -61,14 +61,29 @@ const COND = { C2: "perceive + retrieve", C1: "perceive only", C2R: "retrieve on
 const dsName = d => (S.P && S.P.datasets[d]) || { cholec80: "Cholec80", cholect50: "CholecT50", "cholec80-CVS": "Cholec80-CVS", multibypass140: "MultiBypass140", autolaparo: "AutoLaparo", grasp: "GraSP", cataracts: "CATARACTS", pitvis: "PitVis", heichole: "HeiChole", heico: "HeiCo", "cataract-101": "Cataract-101" }[d] || d;
 const TNAME = { tool_detection: "Tool detection", triplet_detection: "Triplet detection", tool_localization: "Tool localization", phase_recognition: "Phase recognition", action_recognition: "Action recognition", cvs_assessment: "CVS assessment", skill_assessment: "Skill assessment" };
 const tName = t => TNAME[t] || t;
+const TSHORT = { tool_detection: "Tools", triplet_detection: "Triplets", tool_localization: "Tool boxes", phase_recognition: "Phase", action_recognition: "Action", cvs_assessment: "CVS", skill_assessment: "Skill" };
+/* the tools the current agent can call (submit aside), in the order the harness lists them */
+function toolsOf() {
+  if (isP()) return S.cond === "C1" ? ["perceive"] : S.cond === "C2R" ? ["retrieve"] : ["perceive", "retrieve"];
+  const t = ((S.E && S.E.agent && S.E.agent.tools) || []).filter(x => x !== "submit" && TOOL[x]);
+  return S.ver === "v2" ? ["load_skill", ...t] : t;
+}
+const swatch = t => `<span class="tchip" style="--tc:${TOOL[t].c}">${esc(TOOL[t].label)}</span>`;
+/* a tool call written the way the agent issued it: name(arg="value", ...) */
+function sig(s) {
+  const a = s.args && typeof s.args === "object" ? s.args : {};
+  const v = x => typeof x === "string" ? `"${x}"` : JSON.stringify(x);
+  const args = Object.entries(a).filter(([k]) => !(s.tool === "submit" && k === "answer"));
+  return `<span class="fn-n">${esc(s.tool && s.tool !== "—" ? s.tool : "?")}</span>(${args.map(([k, x]) => `<span class="fn-k">${esc(k)}</span>=<span class="fn-v">${linkImgs(esc(v(x)))}</span>`).join(", ")})`;
+}
 const runKey = () => isP() ? `${S.cond}__${S.model}` : S.ver === "v1" ? "V2__initial" : "V2__final";
 const sums = k => ((ix() && ix().summaries) || {})[k] || {};
-const runLabel = () => isP() ? `${mName(S.model)} · ${COND[S.cond]}` : S.ver === "v1" ? "Agent v1 · new harness" : "Agent v2 · evolution";
+const runLabel = () => isP() ? `${mName(S.model)} · ${COND[S.cond]}` : S.ver === "v1" ? "Agent v1 · new harness" : "Agent v2 · evolved skills";
 const ftier = () => isP() ? "f" : "m";
 
 function cmp() {
   if (S.ver === "v2") return S.vsE ? { kind: "run", key: "V2__initial", label: "Agent v1 · new harness", short: "v1" } : null;
-  if (S.ver === "v1") return S.vsH ? { kind: "run", key: "V2__final", label: "Agent v2 · evolution", short: "v2" } : null;
+  if (S.ver === "v1") return S.vsH ? { kind: "run", key: "V2__final", label: "Agent v2 · evolved skills", short: "v2" } : null;
   const c = S.vs0;
   if (!c || !S.P) return null;
   if (c === "S1") return S.P.stage1[S.model] ? { kind: "s1", label: `${mName(S.model)} · no tools (Stage I)`, short: "no tools", model: S.model } : null;
@@ -80,6 +95,10 @@ function cmpRow(b, id) {
   if (b.kind === "s1") { const r = (S.P.stage1[b.model] || {})[id]; return r ? [r[0], r[1], "", ""] : null; }
   return sums(b.key)[id] || null;
 }
+/* how a case moved between the compared run and this one, by correct / not correct */
+const TRANS = { fixed: "fixed", broken: "broken", kept: "kept right", still: "still wrong" };
+const trans = (a, r) => { const x = r[0] === "correct", y = a[0] === "correct"; return x ? (y ? "kept" : "broken") : (y ? "fixed" : "still"); };
+const runShort = () => isP() ? "this run" : S.ver;
 const dScore = (a, r) => (a && a[1] != null ? a[1] : 0) - (r && r[1] != null ? r[1] : 0);
 const loadRun = k => (S.runC[k] = S.runC[k] || getJSON(`data/runs/${k}.json`));
 const loadS1 = m => (S.s1C[m] = S.s1C[m] || getJSON(`data/stage1/${m}.json`).catch(() => ({})));
@@ -187,6 +206,14 @@ function cells() {
 function bar() {
   const b = cmp();
   let h = "";
+  /* every agent shows the same fields; those its harness fixes are shown but cannot be changed */
+  const ro = (label, html) => `<div class="fld"><span class="l">${label}</span><div class="ro" title="Fixed for Agent ${S.ver}">${html}</div></div>`;
+  const show = isP() ? "" : `<div class="fld"><span class="l">Show</span>${seg([["cases", "cases"], ["evo", "what evolution changed"]], S.panel, "panel")}</div>`;
+  if (!isP() && S.panel === "evo") {
+    $("#bar").innerHTML = ro("Backbone", esc((S.E.agent && S.E.agent.actor) || "Qwen3.6-27B")) + ro("Tools", toolsOf().map(swatch).join("")) + show
+      + `<p class="note">Agent v1 against Agent v2 on the same validation cases: the skills and prompt sections ${esc(S.E.agent.evolver)} wrote, where the agent used them, and how its tool use changed.</p>`;
+    return;
+  }
   if (isP()) {
     const models = S.P.models.filter(m => has1(S.cond, m.tag));
     const conds = ["C2", "C1", "C2R"].filter(c => has1(c, S.model));
@@ -195,20 +222,25 @@ function bar() {
     h += `<div class="fld"><label for="fCond">Tools</label><select class="sel" id="fCond">${conds.map(c => `<option value="${c}"${c === S.cond ? " selected" : ""}>${COND[c]}</option>`).join("")}</select></div>`;
     h += `<div class="fld"><label for="fVs">Compare with</label><select class="sel" id="fVs"><option value=""${S.vs0 ? "" : " selected"}>nothing</option>${S.P.stage1[S.model] ? `<option value="S1"${S.vs0 === "S1" ? " selected" : ""}>same backbone, no tools</option>` : ""}${["C2", "C1", "C2R"].filter(c => c !== S.cond && has1(c, S.model)).map(c => `<option value="${c}"${S.vs0 === c ? " selected" : ""}>same backbone, ${COND[c]}</option>`).join("")}<optgroup label="another backbone">${others.map(m => `<option value="m:${m.tag}"${S.vs0 === "m:" + m.tag ? " selected" : ""}>${esc(m.name)}</option>`).join("")}</optgroup></select></div>`;
   } else {
-    const on = S.ver === "v2" ? S.vsE : S.vsH, other = S.ver === "v2" ? ["V2__initial", "Agent v1 · new harness"] : ["V2__final", "Agent v2 · evolution"];
+    h += ro("Backbone", esc((S.E.agent && S.E.agent.actor) || "Qwen3.6-27B"));
+    h += ro("Tools", toolsOf().map(swatch).join(""));
+    const on = S.ver === "v2" ? S.vsE : S.vsH, other = S.ver === "v2" ? ["V2__initial", "Agent v1 · new harness"] : ["V2__final", "Agent v2 · evolved skills"];
+    h += show;
     h += `<div class="fld"><label for="fVs">Compare with</label><select class="sel" id="fVs"><option value="${other[0]}"${on ? " selected" : ""}>${other[1]}</option><option value=""${on ? "" : " selected"}>nothing</option></select></div>`;
   }
-  h += `<div class="fld"><label for="fTask">Task</label><select class="sel" id="fTask"><option value="">all tasks</option>${cells().map(([d, t]) => `<option value="${d}/${t}"${S.cell === `${d}/${t}` ? " selected" : ""}>${esc(tName(t))} · ${esc(dsName(d))}</option>`).join("")}</select></div>`;
+  const tks = [...new Set(cells().map(([, t]) => t))];
+  h += `<div class="fld"><label for="fTask">Task</label><select class="sel" id="fTask"><option value="">all tasks</option>${tks.length > 1 ? `<optgroup label="one task, every dataset">${tks.map(t => `<option value="tk:${t}"${S.tk === t ? " selected" : ""}>${esc(tName(t))}</option>`).join("")}</optgroup><optgroup label="one task on one dataset">` : ""}${cells().map(([d, t]) => `<option value="${d}/${t}"${S.cell === `${d}/${t}` ? " selected" : ""}>${esc(tName(t))} · ${esc(dsName(d))}</option>`).join("")}${tks.length > 1 ? "</optgroup>" : ""}</select></div>`;
   const toolOpts = isP() ? [["", "any"], ["P", "used perceive"], ["R", "used retrieve"], ["x", "had a rejected call"], ["0", "no tool call"]]
     : [["", "any"], ["K", "loaded a skill"], ["Z", "zoomed in"], ["D", "detected regions"], ["F", "viewed more frames"], ["R", "searched knowledge"], ["x", "had a rejected call"]];
   h += `<div class="fld"><label for="fTool">Steps</label><select class="sel" id="fTool">${toolOpts.map(([v, l]) => `<option value="${v}"${S.tool === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>`;
   h += `<div class="fld"><span class="l">Outcome</span>${seg([["", "all"], ["correct", "✓ correct"], ["wrong", "✗ not correct"], ["up", "▲ better"], ["down", "▼ worse"]], S.outcome, "outcome", b ? [] : ["up", "down"])}</div>`;
   h += `<div class="fld"><label for="fQ">Search</label><input class="qi" id="fQ" type="search" placeholder="video, label, id" value="${esc(S.q)}"></div>`;
-  if (!isP() && S.E) {
+  if (isP()) h += `<p class="note">Archived Stage II runs from our NeurIPS 2026 paper (SurgKnowBench): each backbone answers on its own, with the tools chosen above, on the 952 hardest SurgKnowBench cases.</p>`;
+  else if (S.E) {
     const t = S.E.tasks, n = Object.values(t).reduce((a, x) => a + x.n_shown, 0), tot = Object.values(t).reduce((a, x) => a + x.n_val, 0);
     h += S.ver === "v1"
-      ? `<p class="note">Qwen3.6-27B in the new harness (native tool calls: detect regions, zoom, view frames, retrieve, web search), before any evolution. The same ${n} validation cases as Agent v2, out of ${tot.toLocaleString("en")}.</p>`
-      : `<p class="note">Agent v1 plus the skills and prompt sections that ${esc(S.E.agent.evolver)} wrote from its earlier trajectories; same agent, tools and cases. ${n} of ${tot.toLocaleString("en")} validation cases, chosen so that cases evolution fixed, broke and left unchanged all appear. One sampled run per case, so a single case can also change by chance.</p>`;
+      ? `<p class="note">Qwen3.6-27B in the new harness, before any skill evolution; its scores are not directly comparable with Agent v0, whose backbones differ. The same ${n} validation cases as Agent v2, out of ${tot.toLocaleString("en")}.</p>`
+      : `<p class="note">Load skill gives the agent the skills that ${esc(S.E.agent.evolver)} wrote from its earlier trajectories; prompt sections were revised the same way. ${n} of ${tot.toLocaleString("en")} validation cases, chosen so that cases evolution fixed, broke and left unchanged all appear. One sampled run per case, so a single case can also change by chance.</p>`;
   }
   $("#bar").innerHTML = h;
   $("#fQ").addEventListener("input", e => { clearTimeout(S.qt); S.qt = setTimeout(() => { S.q = e.target.value.trim(); refresh(true); }, 220); });
@@ -219,12 +251,14 @@ function filtered(skipOutcome) {
     const a = A[e.id];
     if (!a) return false;
     if (S.cell && `${e.ds}/${e.task}` !== S.cell) return false;
+    if (S.tk && e.task !== S.tk) return false;
     const it = seqItems(a[2]);
     if (S.tool === "x" ? !it.some(t => t.x) : S.tool === "0" ? it.some(t => t.k !== "S") : S.tool && !it.some(t => t.k === S.tool)) return false;
     if (!skipOutcome && S.outcome) {
       if (S.outcome === "correct" && a[0] !== "correct") return false;
       if (S.outcome === "wrong" && a[0] === "correct") return false;
       if (S.outcome === "up" || S.outcome === "down") { const r = cmpRow(b, e.id); if (!r) return false; const d = dScore(a, r); if (S.outcome === "up" ? !(d > 1e-9) : !(d < -1e-9)) return false; }
+      if (TRANS[S.outcome]) { const r = cmpRow(b, e.id); if (!r || trans(a, r) !== S.outcome) return false; }
     }
     if (q && !(e.id.toLowerCase().includes(q) || String(e.video).toLowerCase().includes(q) || JSON.stringify(e.gt).toLowerCase().includes(q))) return false;
     return true;
@@ -235,15 +269,34 @@ function list() {
   const nC = L.filter(e => A[e.id][0] === "correct").length;
   let up = 0, dn = 0;
   if (b) filtered(true).forEach(e => { const d = dScore(A[e.id], cmpRow(b, e.id)); if (d > 1e-9) up++; else if (d < -1e-9) dn++; });
-  $("#listHead").innerHTML = `<span><b>${L.length}</b>cases · ${nC} correct</span>${b ? `<span><span class="up">▲${up}</span> <span class="dn">▼${dn}</span> vs ${esc(b.short)}</span>` : ""}`;
+  $("#listHead").innerHTML = `<span><b>${L.length}</b>cases · ${nC} correct</span>${b ? `<span><span class="up">▲${up}</span> <span class="dn">▼${dn}</span> score vs ${esc(b.short)}</span>` : ""}`;
+  $("#listMx").innerHTML = b ? matrix(b) : "";
+  const mixed = new Set(L.map(e => `${e.ds}/${e.task}`)).size > 1;
   $("#list").innerHTML = L.map(e => {
     const a = A[e.id], r = b ? cmpRow(b, e.id) : null;
     const th = e.thumbs[e.thumbs.length - 1];
-    return `<button type="button" class="row" data-id="${esc(e.id)}"${e.id === S.id ? ' aria-current="true"' : ""}>`
-      + (th ? `<img src="${img("t", th)}" alt="" loading="lazy" class="${isRB(e) && !S.trueColour ? "rbi" : ""}">` : gone(e.ds, null, "", dsName(e.ds)))
-      + `<span class="rt"><b>${esc(tName(e.task))} · ${esc(dsName(e.ds))}</b><small>${esc(where(e))}</small>${seqHTML(a[2])}</span>`
-      + `<span class="rv">${r ? dot(r[0], true) + "→" : ""}${dot(a[0])}</span></button>`;
+    return `<button type="button" class="row" data-id="${esc(e.id)}"${e.id === S.id ? ' aria-current="true"' : ""} title="${esc(tName(e.task))} · ${esc(dsName(e.ds))} · ${esc(where(e))}">`
+      + (th ? `<img src="${img("t", th)}" alt="" loading="lazy" class="${isRB(e) && !S.trueColour ? "rbi" : ""}">` : gone(e.ds, null, "", " "))
+      + `<span class="rt"><b>${esc(where(e))}</b><span class="rs">${seqHTML(a[2])}${mixed ? `<small>${esc(TSHORT[e.task] || tName(e.task))} · ${esc(dsName(e.ds))}</small>` : ""}</span></span>`
+      + `<span class="rv">${r ? dot(r[0], true) + "<s>›</s>" : ""}${dot(a[0])}</span></button>`;
   }).join("") || `<p class="empty">No case matches these filters.</p>`;
+  legend(b);
+}
+/* 2×2: right or not in the compared run (rows) against this run (columns); each cell filters the list */
+function matrix(b) {
+  const A = sums(runKey()), n = { fixed: 0, broken: 0, kept: 0, still: 0 };
+  filtered(true).forEach(e => { const r = cmpRow(b, e.id); if (r) n[trans(A[e.id], r)]++; });
+  const c = k => `<button type="button" class="mx-c mx-${k}" data-f="outcome" data-v="${S.outcome === k ? "" : k}" aria-pressed="${S.outcome === k}" title="${S.outcome === k ? "Show all cases" : `Only the ${n[k]} cases ${TRANS[k]}`}"><b>${n[k]}</b>${TRANS[k]}</button>`;
+  const a = esc(b.short), t = esc(runShort());
+  return `<div class="mx" role="group" aria-label="${a} against ${t}"><span></span><span class="mx-h">${t} ✓</span><span class="mx-h">${t} ✗</span>
+    <span class="mx-h mx-r" title="${a}, correct"><i>${a}</i> ✓</span>${c("kept")}${c("broken")}<span class="mx-h mx-r" title="${a}, not correct"><i>${a}</i> ✗</span>${c("fixed")}${c("still")}</div>`;
+}
+/* the key at the foot of the case list: step colours, outcome dots, keys */
+function legend(b) {
+  const t = toolsOf().concat("submit");
+  $("#listKey").innerHTML = `<p><span class="kh">Steps</span>${t.map(k => `<span><i class="ks" style="--tc:${TOOL[k].c}"></i>${esc(TOOL[k].label)}</span>`).join("")}<span><i class="ks x"></i>rejected</span></p>
+    <p><span class="kh">Outcome</span><span>${dot("correct", true)}correct</span><span>${dot("partial", true)}partial</span><span>${dot("wrong", true)}wrong</span>${b ? `<span class="kcmp">${dot("", true)}<s>›</s>${dot("")} ${esc(b.short)} › this run</span>` : ""}</p>
+    <p class="kk"><span><kbd>←</kbd><kbd>→</kbd> step</span><span><kbd>↑</kbd><kbd>↓</kbd> case</span><span><kbd>space</kbd> play</span></p>`;
 }
 function markList() {
   $$("#list .row").forEach(el => el.toggleAttribute("aria-current", el.dataset.id === S.id));
@@ -251,6 +304,7 @@ function markList() {
   if (on) { const L = $("#list"), r = on.getBoundingClientRect(), lr = L.getBoundingClientRect(); if (r.top < lr.top || r.bottom > lr.bottom) L.scrollTop += r.top - lr.top - lr.height / 3; }
 }
 function normalize() {
+  if (isP()) S.panel = "cases";
   if (isP()) {
     if (!has1(S.cond, S.model)) { const r = S.P.runs.find(x => x.cond === S.cond) || S.P.runs[0]; S.cond = r.cond; S.model = r.model; }
     if (S.vs0 && !cmp()) S.vs0 = S.P.stage1[S.model] ? "S1" : "";
@@ -259,7 +313,11 @@ function normalize() {
   if (!cmp()) { if (S.outcome === "up" || S.outcome === "down") S.outcome = ""; if (S.view === "side") S.view = "steps"; }
 }
 async function refresh(keep = true) {
-  normalize(); bar(); list();
+  normalize(); bar();
+  const evoOn = !isP() && S.panel === "evo";
+  $("#app").hidden = evoOn; $("#evo").hidden = !evoOn;
+  if (evoOn) { pause(); writeHash(); return evo(); }
+  list();
   const ids = S.list.map(e => e.id);
   const id = keep && S.id && ids.includes(S.id) ? S.id : ids[0];
   if (!id) { pause(); S.cur = null; $("#ep").innerHTML = `<p class="empty">No case matches these filters.</p>`; writeHash(); return; }
@@ -295,7 +353,7 @@ function renderEpisode() {
   if (isP()) {
     const ms = S.P.models.filter(m => has1(S.cond, m.tag));
     const n = ms.filter(m => (sums(`${S.cond}__${m.tag}`)[ep.id] || [])[0] === "correct").length;
-    others = `<details class="others"${S.othersOpen ? " open" : ""}><summary>${n} of ${ms.length} backbones got this case right</summary><div class="oc">${ms.map(m => { const r = sums(`${S.cond}__${m.tag}`)[ep.id]; return `<button type="button" data-model="${m.tag}"${m.tag === S.model ? ' aria-current="true"' : ""}>${dot(r && r[0], true)}${esc(m.name)}</button>`; }).join("")}</div></details>`;
+    others = `<div class="others"><span>${n} of ${ms.length} backbones got this case right</span><span class="oc">${ms.map(m => { const r = sums(`${S.cond}__${m.tag}`)[ep.id]; return `<button type="button" data-model="${m.tag}"${m.tag === S.model ? ' aria-current="true"' : ""} title="${esc(m.name)} · ${esc(VERD[r && r[0]] || "no answer")}" aria-label="${esc(m.name)}, ${esc(VERD[r && r[0]] || "no answer")}">${dot(r && r[0])}</button>`; }).join("")}</span></div>`;
   }
   $("#ep").innerHTML = `
     <div class="eh">
@@ -311,17 +369,26 @@ function renderEpisode() {
     <div id="body"></div>`;
   stepBar(); body();
 }
+/* the step track: every step fits in one row, coloured by tool; the answer step is labelled as such */
+const stepName = s => s.tool === "submit" ? "answer" : toolOf(s).label;
 function stepBar() {
   const { tr, b } = S.cur;
-  const chip = (i, label, c, x) => `<li><button type="button" class="chip${x ? " x" : ""}${i === S.step ? " on" : i > S.step ? " fut" : ""}" data-step="${i}" style="--tc:${c}">${i} · ${esc(label)}</button></li>`;
-  $("#sb").innerHTML = `<div class="sb-ctl"><button type="button" class="ib" data-act="prev" aria-label="Previous step">◀</button><button type="button" class="ib play${S.playing ? " on" : ""}" data-act="play">${S.playing ? "❚❚ pause" : "▶ play"}</button><button type="button" class="ib" data-act="next" aria-label="Next step">▶</button></div>
-    <ol class="chips" aria-label="Steps">${chip(0, "task", "var(--ink)")}${tr.steps.map((s, i) => chip(i + 1, toolOf(s).label, toolOf(s).c, isRej(s))).join("")}</ol>
-    ${b ? `<div class="seg" role="group" aria-label="View"><button type="button" data-view="steps" aria-pressed="${S.view === "steps"}">replay</button><button type="button" data-view="side" aria-pressed="${S.view === "side"}">side by side</button></div>` : ""}`;
+  const st = (i, label, c, x, tip) => `<li style="--tc:${c}"><button type="button" class="st${x ? " x" : ""}${i === S.step ? " on" : i > S.step ? " fut" : ""}" data-step="${i}" title="${esc(tip)}"><span class="sn">${i}</span><span class="sl">${esc(label)}</span></button></li>`;
+  $("#sb").innerHTML = `<div class="sb-ctl"><button type="button" class="ib" data-act="prev" aria-label="Previous step">‹</button><button type="button" class="ib play${S.playing ? " on" : ""}" data-act="play" aria-label="${S.playing ? "Pause" : "Play"}">${S.playing ? "❚❚" : "▶"}</button><button type="button" class="ib" data-act="next" aria-label="Next step">›</button></div>
+    <ol class="track" aria-label="Steps">${st(0, "input", "var(--ink)", false, "Step 0 · the input the agent received")}${tr.steps.map((s, i) => st(i + 1, stepName(s), toolOf(s).c, isRej(s), `Step ${i + 1} · ${stepName(s)}${isRej(s) ? " (rejected)" : ""}`)).join("")}</ol>
+    ${b ? `<div class="seg" role="group" aria-label="View"><button type="button" data-view="steps" aria-pressed="${S.view === "steps"}">replay</button><button type="button" data-view="side" aria-pressed="${S.view === "side"}">side by side</button></div>` : ""}${timeBar(tr)}`;
+}
+/* how long each step took, to scale; only for runs that logged time */
+function timeBar(tr) {
+  const sp = spans(tr.steps);
+  if (!sp.length || !sp[0].timed) return "";
+  const tot = sp[sp.length - 1][1] || 1;
+  return `<div class="tl" aria-label="Time per step"><span class="tl-k">time</span><ol>${tr.steps.map((s, i) => { const d = sp[i][1] - sp[i][0]; return `<li style="flex-grow:${Math.max(d, tot / 200)};--tc:${toolOf(s).c}"><button type="button" class="${i + 1 === S.step ? "on" : ""}${isRej(s) ? " x" : ""}" data-step="${i + 1}" title="Step ${i + 1} · ${esc(stepName(s))} · ${fmtT(d)}" aria-label="Step ${i + 1}, ${fmtT(d)}"></button></li>`; }).join("")}</ol><span class="tl-t">${fmtT(tot)}</span></div>`;
 }
 function markSteps(scroll = true) {
-  $$("#sb .chip").forEach(c => { const n = +c.dataset.step; c.classList.toggle("on", n === S.step); c.classList.toggle("fut", n > S.step); });
-  const on = $("#sb .chip.on"); if (on && scroll) on.scrollIntoView({ block: "nearest", inline: "nearest", behavior: still ? "auto" : "smooth" });
-  const pb = $("#sb .play"); if (pb) { pb.classList.toggle("on", S.playing); pb.textContent = S.playing ? "❚❚ pause" : "▶ play"; }
+  $$("#sb .st").forEach(c => { const n = +c.dataset.step; c.classList.toggle("on", n === S.step); c.classList.toggle("fut", n > S.step); });
+  $$("#sb .tl button").forEach(c => c.classList.toggle("on", +c.dataset.step === S.step));
+  const pb = $("#sb .play"); if (pb) { pb.classList.toggle("on", S.playing); pb.textContent = S.playing ? "❚❚" : "▶"; pb.setAttribute("aria-label", S.playing ? "Pause" : "Play"); }
   const box = $("#trs"); if (!box) return;
   let cur = null;
   $$(".stp", box).forEach(c => { const n = +c.dataset.card; c.classList.toggle("on", n === S.step); c.classList.toggle("fut", n > S.step); if (n === S.step) cur = c; });
@@ -330,9 +397,13 @@ function markSteps(scroll = true) {
 function body() {
   if (S.view === "side" && S.cur.b) return side();
   $("#body").className = "eb";
-  $("#body").innerHTML = `<ol class="trs" id="trs">${taskCard()}${S.cur.tr.steps.map((s, i) => card(s, i + 1)).join("")}</ol><div class="view" id="view"></div>`;
+  $("#body").innerHTML = `<div class="tcol"><div class="colh"><b>Agent</b>${roleKey()}</div><ol class="trs" id="trs">${taskCard()}${S.cur.tr.steps.map((s, i) => card(s, i + 1)).join("")}</ol></div><div class="vcol"><div class="colh" id="viewH"></div><div class="view" id="view"></div></div>`;
   markSteps(false); view();
 }
+/* the five kinds of content in a trajectory, each with one look everywhere */
+const ROLE = { in: "Input", think: "Reasoning", call: "Tool call", out: "Answer", env: "Tool output" };
+const role = (k, txt) => `<span class="role r-${k}">${esc(txt || ROLE[k])}</span>`;
+const roleKey = () => `<span class="rkey">${role("think")}${role("call")}${role("env")}</span>`;
 function spans(steps) {
   const timed = steps.length > 0 && steps.every(s => s.dt != null) && steps[steps.length - 1].dt >= 1;
   let prev = 0;
@@ -341,15 +412,6 @@ function spans(steps) {
 function clampP(text, n = 220) {
   const t = String(text || "");
   return `<p class="why clamp">${linkImgs(esc(t))}</p>${t.length > n ? `<button type="button" class="more">more</button>` : ""}`;
-}
-function callLine(s) {
-  const a = s.args && typeof s.args === "object" ? s.args : {};
-  if (s.tool === "load_skill") return `<p class="call">skill <q>${esc(a.skill)}</q></p>`;
-  if (a.query) return `<p class="call"><q>${esc(a.query)}</q>${a.source_type ? ` · ${esc(SRC[a.source_type] || a.source_type)}` : ""}</p>`;
-  if (s.tool === "submit") return "";
-  if (s.tool === "zoom" && a.target) return `<p class="call"><q>${esc(a.target)}</q>${a.image ? ` on ${linkImgs(esc(a.image))}` : ""}</p>`;
-  const kv = Object.entries(a).filter(([k]) => k !== "answer").map(([k, v]) => `${esc(k)}=${esc(typeof v === "string" ? v : JSON.stringify(v))}`).join(" · ");
-  return kv ? `<p class="call">${linkImgs(kv)}</p>` : "";
 }
 function resLine(s, ep) {
   const o = s.obs;
@@ -363,7 +425,7 @@ function resLine(s, ep) {
     case "evidence": return `<p class="res">${esc(o.type || "")} · ${esc(o.title || o.src || "")}${o.rel != null ? ` · relevance ${o.rel.toFixed(2)}` : ""}</p>`;
     case "web": return `<p class="res">${(o.results || []).length} web results</p>`;
     case "rejected": case "perceive_error": return `<p class="res err">${esc(REJ[o.reason] || "rejected")}: ${esc(String(o.text || "").replace(/^ERROR:\s*/, "")).slice(0, 200)}</p>`;
-    case "submit": return `<p class="res">answer submitted</p>`;
+    case "submit": return `<p class="res">episode ends; the answer is scored</p>`;
     default: return `<p class="res">${esc(String(o.text || "").slice(0, 200))}</p>`;
   }
 }
@@ -378,14 +440,21 @@ function card(s, n, compact) {
     if (o.kind === "frames") thumbs = `<div class="fs">${(o.items || []).filter(x => x.new && x.th).map(x => `<img src="${img("t", x.th)}" alt="" loading="lazy" data-zoom="${img("m", x.img)}">`).join("")}</div>`;
     if (o.kind === "evidence" && (o.frames || []).length) thumbs = `<div class="fs">${o.frames.slice(0, 6).map(f => `<img src="${img("e", f)}" alt="" loading="lazy" data-zoom="${img("e", f)}">`).join("")}</div>`;
   }
+  /* agent: reasoning, then either a tool call or the final answer; environment: what the tool returned */
+  const agentOut = a != null
+    ? `<div class="blk">${role("out")}<p class="ans-o">${esc(typeof a === "string" ? a : JSON.stringify(a))}</p></div>`
+    : s.tool && s.tool !== "—" ? `<div class="blk">${role("call")}<code class="fn">${sig(s)}</code></div>`
+    : `<div class="blk">${role("call")}<p class="res err">no valid tool call</p></div>`;
+  const ret = resLine(s, S.cur.ep);
   return `<li class="stp${isRej(s) ? " x" : ""}" data-card="${n}" style="--tc:${t.c}">
-    <button type="button" class="stp-h" data-step="${n}"><span class="n">${n}</span><span class="tn">${esc(t.label)}</span><span class="tt">${span && span.timed ? "+" + fmtT(span[1] - span[0]) : ""}</span></button>
-    <div class="stp-b">${s.why ? clampP(s.why) : ""}${callLine(s)}${a != null ? `<p class="call">answer <q>${esc(typeof a === "string" ? a : JSON.stringify(a))}</q></p>` : ""}${resLine(s, S.cur.ep)}${thumbs}</div></li>`;
+    <button type="button" class="stp-h" data-step="${n}"><span class="n">${n}</span><span class="tn">${esc(stepName(s))}</span><span class="tt">${span && span.timed ? "+" + fmtT(span[1] - span[0]) : ""}</span></button>
+    <div class="stp-b">${s.why ? `<div class="blk">${role("think")}${clampP(s.why)}</div>` : ""}${agentOut}
+      ${ret || thumbs ? `<div class="blk env">${role("env")}${ret}${thumbs}</div>` : ""}</div></li>`;
 }
 function taskCard() {
   const { ep } = S.cur;
-  return `<li class="stp" data-card="0" style="--tc:var(--ink)"><button type="button" class="stp-h" data-step="0"><span class="n">0</span><span class="tn">task</span><span class="tt">${ep.frames.length} frame${ep.frames.length > 1 ? "s" : ""}</span></button>
-    <div class="stp-b"><p class="why">${esc(tName(ep.task))} in ${esc(ep.procedure || dsName(ep.ds))}: the agent receives the question and ${ep.frames.length > 1 ? `${ep.frames.length} frames` : "one frame"}.</p></div></li>`;
+  return `<li class="stp in" data-card="0" style="--tc:var(--ink)"><button type="button" class="stp-h" data-step="0"><span class="n">0</span><span class="tn">input</span><span class="tt">${ep.frames.length} frame${ep.frames.length > 1 ? "s" : ""}</span></button>
+    <div class="stp-b"><div class="blk">${role("in", "Input")}<p class="why">${esc(tName(ep.task))} in ${esc(ep.procedure || dsName(ep.ds))}: the question and ${ep.frames.length > 1 ? `${ep.frames.length} frames` : "one frame"}.</p></div></div></li>`;
 }
 
 /* ---------------------------------------------------------------- the view of one step */
@@ -395,74 +464,85 @@ function props(list, labels = true) {
 const frame = (tier, id, ep, cap, extra = "") => `<figure class="frm${rbc(isRB(ep))}${S.overlay ? "" : " nov"}">${id ? `<img src="${img(tier, id)}" alt="${esc(cap || "frame")}" data-zoom="${img(tier, id)}" data-cap="${esc(cap || "")}">` : gone(ep.ds, ep.aspect)}${extra}</figure>`;
 function view() {
   const box = $("#view"); if (!box || !S.cur) return;
-  const { ep, tr } = S.cur, i = S.step;
-  box.style.setProperty("--tc", i ? toolOf(tr.steps[i - 1]).c : "var(--ink)");
-  box.innerHTML = i === 0 ? taskView(ep, tr) : stepView(ep, tr, tr.steps[i - 1], i);
+  const { ep, tr } = S.cur, i = S.step, st = i ? tr.steps[i - 1] : null;
+  box.style.setProperty("--tc", i ? toolOf(st).c : "var(--ink)");
+  $("#viewH").innerHTML = i === 0 ? `<b>Step 0 · input</b><span class="rkey">${role("in")}</span>`
+    : `<b>Step ${i} · ${esc(stepName(st))}</b><span class="rkey">${st.tool === "submit" ? role("out") + role("env", "Scoring") : role("call", "Tool input") + role("env")}</span>`;
+  box.innerHTML = i === 0 ? taskView(ep, tr) : stepView(ep, tr, st, i);
   box.scrollTop = 0;
 }
+/* a section of the detail pane; its heading names whose content it is */
+const sec = (k, title, html, cls = "") => `<div class="vs ${k}${cls ? " " + cls : ""}"><p class="vh">${role(k, title)}</p>${html}</div>`;
 function taskView(ep, tr) {
   const n = ep.frames.length, k = S.fsel == null ? n - 1 : clamp(S.fsel, 0, n - 1), fm = (ep.frames_meta || [])[k] || {};
   const P = (ix().prompts || {})[tr.prompt] || "", sys = (ix().prompts || {})[tr.sys] || "";
   const labels = labelsFrom(P);
-  return `<p class="vk">Step 0 · <b>the task</b></p>
-    ${frame(ftier(), ep.frames[k], ep, `${ep.video} · frame ${k + 1}`)}
+  return sec("in", `Input · ${n > 1 ? `${n} frames` : "one frame"}`, `${frame(ftier(), ep.frames[k], ep, `${ep.video} · frame ${k + 1}`)}
     <p class="cap">${n > 1 ? `frame ${k + 1} of ${n}${k === n - 1 ? " (the latest)" : ""} · ` : ""}${fm.t != null ? clock(fm.t) : ""}${fm.label ? ` · ${esc(fm.label)}` : ""}</p>
-    ${n > 1 ? `<div class="strip${rbc(isRB(ep))}">${ep.thumbs.map((t, j) => `<button type="button" data-fsel="${j}" aria-pressed="${j === k}" aria-label="frame ${j + 1}">${t ? `<img src="${img("t", t)}" alt="">` : gone(ep.ds, null, "", " ")}<span>${j + 1}</span></button>`).join("")}</div>` : ""}
-    ${labels ? `<p class="vk" style="margin-top:14px">answer from ${labels.length} labels</p><div class="chipset">${labels.map(l => `<span class="lab">${esc(l)}</span>`).join("")}</div>` : ""}
+    ${n > 1 ? `<div class="strip${rbc(isRB(ep))}">${ep.thumbs.map((t, j) => `<button type="button" data-fsel="${j}" aria-pressed="${j === k}" aria-label="frame ${j + 1}">${t ? `<img src="${img("t", t)}" alt="">` : gone(ep.ds, null, "", " ")}<span>${j + 1}</span></button>`).join("")}</div>` : ""}`)
+    + sec("in", labels ? `Input · question, answer from ${labels.length} labels` : "Input · question", `${labels ? `<div class="chipset">${labels.map(l => `<span class="lab">${esc(l)}</span>`).join("")}</div>` : ""}
     <details class="pr"><summary>Question as the agent read it</summary><pre class="stage-pre">${esc(P)}</pre></details>
-    ${sys ? `<details class="pr"><summary>System prompt${S.ver === "v2" ? ", after evolution" : ""}</summary><pre class="stage-pre">${esc(sys)}</pre></details>` : ""}`;
+    ${sys ? `<details class="pr"><summary>System prompt${S.ver === "v2" ? ", after evolution" : ""}</summary><pre class="stage-pre">${esc(sys)}</pre></details>` : ""}`);
 }
 function stepView(ep, tr, s, i) {
   const o = s.obs || {}, t = toolOf(s);
-  const call = callLine(s), head = `<p class="vk">Step ${i} · <b>${esc(t.label)}</b></p>${call ? `<div class="vcall">${call}</div>` : ""}`;
+  if (s.tool === "submit" || o.kind === "submit") return outView(ep, tr, s, i);
+  const input = sec("call", "Tool input", s.tool && s.tool !== "—" ? `<code class="fn">${sig(s)}</code>${inputNote(s, o, ep)}` : `<p class="res err">The model output no valid tool call.</p>`);
+  const out = (html, cls) => input + sec("env", "Tool output", html, cls);
   if (isRej(s)) {
     const msg = String(o.text || s.err || "").replace(/^ERROR:\s*/, "");
-    return `${head}<span class="rej">${/CUDA/.test(msg) ? "Failed" : "Rejected"} · ${esc(REJ[o.reason] || (/budget/.test(msg) ? "Budget exhausted" : /Repeated/.test(msg) ? "Repeated call" : "Rejected"))}</span>
-      ${s.args && s.args.query ? `<p class="mono"><q>${esc(s.args.query)}</q></p>` : ""}<p class="mono">${esc(msg)}</p>${o.sim != null ? `<p class="note">similarity to an earlier query on the same source: ${o.sim.toFixed(3)} (limit 0.95)</p>` : ""}
-      ${s.raw ? `<details class="pr"><summary>raw model output</summary><pre class="stage-pre">${esc(s.raw)}</pre></details>` : ""}`;
+    return out(`<span class="rej">${/CUDA/.test(msg) ? "Failed" : "Rejected"} · ${esc(REJ[o.reason] || (/budget/.test(msg) ? "Budget exhausted" : /Repeated/.test(msg) ? "Repeated call" : "Rejected"))}</span>
+      <p class="mono">${esc(msg)}</p>${o.sim != null ? `<p class="note">similarity to an earlier query on the same source: ${o.sim.toFixed(3)} (limit 0.95)</p>` : ""}
+      ${s.raw ? `<details class="pr"><summary>raw model output</summary><pre class="stage-pre">${esc(s.raw)}</pre></details>` : ""}`, "bad");
   }
   switch (o.kind) {
     case "perceive": case "regions": {
       const fid = o.kind === "regions" ? o.img : (o.frame != null ? ep.frames[o.frame] : o.frame_img), tier = o.kind === "regions" ? "m" : ftier();
-      const P = o.proposals || [];
-      return `${head}${frame(tier, fid, ep, `${t.label} · step ${i}`, props(P))}
-        <p class="cap">${P.length} regions${o.granularity ? ` · ${esc(o.granularity)}` : ""} · numbered and coloured as on the overlay the agent received <button type="button" class="tog" data-act="ovl">${S.overlay ? "hide" : "show"}</button></p>
-        ${P.length ? `<table class="ptab"><tr><th>region</th>${P.some((p, j) => String(p.id) !== String(j + 1)) ? "<th>id in text</th>" : ""}<th>score</th><th>area</th></tr>${P.map((p, j) => `<tr data-prop="${j}" style="--pc:${pcol(j)}"><td><i class="sw"></i>${j + 1}</td>${P.some((q, k) => String(q.id) !== String(k + 1)) ? `<td>${esc(p.id)}</td>` : ""}<td>${p.s.toFixed(2)}</td><td>${(p.a * 100).toFixed(1)}%</td></tr>`).join("")}</table>` : ""}
-        ${o.scene ? `<p class="scene">${esc(o.scene)}</p>` : ""}`;
+      const P = o.proposals || [], idCol = P.some((p, j) => String(p.id) !== String(j + 1)), cut = 8;
+      return out(`${frame(tier, fid, ep, `${t.label} · step ${i}`, props(P))}
+        <p class="cap">${P.length} regions${o.granularity ? ` · ${esc(o.granularity)}` : ""} · numbered and coloured as on the overlay the agent received <button type="button" class="tog" data-act="ovl">${S.overlay ? "hide boxes" : "show boxes"}</button></p>
+        ${P.length ? `<table class="ptab${S.allProps ? " all" : ""}"><thead><tr><th>region</th>${idCol ? "<th>id in text</th>" : ""}<th>score</th><th>area</th></tr></thead><tbody>${P.map((p, j) => `<tr data-prop="${j}" style="--pc:${pcol(j)}"${j >= cut ? ' class="xtra"' : ""}><td><i class="sw"></i>${j + 1}</td>${idCol ? `<td>${esc(p.id)}</td>` : ""}<td>${p.s.toFixed(2)}</td><td>${(p.a * 100).toFixed(1)}%</td></tr>`).join("")}</tbody></table>
+          ${P.length > cut ? `<button type="button" class="tog" data-act="allprops">${S.allProps ? `top ${cut} only` : `all ${P.length} regions`}</button>` : ""}` : ""}
+        ${o.scene ? `<p class="scene">${esc(o.scene)}</p>` : ""}`);
     }
     case "frames": {
       const items = o.items || [];
-      return `${head}<div class="grid">${items.map(x => `<figure>${x.img ? `<img src="${img("m", x.img)}" alt="" loading="lazy" data-zoom="${img("m", x.img)}" data-cap="${esc(x.label || "")}">` : gone(ep.ds, ep.aspect)}<figcaption>${esc(x.label || "")}${x.new ? "" : " · seen before"}</figcaption></figure>`).join("")}</div>`;
+      return out(`<div class="grid">${items.map(x => `<figure>${x.img ? `<img src="${img("m", x.img)}" alt="" loading="lazy" data-zoom="${img("m", x.img)}" data-cap="${esc(x.label || "")}">` : gone(ep.ds, ep.aspect)}<figcaption>${esc(x.label || "")}${x.new ? "" : " · seen before"}</figcaption></figure>`).join("")}</div>`);
     }
     case "zoom": {
-      return `${head}${(o.items || []).map(x => `<div class="pair"><figure class="frm">${x.src ? `<img src="${img("m", x.src)}" alt="" data-zoom="${img("m", x.src)}" data-cap="${esc(x.of || "")}">` : gone(ep.ds, ep.aspect)}${x.box && x.box.length === 4 ? `<span class="zbox" style="left:${x.box[0] * 100}%;top:${x.box[1] * 100}%;width:${(x.box[2] - x.box[0]) * 100}%;height:${(x.box[3] - x.box[1]) * 100}%"></span>` : ""}</figure>
-        <figure class="frm">${x.crop ? `<img src="${img("z", x.crop)}" alt="enlarged part" data-zoom="${img("z", x.crop)}" data-cap="${esc(x.said || "")}">` : gone(ep.ds, ep.aspect)}</figure></div><p class="cap">${esc(x.said || "")}${o.target ? ` · looking for: ${esc(o.target)}` : ""}</p>`).join("")}`;
+      return out((o.items || []).map(x => `<div class="pair"><figure class="frm">${x.src ? `<img src="${img("m", x.src)}" alt="" data-zoom="${img("m", x.src)}" data-cap="${esc(x.of || "")}">` : gone(ep.ds, ep.aspect)}${x.box && x.box.length === 4 ? `<span class="zbox" style="left:${x.box[0] * 100}%;top:${x.box[1] * 100}%;width:${(x.box[2] - x.box[0]) * 100}%;height:${(x.box[3] - x.box[1]) * 100}%"></span>` : ""}</figure>
+        <figure class="frm">${x.crop ? `<img src="${img("z", x.crop)}" alt="enlarged part" data-zoom="${img("z", x.crop)}" data-cap="${esc(x.said || "")}">` : gone(ep.ds, ep.aspect)}</figure></div><p class="cap">${x.of ? `${linkImgs(esc(x.of))}, enlarged` : "enlarged"}${x.said ? ` · ${esc(x.said)}` : ""}</p>`).join(""));
     }
     case "skill": {
       const sk = ((S.E && S.E.skills[ep.task]) || []).find(x => x.name === o.name);
-      if (!sk) return `${head}<div class="skill"><h4>${esc(o.name)}</h4></div>`;
-      return `${head}<div class="skill"><h4>${esc(sk.name)}</h4><p class="sd">${esc(sk.desc || "")}</p><div class="skill-body">${md(sk.body)}</div>
-        ${(sk.figures || []).length ? `<div class="grid">${sk.figures.map(f => `<figure>${f.img ? `<img src="${img("m", f.img)}" alt="" loading="lazy" data-zoom="${img("m", f.img)}" data-cap="${esc(f.caption || "")}">` : gone(f.src, null, "wide", "figure not shown (licence)")}<figcaption>${esc(f.caption || "")}</figcaption></figure>`).join("")}</div>` : ""}</div>
-        <p class="note">Written during evolution from the agent's earlier trajectories; the agent loads it when a case calls for it.</p>`;
+      if (!sk) return out(`<div class="skill"><h5>${esc(o.name)}</h5></div>`);
+      return out(`<div class="skill"><h5>${esc(sk.name)}</h5><p class="sd">${esc(sk.desc || "")}</p>${skillBody(sk)}</div>
+        <p class="note">Written during evolution from the agent's earlier trajectories; the agent loads it when a case calls for it. <button type="button" class="lnk" data-evo-skill="${esc(sk.name)}" data-evo-task="${esc(ep.task)}">See where it was used</button></p>`);
     }
     case "evidence": {
       const type = (o.type || "TEXT").toUpperCase();
       const meta = type === "TEXT" ? [o.doc && o.doc !== o.title ? o.doc : "", o.section, o.page != null ? `p. ${o.page}` : ""].filter(Boolean).join(" · ")
         : type === "VIDEO" ? `${o.span ? `${o.span[0]}–${o.span[1]} s` : ""}` : [o.case_ds, o.case_task, o.case_video ? `video ${o.case_video}` : ""].filter(Boolean).join(" · ");
       const text = String(o.text || "").replace(/^[a-z_]+ > [^\n]*\n+/, "");
-      return `${head}${s.args && s.args.query ? `<p class="mono"><q>${esc(s.args.query)}</q> · ${esc(SRC[s.args.source_type] || s.args.source_type || "")}</p>` : ""}
-        <div class="evc"><div class="evh"><span class="evb">${type}</span><b>${esc(o.title || "")}</b>${o.rel != null ? `<small>relevance ${o.rel.toFixed(2)}</small>` : ""}</div>${meta ? `<p class="evm">${esc(meta)}</p>` : ""}
+      return out(`<div class="evc"><div class="evh"><span class="evb">${type}</span><b>${esc(o.title || "")}</b>${o.rel != null ? `<small>relevance ${o.rel.toFixed(2)}</small>` : ""}</div>${meta ? `<p class="evm">${esc(meta)}</p>` : ""}
         ${(o.frames || []).length || o.withheld ? `<div class="evf">${(o.frames || []).map(f => `<img src="${img("e", f)}" alt="" loading="lazy" data-zoom="${img("e", f)}">`).join("")}${o.withheld ? gone(o.fsrc, null, "wide", `${o.withheld} frame${o.withheld > 1 ? "s" : ""} not shown (licence)`) : ""}</div>` : ""}
-        ${o.text_withheld ? `<p class="evt na">${o.text_withheld.toLocaleString("en")} characters of text were returned; they are not reproduced here (copyright stays with the source).</p>` : text ? `<p class="evt">${esc(text)}</p>` : ""}</div>`;
+        ${o.text_withheld ? `<p class="evt na">${o.text_withheld.toLocaleString("en")} characters of text were returned; they are not reproduced here (copyright stays with the source).</p>` : text ? `<p class="evt">${esc(text)}</p>` : ""}</div>`);
     }
     case "web":
-      return `${head}<p class="mono"><q>${esc(o.query || "")}</q></p><ol class="web">${(o.results || []).map(r => `<li><a href="${esc(r.url)}" rel="noopener nofollow">${esc(r.title)}</a><small>${esc(r.url)}</small></li>`).join("")}</ol><p class="note">Titles and links only; the snippets the agent read are not reproduced.</p>`;
-    case "submit":
-      return outView(ep, tr, s, i, head);
+      return out(`<ol class="web">${(o.results || []).map(r => `<li><a href="${esc(r.url)}" rel="noopener nofollow">${esc(r.title)}</a><small>${esc(r.url)}</small></li>`).join("")}</ol><p class="note">Titles and links only; the snippets the agent read are not reproduced.</p>`);
     default:
-      if (s.tool === "submit") return outView(ep, tr, s, i, head);
-      return `${head}${o.text ? `<pre class="stage-pre">${esc(o.text)}</pre>` : ""}${s.raw ? `<details class="pr" open><summary>raw model output</summary><pre class="stage-pre">${esc(s.raw)}</pre></details>` : ""}`;
+      return out(`${o.text ? `<pre class="stage-pre">${esc(o.text)}</pre>` : `<p class="na">nothing returned</p>`}${s.raw ? `<details class="pr" open><summary>raw model output</summary><pre class="stage-pre">${esc(s.raw)}</pre></details>` : ""}`);
   }
+}
+/* what the environment resolved from the call, where that adds a fact the arguments do not state */
+function inputNote(s, o, ep) {
+  if (o.kind === "perceive" && o.frame != null) return `<p class="cap">run on frame ${o.frame + 1} of ${ep.frames.length}</p>`;
+  if (s.tool === "retrieve" || s.tool === "retrieve_knowledge") return `<p class="cap">searches ${esc(SRC[(s.args || {}).source_type] || "the knowledge base")}</p>`;
+  return "";
+}
+function skillBody(sk) {
+  return `<div class="skill-body">${md(sk.body)}</div>
+    ${(sk.figures || []).length ? `<div class="grid">${sk.figures.map(f => `<figure>${f.img ? `<img src="${img("m", f.img)}" alt="" loading="lazy" data-zoom="${img("m", f.img)}" data-cap="${esc(f.caption || "")}">` : gone(f.src, null, "wide", "figure not shown (licence)")}<figcaption>${esc(f.caption || "")}</figcaption></figure>`).join("")}</div>` : ""}`;
 }
 function md(text) {
   const inline = x => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
@@ -481,7 +561,7 @@ function md(text) {
 }
 
 /* outputs against the ground truth */
-function outView(ep, tr, s, i, head) {
+function outView(ep, tr, s, i) {
   const { s1, b, bTr } = S.cur;
   const rows = [["agent", runLabel(), predOf(tr, ep), "a"]];
   if (b && b.kind === "s1" && s1) rows.push(["no tools", b.label, ep.task === "tool_localization" ? s1.boxes : s1.pred, "s1"]);
@@ -492,7 +572,9 @@ function outView(ep, tr, s, i, head) {
   else if (ep.task === "phase_recognition") out = phaseOut(ep, P, rows);
   else if (ep.task === "cvs_assessment" || ep.task === "skill_assessment") out = kvOut(ep, rows);
   else out = setOut(ep, rows);
-  return `${head}<div class="out-h">${pill(tr.score)}<span class="note" style="margin:0">${tr.term && tr.term !== "success" ? `ended by ${esc(tr.term)} · ` : ""}scored against the ground truth</span></div>${out}`;
+  const a = s.args && s.args.answer != null ? s.args.answer : predOf(tr, ep);
+  return sec("out", "Answer", `<p class="ans-o big">${ep.task === "tool_localization" ? ansHTML(ep, predOf(tr, ep), null) : esc(typeof a === "string" ? a : JSON.stringify(a))}</p>`)
+    + sec("env", "Scoring", `<div class="out-h">${pill(tr.score)}<span class="note" style="margin:0">${tr.term && tr.term !== "success" ? `ended by ${esc(tr.term)} · ` : ""}scored against the ground truth</span></div>${out}`);
 }
 function locOut(ep, rows) {
   const gt = Array.isArray(ep.gt) ? ep.gt : [];
@@ -523,21 +605,54 @@ function setOut(ep, rows) {
 }
 
 /* side by side */
+/* align two trajectories step by step: steps that call the same tool in the same order share a row (LCS) */
+function align(A, B) {
+  const k = s => s.tool === "submit" ? "submit" : toolOf(s).label, n = A.length, m = B.length;
+  const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = k(A[i]) === k(B[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && k(A[i]) === k(B[j])) out.push([i++, j++]);
+    else if (j >= m || (i < n && L[i + 1][j] >= L[i][j + 1])) out.push([i++, null]);
+    else out.push([null, j++]);
+  }
+  /* a stretch where both runs did something different: pair those steps up rather than leave two gaps */
+  const rows = [];
+  for (let r = 0; r < out.length;) {
+    if (out[r][0] != null && out[r][1] != null) { rows.push(out[r++]); continue; }
+    const a = [], b = [];
+    while (r < out.length && (out[r][0] == null || out[r][1] == null)) { if (out[r][0] != null) a.push(out[r][0]); else b.push(out[r][1]); r++; }
+    for (let q = 0; q < Math.max(a.length, b.length); q++) rows.push([a[q] ?? null, b[q] ?? null, true]);
+  }
+  return rows;
+}
 function side() {
   const { ep, tr, b, bTr } = S.cur;
-  const col = (label, t) => {
-    if (!t) return `<div class="sc"><div class="sc-h"><b>${esc(label)}</b></div><p class="empty">No trajectory for this case.</p></div>`;
-    const keep = S.cur.sp; S.cur.sp = spans(t.steps);
-    const h = `<div class="sc"><div class="sc-h"><b>${esc(label)}</b>${pill(t.score)}<small>${t.steps.length} steps</small></div><ol class="trs">${t.steps.map((s, i) => card(s, i + 1, true)).join("")}</ol><div class="sc-out"><span class="l">final answer</span>${ansHTML(ep, predOf(t, ep), ep.gt)}</div></div>`;
-    S.cur.sp = keep; return h;
-  };
-  let right;
-  if (b.kind === "s1") {
-    const a = S.cur.s1, r = (S.P.stage1[b.model] || {})[ep.id];
-    right = `<div class="sc"><div class="sc-h"><b>${esc(b.label)}</b>${r ? pill({ v: r[0], s: r[1] }) : ""}<small>one direct answer, no tools</small></div>${a && a.why ? `<ol class="trs"><li class="stp" style="--tc:var(--ink)"><div class="stp-h"><span class="tn">reasoning</span></div><div class="stp-b">${clampP(a.why, 400)}</div></li></ol>` : `<p class="note">no reasoning logged</p>`}<div class="sc-out"><span class="l">final answer</span>${a ? ansHTML(ep, ep.task === "tool_localization" ? a.boxes : a.pred, ep.gt) : `<span class="na">not available</span>`}</div></div>`;
-  } else right = col(b.label, bTr);
-  $("#body").className = "side";
-  $("#body").innerHTML = col(runLabel(), tr) + right;
+  const head = (label, t, sub) => `<div class="sc-h"><b>${esc(label)}</b>${t ? pill(t.score) : ""}<small>${sub}</small></div>`;
+  if (b.kind === "s1" || !bTr) {
+    const col = (label, t) => {
+      const keep = S.cur.sp; S.cur.sp = spans(t.steps);
+      const h = `<div class="sc">${head(label, t, `${t.steps.length} steps`)}<ol class="trs">${t.steps.map((s, i) => card(s, i + 1, true)).join("")}</ol><div class="sc-out"><span class="l">final answer</span>${ansHTML(ep, predOf(t, ep), ep.gt)}</div></div>`;
+      S.cur.sp = keep; return h;
+    };
+    let right;
+    if (b.kind === "s1") {
+      const a = S.cur.s1, r = (S.P.stage1[b.model] || {})[ep.id];
+      right = `<div class="sc"><div class="sc-h"><b>${esc(b.label)}</b>${r ? pill({ v: r[0], s: r[1] }) : ""}<small>one direct answer, no tools</small></div>${a && a.why ? `<ol class="trs"><li class="stp" style="--tc:var(--ink)"><div class="stp-h"><span class="n">1</span><span class="tn">answer</span></div><div class="stp-b"><div class="blk">${role("think")}${clampP(a.why, 400)}</div></div></li></ol>` : ""}<div class="sc-out"><span class="l">final answer</span>${a ? ansHTML(ep, ep.task === "tool_localization" ? a.boxes : a.pred, ep.gt) : `<span class="na">not available</span>`}</div></div>`;
+    } else right = `<div class="sc">${head(b.label, null, "")}<p class="empty">No trajectory for this case.</p></div>`;
+    $("#body").className = "side";
+    $("#body").innerHTML = col(runLabel(), tr) + right;
+    return;
+  }
+  /* both runs have trajectories: one scroll, rows aligned, the first difference marked */
+  const rows = align(tr.steps, bTr.steps), first = rows.findIndex(r => r[2]);
+  const same = first < 0;
+  const cell = (t, i) => i == null ? `<div class="gap">no matching step</div>` : `<ol class="trs">${card(t.steps[i], i + 1, true)}</ol>`;
+  $("#body").className = "side al";
+  $("#body").innerHTML = `<div class="al-h">${head(runLabel(), tr, `${tr.steps.length} steps`)}${head(b.label, bTr, `${bTr.steps.length} steps`)}</div>
+    <p class="al-k">${same ? "Both runs call the same tools in the same order." : `Steps that call the same tool in the same order share a row; where the runs did different things, their steps sit side by side. They first differ at the marked row.`}</p>
+    <div class="al-b">${rows.map(([i, j], r) => `${r === first ? `<p class="al-d">first difference</p>` : ""}<div class="al-r${r === first ? " d" : ""}">${cell(tr, i)}${cell(bTr, j)}</div>`).join("")}
+    <div class="al-r"><div class="sc-out"><span class="l">final answer</span>${ansHTML(ep, predOf(tr, ep), ep.gt)}</div><div class="sc-out"><span class="l">final answer</span>${ansHTML(ep, predOf(bTr, ep), ep.gt)}</div></div></div>`;
 }
 
 /* ---------------------------------------------------------------- player */
@@ -573,6 +688,9 @@ function writeHash() {
   p.set("agent", S.ver);
   if (isP()) { p.set("run", `${S.cond}/${S.model}`); p.set("vs", S.vs0 || "none"); } else p.set("vs", (S.ver === "v2" ? S.vsE : S.vsH) ? "on" : "none");
   if (S.cell) p.set("task", S.cell);
+  if (S.outcome) p.set("outcome", S.outcome);
+  if (S.tk) p.set("tk", S.tk);
+  if (!isP() && S.panel === "evo") { p.set("panel", "evo"); if (S.evoTask) p.set("evotask", S.evoTask); }
   if (S.id) { p.set("case", S.id); p.set("step", S.step); }
   if (S.view === "side") p.set("view", "side");
   try { history.replaceState(null, "", "#" + p.toString()); } catch (e) { /* sandboxed frames may refuse */ }
@@ -588,7 +706,10 @@ function readHash() {
   const vs = p.get("vs");
   if (vs) { if (isP()) S.vs0 = vs === "none" ? "" : vs; else if (S.ver === "v2") S.vsE = vs === "none" ? "" : "V2__initial"; else S.vsH = vs === "none" ? "" : "V2__final"; }
   if (p.get("task")) S.cell = p.get("task");
+  if (p.get("tk")) S.tk = p.get("tk");
+  if (p.get("panel") === "evo") { S.panel = "evo"; S.evoTask = p.get("evotask") || ""; }
   if (p.get("view") === "side") S.view = "side";
+  if (["correct", "wrong", "up", "down", ...Object.keys(TRANS)].includes(p.get("outcome"))) S.outcome = p.get("outcome");
   S.id = p.get("case") || p.get("ep"); S.step = +(p.get("step") || p.get("s")) || 0;
   return !!S.id;
 }
@@ -598,9 +719,18 @@ async function setVersion(v, keepId = false) {
   pause();
   S.ver = v;
   $$(".ver button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.ver === v)));
+  spine();
   if (!ix()) { $("#ep").innerHTML = `<p class="empty">Loading…</p>`; await (v === "v0" ? loadP() : loadE()); }
-  if (!keepId) { S.id = null; S.cell = ""; S.outcome = ""; S.tool = ""; S.q = ""; S.view = "steps"; }
+  if (!keepId) { S.id = null; S.cell = ""; S.tk = ""; S.outcome = ""; S.tool = ""; S.q = ""; S.view = "steps"; }
+  if (v === "v0") S.panel = "cases";
   await refresh(keepId);
+}
+/* the line from the chosen agent through the rule into the panel below: same x as the selected card */
+function spine() {
+  const b = $(".ver button[aria-selected=\"true\"]"), w = $("#main > .wrap");
+  if (!b || !w) return;
+  const r = b.getBoundingClientRect(), o = w.getBoundingClientRect();
+  w.style.setProperty("--vx", `${r.left + r.width / 2 - o.left}px`);
 }
 function zoomTo(src, cap, rb) {
   const d = $("#lb");
@@ -625,9 +755,13 @@ function wire() {
     if (d.act === "prev") { pause(); seek(S.step - 1); return; }
     if (d.act === "next") { pause(); seek(S.step + 1); return; }
     if (d.view) { S.view = d.view; pause(); stepBar(); body(); writeHash(); return; }
-    if (d.act === "ovl") { S.overlay = !S.overlay; view(); return; }
+    if (d.act === "ovl") { S.overlay = !S.overlay; $$("#view .frm").forEach(f => f.classList.toggle("nov", !S.overlay)); b.textContent = S.overlay ? "hide boxes" : "show boxes"; return; }
+    if (d.act === "allprops") { S.allProps = !S.allProps; const tb = $("#view .ptab"); if (tb) tb.classList.toggle("all", S.allProps); b.textContent = S.allProps ? "top 8 only" : `all ${$$("#view .ptab tbody tr").length} regions`; return; }
     if (d.act === "rb") { S.trueColour = !S.trueColour; root.classList.toggle("truecol", S.trueColour); renderEpisode(); list(); markList(); return; }
     if (d.fsel != null) { S.fsel = +d.fsel; view(); return; }
+    if (d.evoSkill) { S.panel = "evo"; S.evoTask = d.evoTask; S.evoOpen = d.evoSkill; refresh(true).then(() => { const c = $(`#evo [data-skill="${CSS.escape(d.evoSkill)}"]`); if (c) c.scrollIntoView({ block: "start" }); }); return; }
+    if (d.evoCase) { S.panel = "cases"; S.tk = ""; S.outcome = ""; S.cell = ""; S.q = ""; S.view = "steps"; S.id = d.evoCase; refresh(true).then(() => { seek(+d.evoStep || 0); $("#app").scrollIntoView(); }); return; }
+    if (d.evoJump) { S.panel = "cases"; S.tk = d.evoTask; S.cell = ""; S.outcome = d.evoJump; S.q = ""; S.id = null; refresh(false).then(() => $("#app").scrollIntoView()); return; }
     if (d.model && b.closest(".others")) { S.othersOpen = true; S.model = d.model; refresh(true); return; }
   });
   root.addEventListener("toggle", ev => { if (ev.target.classList && ev.target.classList.contains("others")) S.othersOpen = ev.target.open; }, true);
@@ -636,7 +770,7 @@ function wire() {
     if (id === "fModel") { S.model = v; refresh(true); }
     else if (id === "fCond") { S.cond = v; refresh(true); }
     else if (id === "fVs") { if (isP()) S.vs0 = v; else if (S.ver === "v2") S.vsE = v; else S.vsH = v; if (!v) S.view = "steps"; refresh(true); }
-    else if (id === "fTask") { S.cell = v; refresh(true); }
+    else if (id === "fTask") { if (v.startsWith("tk:")) { S.tk = v.slice(3); S.cell = ""; } else { S.cell = v; S.tk = ""; } refresh(true); }
     else if (id === "fTool") { S.tool = v; refresh(true); }
   });
   const hot = (ev, on) => { const p = ev.target.closest && ev.target.closest("[data-prop]"); if (!p) return; $$(`#view [data-prop="${p.dataset.prop}"]`).forEach(x => x.classList.toggle("hot", on)); };
@@ -655,6 +789,112 @@ function wire() {
     else return;
     ev.preventDefault();
   });
+}
+
+/* ---------------------------------------------------------------- what evolution changed (v1 against v2) */
+/* line diff by longest common subsequence; the prompts are a few hundred lines at most */
+function lineDiff(a, b) {
+  const A = a.split("\n"), B = b.split("\n"), n = A.length, m = B.length;
+  const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && A[i] === B[j]) { out.push([" ", A[i]]); i++; j++; }
+    else if (j >= m || (i < n && L[i + 1][j] >= L[i][j + 1])) out.push(["-", A[i++]]);
+    else out.push(["+", B[j++]]);
+  }
+  return out;
+}
+/* unchanged stretches fold away; added and removed lines stay open */
+function diffHTML(d) {
+  let h = "", r = 0;
+  while (r < d.length) {
+    const k = d[r][0]; let e = r; while (e < d.length && d[e][0] === k) e++;
+    const lines = d.slice(r, e).map(x => x[1]);
+    if (k === " ") h += lines.length > 4 ? `<details class="df-same"><summary>${lines.length} unchanged lines</summary><pre>${esc(lines.join("\n"))}</pre></details>` : `<pre class="df-ctx">${esc(lines.join("\n"))}</pre>`;
+    else h += `<pre class="df-${k === "+" ? "add" : "del"}">${esc(lines.join("\n"))}</pre>`;
+    r = e;
+  }
+  return h;
+}
+async function evo() {
+  const box = $("#evo");
+  if (!box.firstChild) box.innerHTML = `<p class="empty">Loading…</p>`;
+  let r1, r2;
+  try { [r1, r2] = await Promise.all([loadRun("V2__initial"), loadRun("V2__final")]); }
+  catch (err) { box.innerHTML = `<p class="empty">Could not load the runs: ${esc(err.message)}</p>`; return; }
+  const tasks = Object.keys(S.E.tasks);
+  if (!tasks.includes(S.evoTask)) S.evoTask = tasks[0];
+  writeHash();
+  const T = S.evoTask, info = S.E.tasks[T], eps = S.E.episodes.filter(e => e.task === T && r2.episodes[e.id] && r1.episodes[e.id]);
+  const a1 = sums("V2__initial"), a2 = sums("V2__final"), N = eps.length || 1;
+  const n = { fixed: 0, broken: 0, kept: 0, still: 0 };
+  eps.forEach(e => n[trans(a2[e.id], a1[e.id])]++);
+  const right = A => eps.filter(e => (A[e.id] || [])[0] === "correct").length;
+  const jump = k => `<button type="button" class="mx-c mx-${k}" data-evo-jump="${k}" data-evo-task="${T}" title="Open these ${n[k]} cases"><b>${n[k]}</b>${TRANS[k]}</button>`;
+
+  /* skills: which cases loaded each one, and how those cases moved from v1 to v2 */
+  const loads = {};
+  eps.forEach(e => r2.episodes[e.id].steps.forEach((s, i) => {
+    if (s.tool !== "load_skill") return;
+    const nm = (s.obs && s.obs.name) || (s.args && s.args.skill); if (!nm) return;
+    const L = loads[nm] = loads[nm] || [];
+    if (!L.some(x => x.id === e.id)) L.push({ id: e.id, step: i + 1 });
+  }));
+  const used = eps.filter(e => r2.episodes[e.id].steps.some(s => s.tool === "load_skill")).length;
+  const sk = (S.E.skills[T] || []).slice().sort((x, y) => (loads[y.name] || []).length - (loads[x.name] || []).length);
+  const skills = sk.map(k => {
+    const L = loads[k.name] || [], m = { fixed: 0, broken: 0, kept: 0, still: 0 };
+    L.forEach(x => m[trans(a2[x.id], a1[x.id])]++);
+    const open = S.evoOpen === k.name;
+    return `<article class="ev-sk${open ? " open" : ""}" data-skill="${esc(k.name)}">
+      <div class="ev-skh"><h5>${esc(k.name)}</h5><span class="ev-n">${L.length ? `loaded in <b>${L.length}</b> of ${eps.length}` : "never loaded here"}</span></div>
+      <p class="sd">${esc(k.desc || "")}</p>
+      ${L.length ? `<p class="ev-mv">${["fixed", "broken", "kept", "still"].filter(x => m[x]).map(x => `<span class="ev-t ev-${x}"><b>${m[x]}</b> ${TRANS[x]}</span>`).join("")}</p>` : ""}
+      <details${open ? " open" : ""}><summary>${L.length ? "Read the skill and open its cases" : "Read the skill"}</summary>${skillBody(k)}
+        ${L.length ? `<p class="ev-sub">Cases that loaded it, opened at the load step</p><div class="ev-cases">${L.map(x => { const e = S.ep[x.id], t = trans(a2[x.id], a1[x.id]), th = e.thumbs[e.thumbs.length - 1];
+          return `<button type="button" class="ev-case" data-evo-case="${esc(x.id)}" data-evo-step="${x.step}" title="Open at step ${x.step}">${th ? `<img src="${img("t", th)}" alt="" loading="lazy" class="${isRB(e) && !S.trueColour ? "rbi" : ""}">` : gone(e.ds, null, "", " ")}<span class="ev-w">${esc(where(e))}</span><span class="ev-t ev-${t}">${TRANS[t]}</span></button>`; }).join("")}</div>` : ""}
+      </details></article>`;
+  }).join("");
+
+  /* the system prompt before and after evolution */
+  const sysOf = r => { const c = {}; eps.forEach(e => { const k = r.episodes[e.id].sys; c[k] = (c[k] || 0) + 1; }); return Object.keys(c).sort((x, y) => c[y] - c[x])[0]; };
+  const P = S.E.prompts || {}, s1 = sysOf(r1), s2 = sysOf(r2);
+  const d = s1 && s2 && s1 !== s2 && P[s1] != null && P[s2] != null ? lineDiff(P[s1], P[s2]) : null;
+  const add = d ? d.filter(x => x[0] === "+" && x[1].trim()).length : 0, del = d ? d.filter(x => x[0] === "-" && x[1].trim()).length : 0;
+  const prompt = d ? `<p class="ev-lede"><span class="df-k add">+${add} lines</span>${del ? ` <span class="df-k del">−${del} lines</span>` : ""} in the system prompt, v1 → v2.</p><div class="df">${diffHTML(d)}</div>`
+    : `<p class="ev-lede">The system prompt for this task did not change; evolution changed only its skills.</p>`;
+
+  /* tool use per case, before and after */
+  const use = r => {
+    const o = { steps: 0, time: 0, timed: 0, t: {} };
+    eps.forEach(e => {
+      const st = r.episodes[e.id].steps; o.steps += st.length;
+      const sp = spans(st); if (sp.length && sp[0].timed) { o.time += sp[sp.length - 1][1]; o.timed++; }
+      st.forEach(s => { if (s.tool === "submit") return; const k = toolOf(s).label, x = o.t[k] = o.t[k] || { n: 0, x: 0, c: toolOf(s).c }; x.n++; if (isRej(s)) x.x++; });
+    });
+    return o;
+  };
+  const u1 = use(r1), u2 = use(r2), cnt = (u, k) => ((u.t[k] || {}).n || 0) / N;
+  const names = [...new Set([...Object.keys(u2.t), ...Object.keys(u1.t)])].sort((x, y) => cnt(u1, y) + cnt(u2, y) - cnt(u1, x) - cnt(u2, x));
+  const max = Math.max(0.01, ...names.map(k => Math.max(cnt(u1, k), cnt(u2, k))));
+  const pct = x => x && x.n ? `${Math.round(100 * x.x / x.n)}%` : "–";
+  const bars = (u, k, cls, c) => `<div class="ev-bar"><span class="${cls}" style="--tc:${c};width:${(100 * cnt(u, k) / max).toFixed(1)}%"></span><em>${cnt(u, k).toFixed(1)}</em></div>`;
+  const tools = `<table class="ev-tab"><thead><tr><th>Tool</th><th>Calls per case <span class="ev-key"><i class="b1"></i>v1 <i class="b2"></i>v2</span></th><th class="num">Rejected</th></tr></thead>
+    <tbody>${names.map(k => { const c = (u2.t[k] || u1.t[k]).c; return `<tr><th scope="row"><i class="ks" style="--tc:${c}"></i>${esc(k)}</th><td>${bars(u1, k, "b1", c)}${bars(u2, k, "b2", c)}</td><td class="num">${pct(u1.t[k])} → ${pct(u2.t[k])}</td></tr>`; }).join("")}</tbody></table>
+    <p class="ev-lede">Per case on average: ${(u1.steps / N).toFixed(1)} → ${(u2.steps / N).toFixed(1)} steps${u1.timed && u2.timed ? `, ${fmtT(u1.time / u1.timed)} → ${fmtT(u2.time / u2.timed)}` : ""}.</p>`;
+
+  box.innerHTML = `<div class="ev-head">${seg(tasks.map(t => [t, tName(t)]), T, "evoTask")}
+      <p class="ev-meta">${info.rounds} rounds of evolution by ${esc(S.E.agent.evolver)} on ${info.n_val.toLocaleString("en")} validation cases. ${eps.length} are shown, chosen so that cases evolution fixed, broke and left unchanged all appear; one sampled run per case, so a single case can also change by chance.</p></div>
+    <div class="ev-sum"><div><span class="ev-big">${right(a1)}<s>→</s>${right(a2)}</span><span class="ev-cap">of ${eps.length} cases right, v1 → v2</span></div>
+      <div class="ev-mx">${jump("fixed")}${jump("broken")}${jump("kept")}${jump("still")}</div></div>
+    <div class="ev-grid">
+      <div class="ev-col"><p class="ev-h">Skills it wrote <small>${sk.length} · loaded in ${used} of ${eps.length} cases</small></p>${skills || `<p class="ev-lede">No skills for this task.</p>`}</div>
+      <div class="ev-col">
+        <div class="ev-sec"><p class="ev-h">Prompt sections it added</p>${prompt}</div>
+        <div class="ev-sec"><p class="ev-h">How it uses its tools</p>${tools}</div>
+      </div>
+    </div>`;
 }
 
 /* ---------------------------------------------------------------- frames and licences */
@@ -686,10 +926,11 @@ async function boot() {
   try { await (isP() ? loadP() : loadE()); }
   catch (e) { $("#ep").innerHTML = `<p class="empty">Could not load the data (${esc(e.message)}).</p>`; return; }
   $$(".ver button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.ver === S.ver)));
-  $("#fine").innerHTML = `Agent v0: the archived Stage II runs of <a href="https://arxiv.org/abs/2611.11437">arXiv:2611.11437</a> on SurgKnowBench-Hard. Agents v1 and v2: validation rollouts of SurgAgentEvolve, before and after evolution. A case counts as correct by exact match, set F1, IoU ≥ 0.5 or per-criterion agreement; these per-case scores guide browsing only. Code: <a href="https://github.com/VITAgent/SurgAgent">github.com/VITAgent/SurgAgent</a>.`;
+  spine(); addEventListener("resize", spine);
+  $("#fine").innerHTML = `Agent v0: the archived Stage II runs of our NeurIPS 2026 paper, <a href="https://arxiv.org/abs/2611.11437">arXiv:2611.11437</a>, on SurgKnowBench-Hard. Agents v1 and v2: validation rollouts of SurgAgentEvolve, before and after evolution. A case counts as correct by exact match, set F1, IoU ≥ 0.5 or per-criterion agreement; these per-case scores guide browsing only. Code: <a href="https://github.com/VITAgent/SurgAgent">github.com/VITAgent/SurgAgent</a>.`;
   const wantStep = S.step;
   await refresh(true);
-  if (deep && S.cur && S.id) {
+  if (deep && S.cur && S.id && S.panel !== "evo") {
     const st = clamp(wantStep, 0, S.cur.tr.steps.length);
     /* seek() switches to the replay; a side-by-side link keeps its view and only marks the step */
     if (S.view === "side") { S.step = st; stepBar(); writeHash(); } else seek(st);
