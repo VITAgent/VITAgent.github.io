@@ -15,7 +15,7 @@ const ART = [
 ];
 const PATH = [
   { t: "benchmarking", d: "We measure what general multimodal models already know about surgery, on their own.", s: "done" },
-  { t: "agentic harness", d: "We give the agent tools to perceive the video and retrieve knowledge, and measure how much of the gap it closes.", s: "done" },
+  { t: "building surgical intelligence", d: "We give the agent tools to perceive the video and retrieve knowledge, and measure how much of the gap it closes.", s: "done" },
   { t: "recursive surgical superintelligence", d: "Our research direction: agents that use their own trajectories to improve how they approach surgical tasks.", s: "now" }
 ];
 const PEOPLE = T.people.map(p => ({ ...p, initials: p.name.split(" ").map(w => w[0]).join("") }));
