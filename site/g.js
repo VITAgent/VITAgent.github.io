@@ -235,11 +235,11 @@ const still = matchMedia("(prefers-reduced-motion: reduce)").matches, alive = ()
 const header = () => `<header><a class="logo" href="${V2}" aria-label="VITAgent home">VITAgent</a><nav aria-label="Main">${navLinks()}</nav></header>`;
 /* Funding: a white card under the claim (official funder marks must sit on white) and a line in the footer */
 const fundCard = () => { const F = C.funding; if (!F) return "";
+  const lead = F.lead.url ? `<a href="${F.lead.url}">${F.lead.name}</a>` : F.lead.name;
   return `<aside class="fund" aria-label="Funding">
     <p class="fund-k">Funded project</p>
-    <p class="fund-amt"><b>${F.amount}</b><span>${F.program ? `a <a href="${F.programUrl}">${F.program}</a> project` : ""}</span></p>
-    <div class="fund-by">${F.logo ? `<img src="${SITE}${F.logo}" alt="With funding from the ${F.funderName}">` : `<p><span class="fund-l">With funding from the</span><b>${F.funderName}</b><span class="fund-l">${F.funder}${F.code ? ` · ${F.code}` : ""}</span></p>`}</div>
-    <dl class="fund-who"><div><dt>Team lead</dt><dd>${F.lead.url ? `<a href="${F.lead.url}">${F.lead.name}</a>` : F.lead.name}${F.lead.org ? `, ${F.lead.org}` : ""}</dd></div>${F.partner ? `<div><dt>Industry partner</dt><dd>${F.partner}</dd></div>` : ""}</dl>
+    <p class="fund-s">VITAgent is a <a href="${F.programUrl}">${F.program}</a> project led by <b>${lead}</b>${F.lead.org ? ` (${F.lead.org})` : ""}, funded with <mark>${F.amount}</mark> by the ${F.funderName} (${F.funder})${F.code ? ` under grant ${F.code}` : ""}${F.partner ? `, with <b>${F.partner}</b> as industry partner` : ""}.</p>
+    ${F.logo ? `<img class="fund-logo" src="${SITE}${F.logo}" alt="With funding from the ${F.funderName}">` : ""}
   </aside>`; };
 const fundLine = () => { const F = C.funding; return F ? `<p class="fund-note">VITAgent is a ${F.program} project funded by the ${F.funderName} (${F.funder})${F.code ? ` under grant ${F.code}` : ""}.</p>` : ""; };
 const footer = () => `<footer><div class="wrap"><p class="big">VITAgent</p><p>${C.contact} · <a href="https://github.com/VITAgent">github.com/VITAgent</a> · © ${year}</p>${fundLine()}</div></footer>`;
