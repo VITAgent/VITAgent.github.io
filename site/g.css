@@ -434,24 +434,40 @@ body { margin: 0; background: #f3f6f7; color: #0c1f33; font: 400 16px/1.6 "Space
 .vG footer .fund-note { margin-top: 8px; font-size: 13px; opacity: .8; }
 @media (max-width: 900px) { .vG .fund { margin-top: 20px; box-shadow: 4px 4px 0 var(--c2); } }
 
-/* Home rhythm: tighter sections, a one-line name band, news cards of equal height */
-.vG.home section { padding: 56px 0 64px; }
-.vG.home section > .wrap > h2 { font-size: clamp(44px, 5.6vw, 80px); margin: 0 0 32px; }
+/* Home rhythm: two densities. Showcase sections (Pathway, Artifacts) get large titles and air;
+   information sections (News, Team) are compact lists with small titles. News hangs under Pathway as one screen. */
+.vG.home section { padding: 80px 0 88px; }
+.vG.home section > .wrap > h2 { font-size: clamp(48px, 6.4vw, 92px); margin: 0 0 40px; }
 .vG.home .hero { padding: 48px 0 56px; }
 .vG.home .vitals { grid-template-columns: auto minmax(0, 1fr); gap: 48px; padding: 0 0 48px; }
 .vG.home .dict { grid-auto-flow: column; gap: 40px; }
 .vG.home .dict dt { font-size: 28px; }
 .vG.home .dict dd { margin-top: 6px; }
 .vG.home #gvitals { height: 84px; }
-.vG.home .path .num { font-size: 112px; }
-.vG.home .path h3 { margin-top: 14px; }
-.vG.home .news li { display: flex; flex-direction: column; align-items: flex-start; }
-.vG.home .news li p { margin: 0 0 12px; }
-.vG.home .news li > a { margin-top: auto; }
+.vG.home .path .num { font-size: 144px; }
+.vG.home .path h3 { margin-top: 16px; }
 .vG.home .card { min-height: 200px; }
-.vG.home .sysw { margin-top: 56px; }
+.vG.home .sysw { margin-top: 72px; }
+
+/* information sections: small title, tight list */
+.vG.home #news, .vG.home #team { padding: 40px 0 56px; }
+.vG.home #news { border-top: 0; padding-top: 0; margin-top: -24px; }
+.vG.home #news > .wrap > h2, .vG.home #team > .wrap > h2 { font-size: 28px; line-height: 1.1; letter-spacing: -.02em; text-transform: none; margin: 0 0 14px; }
+.vG.home .news { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 2px solid var(--ink); }
+.vG.home .news li { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; gap: 4px 20px; align-items: baseline; padding: 11px 0; border: 0; border-bottom: 1px dashed rgba(12, 31, 51, .45); background: none; }
+.vG.home .news .date { transform: none; margin: 0; padding: 0 6px; border-width: 1.5px; font-size: 13px; justify-self: start; }
+.vG.home .news li p { margin: 0; font-size: 15px; line-height: 1.45; }
+.vG.home .news li > a { white-space: nowrap; font-size: 14px; }
+.vG.home #team .filt { margin-bottom: 12px; }
+.vG.home .credits { font-size: 16px; column-gap: 48px; }
+.vG.home .credits li { padding: 3px 0; }
+.vG.home .credits b { font-size: 18px; }
+.vG.home .credits .lg img { height: 18px !important; }
 @media (max-width: 900px) {
+  .vG.home section { padding: 56px 0 64px; }
   .vG.home .vitals { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .vG.home .dict { grid-auto-flow: row; gap: 16px; }
-  .vG.home .path .num { font-size: 88px; }
+  .vG.home .path .num { font-size: 96px; }
+  .vG.home #news { margin-top: -16px; }
+  .vG.home .news li { grid-template-columns: minmax(0, 1fr); }
 }
