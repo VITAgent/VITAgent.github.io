@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta name="description" content="Replay how our surgical agents work through real cases, step by step: Agent v0, the baseline of our NeurIPS 2026 paper; Agent v1, v0 with a new harness; and Agent v2, v1 with evolved skills.">
+  <meta name="description" content="Explore a synthetic example and visit selected VITAgent demonstrations.">
   <title>Explorer · VITAgent</title>
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,53 +17,18 @@
   <script src="../g.js"></script>
 </head>
 <body>
-<!-- swaps the red and blue channels: Agent v1's AutoLaparo phase frames, shown as those runs received them -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <filter id="rbswap" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 1 0 0  0 1 0 0 0  1 0 0 0 0  0 0 0 1 0"/></filter>
-</svg>
-<div class="vG xp-page" id="root">
-  <a class="gym-skip" href="#app">Skip to the explorer</a>
-  <div class="wrap">
-    <div data-slot="header"><a href="../">VITAgent</a></div>
-    <div class="phero xp-hero">
-      <div>
-        <h1 class="mis page" aria-label="Explorer"><span class="l1" aria-hidden="true">Explorer</span><span class="l2" aria-hidden="true">Explorer</span></h1>
-        <p class="lede">Watch our surgical agents work through real cases, one step at a time.</p>
-      </div>
-      <canvas class="emb" data-emblem="agent" aria-hidden="true"></canvas>
-      <div class="ver-wrap">
-        <p class="ver-k">Choose an agent</p>
-        <div class="ver" role="tablist" aria-label="Agent version">
-          <button type="button" role="tab" data-ver="v0" aria-selected="false">
-            <span class="vn"><small>Agent</small>v0</span><span class="vt"><span class="tag">NeurIPS 2026 baseline</span><small>The agent from our NeurIPS 2026 paper: 16 vision-language backbones, each with perceive and retrieve tools, on the 952 hardest SurgKnowBench cases.</small></span>
-          </button>
-          <span class="ver-step" aria-hidden="true"><i>harness redesign</i></span>
-          <button type="button" role="tab" data-ver="v1" aria-selected="false">
-            <span class="vn"><small>Agent</small>v1</span><span class="vt"><span class="tag">v0 + new harness</span><small>A redesigned harness with native tool calls: detect regions, zoom, view more frames, retrieve, web search. The backbone also changes, to Qwen3.6-27B alone.</small></span>
-          </button>
-          <span class="ver-step" aria-hidden="true"><i>skill evolution</i></span>
-          <button type="button" role="tab" data-ver="v2" aria-selected="true">
-            <span class="vn"><small>Agent</small>v2</span><span class="vt"><span class="tag">v1 + evolved skills</span><small>The same harness and backbone as v1, plus skills and prompt revisions written from its own past trajectories. No weight updates.</small></span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+<div class="vG xp-page" id="root"><div class="wrap">
+  <a href="#main">Skip to the example</a>
+  <div data-slot="header"><a href="../">VITAgent</a></div>
   <main id="main">
-    <div class="wrap">
-      <div class="bar" id="bar" aria-label="Filters"></div>
-      <div class="app" id="app">
-        <aside class="lp" aria-label="Cases"><div class="lh" id="listHead"></div><div id="listMx"></div><div class="list" id="list"></div><div class="lkey" id="listKey" aria-label="Key"></div></aside>
-        <div class="ep" id="ep" aria-live="polite"><p class="empty">Loading…</p></div>
-      </div>
-      <div class="evo" id="evo" hidden></div>
-      <p class="fine" id="fine"></p>
-      <details class="xcred" id="credits"><summary>Frames and licences</summary><div id="creditsBody"></div></details>
-    </div>
+    <h1>Explorer</h1>
+    <p>This synthetic example illustrates how an agent can inspect a scene.</p>
+    <details id="app"><summary>Explore the example</summary>
+      <p>A diagram contains a blue circle and a green square. The task is to identify the round shape.</p>
+      <ol><li>Inspect the diagram description.</li><li>Compare the two shapes.</li><li>Select the blue circle.</li></ol>
+    </details>
+    <p><a href="../agent/">View selected agent demonstrations</a></p>
+    <p><a href="../research/how-to-train-a-surgeon/">Open the research ePoster</a></p>
   </main>
-</div>
-<dialog class="lb" id="lb" aria-labelledby="lbCap"><div class="lb-bar"><span id="lbCap"></span><form method="dialog"><button type="submit" autofocus>Close</button></form></div><img alt=""></dialog>
-<script>renderEditorial();</script>
-<script src="explorer.js"></script>
-</body>
-</html>
+</div></div>
+</body></html>
